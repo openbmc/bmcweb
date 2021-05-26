@@ -208,6 +208,33 @@
             "Resolution": "None.",
             "Severity": "OK"
         },
+        "BMCTimeUpdatedManually": {
+            "Description": "Indicates that BMC time has been set Manually.",
+            "Message": "BMC time has been set Manually. Date Time is set to %1 from %2.",
+            "MessageSeverity": "OK",
+            "NumberOfArgs": 2,
+            "ParamTypes": ["string", "string"],
+            "Resolution": "None.",
+            "Severity": "OK"
+        },
+        "BMCTimeUpdatedViaHost": {
+            "Description": "Indicates that BMC time has been set via Host.",
+            "Message": "BMC time has been set via Host. Date Time is set to %1 from %2.",
+            "MessageSeverity": "OK",
+            "NumberOfArgs": 2,
+            "ParamTypes": ["string", "string"],
+            "Resolution": "None.",
+            "Severity": "OK"
+        },
+        "BMCTimeUpdatedViaNTP": {
+            "Description": "Indicates that BMC time has been set via NTP.",
+            "Message": "BMC time has been set via NTP. Date Time is set to %1 from %2.",
+            "MessageSeverity": "OK",
+            "NumberOfArgs": 2,
+            "ParamTypes": ["string", "string"],
+            "Resolution": "None.",
+            "Severity": "OK"
+        },
         "CPLDFirmwarePanicReason": {
             "Description": "Indicates the reason for CPLD firmware panic.",
             "Message": "CPLD firmware panic occurred due to %1.",
