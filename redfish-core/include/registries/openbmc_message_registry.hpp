@@ -252,6 +252,97 @@ static constexpr std::array registry =
         "BMCBootReason",
         {
             "Indicates the reason why BMC firmware booted.",
+grep -n "BMCKernelPanic\|BMCTime\|CPLDFirmware" redfish-core/include/registries/openbmc_message_registry.hpp
+^Cdyamsx@yaksha:~/oks_build/openbmc-openbmc/build/bmcweb$t.",s been asserted.",ble with the board.",istries/openbmc_message_registry.hpp
+vidyamsx@yaksha:~/oks_build/openbmc-openbmc/build/bmcweb$ vi redfish-core/include/registries/openbmc_message_registry.hpp
+            "Indicates BIOS Recovery has completed.",
+            "BIOS Recovery Complete.",
+            "OK",
+            0,
+            {},
+            "None.",
+        }},
+    MessageEntry{
+        "BIOSRecoveryStart",
+        {
+            "Indicates BIOS Recovery has started.",
+            "BIOS Recovery Start.",
+            "Warning",
+            0,
+            {},
+            "None.",
+        }},
+    MessageEntry{
+        "BMCBootReason",
+        {
+            "Indicates the reason why BMC firmware booted.",
+grep -n "BMCKernelPanic\|BMCTime\|CPLDFirmware" redfish-core/include/registries/openbmc_message_registry.hpp
+            "BMC firmware version %1 booted due to %2.",
+            "OK",
+            2,
+            {
+                "string",
+                "string",
+            },
+            "None.",
+        }},
+    MessageEntry{
+        "BMCFirmwarePanicReason",
+        {
+            "Indicates the reason for last BMC firmware panic.",
+            "BMC firmware panic occurred due to %1.",
+            "Warning",
+            1,
+            {
+                "string",
+            },
+            "None.",
+        }},
+^Cdyamsx@yaksha:~/oks_build/openbmc-openbmc/build/bmcweb$t.",s been asserted.",ble with the board.",istries/openbmc_message_registry.hpp
+vidyamsx@yaksha:~/oks_build/openbmc-openbmc/build/bmcweb$ vi redfish-core/include/registries/openbmc_message_registry.hpp
+            "Indicates BIOS Recovery has completed.",
+            "BIOS Recovery Complete.",
+            "OK",
+            0,
+            {},
+            "None.",
+        }},
+    MessageEntry{
+        "BIOSRecoveryStart",
+        {
+            "Indicates BIOS Recovery has started.",
+            "BIOS Recovery Start.",
+            "Warning",
+            0,
+            {},
+            "None.",
+        }},
+    MessageEntry{
+        "BMCBootReason",
+        {
+            "Indicates the reason why BMC firmware booted.",
+grep -n "BMCKernelPanic\|BMCTime\|CPLDFirmware" redfish-core/include/registries/openbmc_message_registry.hpp
+            "BMC firmware version %1 booted due to %2.",
+            "OK",
+            2,
+            {
+                "string",
+                "string",
+            },
+            "None.",
+        }},
+    MessageEntry{
+        "BMCFirmwarePanicReason",
+        {
+            "Indicates the reason for last BMC firmware panic.",
+            "BMC firmware panic occurred due to %1.",
+            "Warning",
+            1,
+            {
+                "string",
+            },
+            "None.",
+        }},
             "BMC firmware version %1 booted due to %2.",
             "OK",
             2,
@@ -305,6 +396,36 @@ static constexpr std::array registry =
             "OK",
             0,
             {},
+            "None.",
+        }},
+	MessageEntry{
+        "BMCTimeUpdatedManually",
+        {
+            "Indicates that BMC time has been set Manually.",
+            "BMC time has been set Manually. Date Time is set to %1 from %2.",
+            "OK",
+            2,
+            {"string", "string"},
+            "None.",
+        }},
+    MessageEntry{
+        "BMCTimeUpdatedViaHost",
+        {
+            "Indicates that BMC time has been set via Host.",
+            "BMC time has been set via Host. Date Time is set to %1 from %2.",
+            "OK",
+            2,
+            {"string", "string"},
+            "None.",
+        }},
+    MessageEntry{
+        "BMCTimeUpdatedViaNTP",
+        {
+            "Indicates that BMC time has been set via NTP.",
+            "BMC time has been set via NTP. Date Time is set to %1 from %2.",
+            "OK",
+            2,
+            {"string", "string"},
             "None.",
         }},
     MessageEntry{
