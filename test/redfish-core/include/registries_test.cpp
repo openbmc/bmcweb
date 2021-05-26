@@ -65,7 +65,7 @@ TEST(RedfishRegistries, GetMessageComponents)
     ASSERT_EQ(msgComponents, std::nullopt);
 
     msgComponents =
-        registries::getMessageComponents("OpenBMC.0.5.BIOSAttributesChanged");
+        registries::getMessageComponents("OpenBMC.0.6.BIOSAttributesChanged");
     ASSERT_TRUE(msgComponents);
 
     if (!msgComponents)
