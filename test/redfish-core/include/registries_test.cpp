@@ -65,7 +65,7 @@ TEST(RedfishRegistries, GetMessageComponents)
     ASSERT_EQ(msgComponents, std::nullopt);
 
     msgComponents =
-        registries::getMessageComponents("OpenBMC.0.5.BIOSAttributesChanged");
+        registries::getMessageComponents("OpenBMC.0.6.BIOSAttributesChanged");
     ASSERT_TRUE(msgComponents);
 
     if (!msgComponents)
@@ -76,7 +76,7 @@ TEST(RedfishRegistries, GetMessageComponents)
     EXPECT_EQ(msgComponents->registryName, "OpenBMC");
     EXPECT_EQ(msgComponents->messageKey, "BIOSAttributesChanged");
     EXPECT_EQ(msgComponents->majorVersion, "0");
-    EXPECT_EQ(msgComponents->minorVersion, "5");
+    EXPECT_EQ(msgComponents->minorVersion, "6");
 }
 
 } // namespace
