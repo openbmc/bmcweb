@@ -7,7 +7,8 @@ is aggregated resources have a special prefix added to their URIs.
 
 The satellite BMCs are not aware that they are being aggregated. The aggregating
 BMC handles the additional processing required to allow the aggregating BMC and
-satellite BMCs to be observable as a singular combined BMC.
+satellite BMCs to be observable as a singular combined BMC. BMCs can also
+aggregate each other, see [Symmetric Aggregation](#symmetric-aggregation).
 
 ## Configuration
 
@@ -173,6 +174,37 @@ to the received response (e.g. resend the request). A failure during the
 communication process will cause bmcweb to attempt to resend the request as per
 the retry policy. Exhausting the retry policy will result in the aggregating BMC
 returning a 502 response.
+
+## Symmetric Aggregation
+
+Any BMC can aggregate resources from its peers. When bmcweb is built with
+aggregation enabled on every BMC, two BMCs can be configured as satellites of
+each other (e.g. `bmc0` lists `bmc1` as a satellite and `bmc1` lists `bmc0`). A
+client can then connect to either BMC and see the resources of both, the peer's
+resources being shown with the usual prefix.
+
+```bash
+# bmc0 sees its own resources plus those of bmc1 (prefix K5ZaE0Qb)
+curl -k -H "X-Auth-Token: $token" https://${bmc0}/redfish/v1/Systems
+{
+  "Members": [
+    { "@odata.id": "/redfish/v1/Systems/K5ZaE0Qb_hypervisor" },
+    { "@odata.id": "/redfish/v1/Systems/K5ZaE0Qb_system" },
+    { "@odata.id": "/redfish/v1/Systems/hypervisor" },
+    { "@odata.id": "/redfish/v1/Systems/system" }
+  ],
+  "Members@odata.count": 4,
+  ...
+}
+```
+
+No configuration beyond the satellite config of each peer is needed. To avoid
+requests bouncing endlessly between peers, bmcweb tags every forwarded request
+with a `Via: <HTTP version> <UUID>` header (RFC 9110 section 7.6.3). A BMC that
+receives a request already carrying its own entry rejects it with
+`508 Loop Detected`. This is invisible to clients, since the aggregating BMC
+already has its own local data and ignores non-200 satellite responses. It also
+works for longer chains such as `bmc0` -> `bmc1` -> `bmc2` -> `bmc0`.
 
 ## Remaining Work
 
