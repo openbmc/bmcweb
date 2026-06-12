@@ -686,6 +686,7 @@ Fields common to all schemas
 - Oem
 - PartNumber
 - PowerState
+- Redundancy[]/ActiveRedundancySet[]
 - Redundancy[]/MemberId
 - Redundancy[]/MinNumNeeded
 - Redundancy[]/MinNumNeededForFaultTolerance
