@@ -2,9 +2,9 @@
 // SPDX-FileCopyrightText: Copyright OpenBMC Authors
 #pragma once
 
+#include "aggregation_sources.hpp"
 #include "aggregation_utils.hpp"
 #include "async_resp.hpp"
-#include "dbus_utility.hpp"
 #include "error_messages.hpp"
 #include "http_client.hpp"
 #include "http_request.hpp"
@@ -30,24 +30,20 @@
 #include <boost/url/url.hpp>
 #include <boost/url/url_view.hpp>
 #include <nlohmann/json.hpp>
-#include <sdbusplus/message/native_types.hpp>
 
 #include <algorithm>
 #include <array>
 #include <chrono>
 #include <cstddef>
-#include <cstdint>
 #include <format>
 #include <functional>
-#include <limits>
 #include <memory>
+#include <optional>
 #include <ranges>
 #include <string>
 #include <string_view>
 #include <system_error>
-#include <unordered_map>
 #include <utility>
-#include <variant>
 
 namespace redfish
 {
@@ -416,177 +412,10 @@ inline crow::ConnectionPolicy getAggregationPolicy()
             .invalidResp = aggregationRetryHandler};
 }
 
-struct AggregationSource
-{
-    boost::urls::url url;
-    std::string username;
-    std::string password;
-};
-
 class RedfishAggregator
 {
   private:
     crow::HttpClient client;
-
-    // Dummy callback used by the Constructor so that it can report the number
-    // of satellite configs when the class is first created
-    static void constructorCallback(
-        const std::unordered_map<std::string, boost::urls::url>& satelliteInfo)
-    {
-        BMCWEB_LOG_DEBUG("There were {} satellite configs found at startup",
-                         std::to_string(satelliteInfo.size()));
-    }
-
-    // Search D-Bus objects for satellite config objects and add their
-    // information if valid
-    static void findSatelliteConfigs(
-        const dbus::utility::ManagedObjectType& objects,
-        std::unordered_map<std::string, boost::urls::url>& satelliteInfo)
-    {
-        for (const auto& objectPath : objects)
-        {
-            for (const auto& interface : objectPath.second)
-            {
-                if (interface.first ==
-                    "xyz.openbmc_project.Configuration.SatelliteController")
-                {
-                    BMCWEB_LOG_DEBUG("Found Satellite Controller at {}",
-                                     objectPath.first.str);
-
-                    if (!satelliteInfo.empty())
-                    {
-                        BMCWEB_LOG_ERROR(
-                            "Redfish Aggregation only supports one satellite!");
-                        BMCWEB_LOG_DEBUG("Clearing all satellite data");
-                        satelliteInfo.clear();
-                        return;
-                    }
-
-                    addSatelliteConfig(interface.second, satelliteInfo);
-                }
-            }
-        }
-    }
-
-    // Parse the properties of a satellite config object and add the
-    // configuration if the properties are valid
-    static void addSatelliteConfig(
-        const dbus::utility::DBusPropertiesMap& properties,
-        std::unordered_map<std::string, boost::urls::url>& satelliteInfo)
-    {
-        boost::urls::url url;
-        std::string prefix;
-
-        for (const auto& prop : properties)
-        {
-            if (prop.first == "Hostname")
-            {
-                const std::string* propVal =
-                    std::get_if<std::string>(&prop.second);
-                if (propVal == nullptr)
-                {
-                    BMCWEB_LOG_ERROR("Invalid Hostname value");
-                    return;
-                }
-                url.set_host(*propVal);
-            }
-
-            else if (prop.first == "Port")
-            {
-                const uint64_t* propVal = std::get_if<uint64_t>(&prop.second);
-                if (propVal == nullptr)
-                {
-                    BMCWEB_LOG_ERROR("Invalid Port value");
-                    return;
-                }
-
-                if (*propVal > std::numeric_limits<uint16_t>::max())
-                {
-                    BMCWEB_LOG_ERROR("Port value out of range");
-                    return;
-                }
-                url.set_port(std::to_string(static_cast<uint16_t>(*propVal)));
-            }
-
-            else if (prop.first == "AuthType")
-            {
-                const std::string* propVal =
-                    std::get_if<std::string>(&prop.second);
-                if (propVal == nullptr)
-                {
-                    BMCWEB_LOG_ERROR("Invalid AuthType value");
-                    return;
-                }
-
-                if (*propVal == "None")
-                {
-                    url.set_scheme("http");
-                }
-                else if (*propVal == "MTLS")
-                {
-                    url.set_scheme("https");
-                }
-                else
-                {
-                    BMCWEB_LOG_ERROR(
-                        R"(Unsupported AuthType value: {} , only "None" and "MTLS" are supported)",
-                        *propVal);
-                    return;
-                }
-            }
-            else if (prop.first == "Name")
-            {
-                const std::string* propVal =
-                    std::get_if<std::string>(&prop.second);
-                if (propVal != nullptr && !propVal->empty())
-                {
-                    prefix = *propVal;
-                    BMCWEB_LOG_DEBUG("Using Name property {} as prefix",
-                                     prefix);
-                }
-                else
-                {
-                    BMCWEB_LOG_DEBUG(
-                        "Invalid or empty Name property, invalid satellite config");
-                    return;
-                }
-            }
-        } // Finished reading properties
-
-        // Make sure all required config information was made available
-        if (url.host().empty())
-        {
-            BMCWEB_LOG_ERROR("Satellite config {} missing Host", prefix);
-            return;
-        }
-
-        if (!url.has_port())
-        {
-            BMCWEB_LOG_ERROR("Satellite config {} missing Port", prefix);
-            return;
-        }
-
-        if (!url.has_scheme())
-        {
-            BMCWEB_LOG_ERROR("Satellite config {} missing AuthType", prefix);
-            return;
-        }
-
-        std::string resultString;
-        auto result = satelliteInfo.insert_or_assign(prefix, std::move(url));
-        if (result.second)
-        {
-            resultString = "Added new satellite config ";
-        }
-        else
-        {
-            resultString = "Updated existing satellite config ";
-        }
-
-        BMCWEB_LOG_DEBUG("{}{} at {}://{}", resultString, prefix,
-                         result.first->second.scheme(),
-                         result.first->second.encoded_host_and_port());
-    }
 
     // Via header value identifying this bmcweb instance (RFC 9110 7.6.3)
     static std::string viaValue()
@@ -662,35 +491,44 @@ class RedfishAggregator
         }
         // Filter headers to only allow Host and Content-Type
         localReq->target(urlNew.buffer());
-        getSatelliteConfigs(
-            std::bind_front(aggregateAndHandle, aggType, localReq, asyncResp));
+
+        // Served from the in-memory sources — no D-Bus round-trip needed
+        // since the EM part is kept current via D-Bus signals
+        // (handleSatelliteAdded / handleSatelliteRemoved) and the REST part
+        // is updated synchronously by the REST POST handler.
+        aggregateAndHandle(aggType, localReq, asyncResp, {}, sources);
     }
 
     static void findSatellite(
         const crow::Request& req,
         const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
-        const std::unordered_map<std::string, boost::urls::url>& satelliteInfo,
-        std::string_view memberName)
+        const AggregationSources& satelliteInfo, std::string_view memberName)
     {
         // Determine if the resource ID begins with a known prefix
-        for (const auto& satellite : satelliteInfo)
-        {
-            std::string targetPrefix = satellite.first;
-            targetPrefix += "_";
-            if (memberName.starts_with(targetPrefix))
+        bool found = false;
+        satelliteInfo.forEach([&](const std::string& name,
+                                  const boost::urls::url& /*url*/) {
+            if (found || !memberName.starts_with(name + "_"))
             {
-                BMCWEB_LOG_DEBUG("\"{}\" is a known prefix", satellite.first);
-
-                // Remove the known prefix from the request's URI and
-                // then forward to the associated satellite BMC
-                getInstance().forwardRequest(req, asyncResp, satellite.first,
-                                             satelliteInfo);
                 return;
             }
+            found = true;
+            BMCWEB_LOG_DEBUG("\"{}\" is a known prefix", name);
+
+            // Remove the known prefix from the request's URI and
+            // then forward to the associated satellite BMC
+            getInstance().forwardRequest(req, asyncResp, name, satelliteInfo);
+        });
+        if (found)
+        {
+            return;
         }
 
         // We didn't recognize the prefix and need to return a 404
         std::string nameStr = req.url().segments().back();
+        BMCWEB_LOG_WARNING(
+            "Unknown satellite prefix in request, returning 404 for {}",
+            nameStr);
         messages::resourceNotFound(asyncResp->res, "", nameStr);
     }
 
@@ -700,7 +538,8 @@ class RedfishAggregator
         AggregationType aggType,
         const std::shared_ptr<crow::Request>& sharedReq,
         const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
-        const std::unordered_map<std::string, boost::urls::url>& satelliteInfo)
+        const boost::system::error_code& /*ec*/,
+        const AggregationSources& satelliteInfo)
     {
         if (sharedReq == nullptr)
         {
@@ -784,14 +623,13 @@ class RedfishAggregator
 
     // Attempt to forward a request to the satellite BMC associated with the
     // prefix.
-    void forwardRequest(
-        const crow::Request& thisReq,
-        const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
-        const std::string& prefix,
-        const std::unordered_map<std::string, boost::urls::url>& satelliteInfo)
+    void forwardRequest(const crow::Request& thisReq,
+                        const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+                        const std::string& prefix,
+                        const AggregationSources& satelliteInfo)
     {
-        const auto& sat = satelliteInfo.find(prefix);
-        if (sat == satelliteInfo.end())
+        const boost::urls::url* sat = satelliteInfo.findUrl(prefix);
+        if (sat == nullptr)
         {
             // Realistically this shouldn't get called since we perform an
             // earlier check to make sure the prefix exists
@@ -817,7 +655,7 @@ class RedfishAggregator
             std::bind_front(processResponse, prefix, asyncResp);
 
         std::string data = thisReq.body();
-        boost::urls::url url(sat->second);
+        boost::urls::url url(*sat);
         url.set_path(path);
         if (targetURI.has_query())
         {
@@ -837,29 +675,29 @@ class RedfishAggregator
     void forwardCollectionRequests(
         const crow::Request& thisReq,
         const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
-        const std::unordered_map<std::string, boost::urls::url>& satelliteInfo)
+        const AggregationSources& satelliteInfo)
     {
-        for (const auto& sat : satelliteInfo)
-        {
-            std::function<void(crow::Response&)> cb = std::bind_front(
-                processCollectionResponse, sat.first, asyncResp);
+        satelliteInfo.forEach(
+            [&](const std::string& name, const boost::urls::url& satUrl) {
+                std::function<void(crow::Response&)> cb =
+                    std::bind_front(processCollectionResponse, name, asyncResp);
 
-            boost::urls::url url(sat.second);
-            url.set_path(thisReq.url().path());
-            if (thisReq.url().has_query())
-            {
-                url.set_query(thisReq.url().query());
-            }
-            std::string data = thisReq.body();
+                boost::urls::url url(satUrl);
+                url.set_path(thisReq.url().path());
+                if (thisReq.url().has_query())
+                {
+                    url.set_query(thisReq.url().query());
+                }
+                std::string data = thisReq.body();
 
-            // Prepare request headers
-            boost::beast::http::fields requestFields =
-                prepareAggregationHeaders(thisReq.fields(), sat.first);
+                // Prepare request headers
+                boost::beast::http::fields requestFields =
+                    prepareAggregationHeaders(thisReq.fields(), name);
 
-            client.sendDataWithCallback(std::move(data), url,
-                                        ensuressl::VerifyCertificate::Verify,
-                                        requestFields, thisReq.method(), cb);
-        }
+                client.sendDataWithCallback(
+                    std::move(data), url, ensuressl::VerifyCertificate::Verify,
+                    requestFields, thisReq.method(), cb);
+            });
     }
 
     // Forward request for a URI that is uptree of a top level collection to
@@ -867,39 +705,37 @@ class RedfishAggregator
     void forwardContainsSubordinateRequests(
         const crow::Request& thisReq,
         const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
-        const std::unordered_map<std::string, boost::urls::url>& satelliteInfo)
+        const AggregationSources& satelliteInfo)
     {
-        for (const auto& sat : satelliteInfo)
-        {
-            std::function<void(crow::Response&)> cb = std::bind_front(
-                processContainsSubordinateResponse, sat.first, asyncResp);
+        satelliteInfo.forEach(
+            [&](const std::string& name, const boost::urls::url& satUrl) {
+                std::function<void(crow::Response&)> cb = std::bind_front(
+                    processContainsSubordinateResponse, name, asyncResp);
 
-            // will ignore an expanded resource in the response if that resource
-            // is not already supported by the aggregating BMC
-            // TODO: Improve the processing so that we don't have to strip query
-            // params in this specific case
-            boost::urls::url url(sat.second);
-            url.set_path(thisReq.url().path());
+                // will ignore an expanded resource in the response if that
+                // resource is not already supported by the aggregating BMC
+                // TODO: Improve the processing so that we don't have to strip
+                // query params in this specific case
+                boost::urls::url url(satUrl);
+                url.set_path(thisReq.url().path());
 
-            std::string data = thisReq.body();
+                std::string data = thisReq.body();
 
-            // Prepare request headers
-            boost::beast::http::fields requestFields =
-                prepareAggregationHeaders(thisReq.fields(), sat.first);
+                // Prepare request headers
+                boost::beast::http::fields requestFields =
+                    prepareAggregationHeaders(thisReq.fields(), name);
 
-            client.sendDataWithCallback(std::move(data), url,
-                                        ensuressl::VerifyCertificate::Verify,
-                                        requestFields, thisReq.method(), cb);
-        }
+                client.sendDataWithCallback(
+                    std::move(data), url, ensuressl::VerifyCertificate::Verify,
+                    requestFields, thisReq.method(), cb);
+            });
     }
 
   public:
     explicit RedfishAggregator() :
         client(getIoContext(),
                std::make_shared<crow::ConnectionPolicy>(getAggregationPolicy()))
-    {
-        getSatelliteConfigs(constructorCallback);
-    }
+    {}
     RedfishAggregator(const RedfishAggregator&) = delete;
     RedfishAggregator& operator=(const RedfishAggregator&) = delete;
     RedfishAggregator(RedfishAggregator&&) = delete;
@@ -912,8 +748,8 @@ class RedfishAggregator
         return handler;
     }
 
-    // Aggregation sources with their URLs and optional credentials
-    std::unordered_map<std::string, AggregationSource> aggregationSources;
+    // REST-created and Entity Manager managed aggregation sources
+    AggregationSources sources;
 
     // Helper function to prepare headers for aggregated satellite BMC requests
     boost::beast::http::fields prepareAggregationHeaders(
@@ -926,71 +762,12 @@ class RedfishAggregator
         fields.set(boost::beast::http::field::accept, "application/json");
 
         // Add authentication if credentials exist for this prefix
-        auto it = aggregationSources.find(prefix);
-        if (it != aggregationSources.end())
+        if (std::optional<std::string> authHeader =
+                sources.basicAuthHeader(prefix))
         {
-            const auto& source = it->second;
-            // Only add auth header if both username and password are provided
-            if (!source.username.empty() && !source.password.empty())
-            {
-                std::string authHeader = crow::utility::createBasicAuthHeader(
-                    source.username, source.password);
-                fields.set(boost::beast::http::field::authorization,
-                           authHeader);
-            }
+            fields.set(boost::beast::http::field::authorization, *authHeader);
         }
         return fields;
-    }
-
-    // Polls D-Bus to get all available satellite config information
-    // Expects a handler which interacts with the returned configs
-    void getSatelliteConfigs(
-        std::function<
-            void(const std::unordered_map<std::string, boost::urls::url>&)>
-            handler) const
-    {
-        BMCWEB_LOG_DEBUG("Gathering satellite configs");
-
-        // Extract just the URLs from aggregationSources for the handler
-        std::unordered_map<std::string, boost::urls::url> satelliteInfo;
-        for (const auto& [prefix, source] : aggregationSources)
-        {
-            satelliteInfo.emplace(prefix, source.url);
-        }
-
-        sdbusplus::object_path path("/xyz/openbmc_project/inventory");
-        dbus::utility::getManagedObjects(
-            "xyz.openbmc_project.EntityManager", path,
-            [handler{std::move(handler)},
-             satelliteInfo = std::move(satelliteInfo)](
-                const boost::system::error_code& ec,
-                const dbus::utility::ManagedObjectType& objects) mutable {
-                if (ec)
-                {
-                    BMCWEB_LOG_WARNING("DBUS response error {}, {}", ec.value(),
-                                       ec.message());
-                }
-                else
-                {
-                    // Maps a chosen alias representing a satellite BMC to a url
-                    // containing the information required to create a http
-                    // connection to the satellite
-                    findSatelliteConfigs(objects, satelliteInfo);
-
-                    if (!satelliteInfo.empty())
-                    {
-                        BMCWEB_LOG_DEBUG(
-                            "Redfish Aggregation enabled with {} satellite BMCs",
-                            std::to_string(satelliteInfo.size()));
-                    }
-                    else
-                    {
-                        BMCWEB_LOG_DEBUG(
-                            "Redfish aggregation enabled, but no satellite BMCs detected");
-                    }
-                }
-                handler(satelliteInfo);
-            });
     }
 
     // Processes the response returned by a satellite BMC and loads its
@@ -1448,7 +1225,7 @@ class RedfishAggregator
     bool segmentHasPrefix(const std::string& urlSegment) const
     {
         // TODO: handle this better
-        // For now 5B247A_ won't be in the aggregationSources map so
+        // For now 5B247A_ won't be in the aggregation sources so
         // check explicitly for now
         if (urlSegment.starts_with("5B247A_"))
         {
@@ -1465,8 +1242,8 @@ class RedfishAggregator
         // Extract the prefix
         std::string prefix = urlSegment.substr(0, underscorePos);
 
-        // Check if this prefix exists
-        return aggregationSources.contains(prefix);
+        // Check REST-created sources and EM-managed sources
+        return sources.contains(prefix);
     }
 };
 
