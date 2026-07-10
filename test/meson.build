@@ -27,6 +27,7 @@ srcfiles_unittest = files(
     'include/ssl_key_handler_test.cpp',
     'include/str_utility_test.cpp',
     'include/webassets_test.cpp',
+    'redfish-core/include/aggregation_sources_test.cpp',
     'redfish-core/include/dbus_log_watcher_test.cpp',
     'redfish-core/include/event_log_test.cpp',
     'redfish-core/include/event_matches_filter_test.cpp',

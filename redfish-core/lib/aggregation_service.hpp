@@ -80,17 +80,17 @@ inline void requestRoutesAggregationService(App& app)
 }
 
 inline void populateAggregationSourceCollection(
-    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
-    const std::unordered_map<std::string, boost::urls::url>& satelliteInfo)
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp)
 {
+    auto& aggregator = RedfishAggregator::getInstance();
     nlohmann::json::array_t members;
-    for (const auto& sat : satelliteInfo)
-    {
-        nlohmann::json::object_t member;
-        member["@odata.id"] = boost::urls::format(
-            "/redfish/v1/AggregationService/AggregationSources/{}", sat.first);
-        members.emplace_back(std::move(member));
-    }
+    aggregator.sources.forEach(
+        [&members](const std::string& prefix, const boost::urls::url& /*url*/) {
+            nlohmann::json::object_t member;
+            member["@odata.id"] = boost::urls::format(
+                "/redfish/v1/AggregationService/AggregationSources/{}", prefix);
+            members.emplace_back(std::move(member));
+        });
     asyncResp->res.jsonValue["Members@odata.count"] = members.size();
     asyncResp->res.jsonValue["Members"] = std::move(members);
 }
@@ -112,9 +112,10 @@ inline void handleAggregationSourceCollectionGet(
         "#AggregationSourceCollection.AggregationSourceCollection";
     json["Name"] = "Aggregation Source Collection";
 
-    // Query D-Bus for satellite configs and add them to the Members array
-    RedfishAggregator::getInstance().getSatelliteConfigs(
-        std::bind_front(populateAggregationSourceCollection, asyncResp));
+    // Serve directly from in-memory caches — no D-Bus round-trip needed.
+    // The EM part of the sources is kept current via D-Bus signals and the
+    // REST part is updated synchronously by the REST POST handler.
+    populateAggregationSourceCollection(asyncResp);
 }
 
 inline void handleAggregationSourceCollectionHead(
@@ -145,15 +146,21 @@ inline void requestRoutesAggregationSourceCollection(App& app)
 
 inline void populateAggregationSource(
     const std::string& aggregationSourceId,
-    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
-    const std::unordered_map<std::string, boost::urls::url>& satelliteInfo)
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp)
 {
     asyncResp->res.addHeader(
         boost::beast::http::field::link,
         "</redfish/v1/JsonSchemas/AggregationSource/AggregationSource.json>; rel=describedby");
 
-    const auto& sat = satelliteInfo.find(aggregationSourceId);
-    if (sat == satelliteInfo.end())
+    auto& aggregator = RedfishAggregator::getInstance();
+
+    // REST-created sources carry credentials; may be null for EM sources
+    const AggregationSource* restSource =
+        aggregator.sources.findRest(aggregationSourceId);
+    const boost::urls::url* url =
+        aggregator.sources.findUrl(aggregationSourceId);
+
+    if (url == nullptr)
     {
         messages::resourceNotFound(asyncResp->res, "AggregationSource",
                                    aggregationSourceId);
@@ -170,19 +177,14 @@ inline void populateAggregationSource(
     // TODO: We may want to change this whenever we support aggregating multiple
     // satellite BMCs.  Otherwise all AggregationSource resources will have the
     // same "Name".
-    // TODO: We should use the "Name" from the satellite config whenever we add
-    // support for including it in the data returned in satelliteInfo.
     asyncResp->res.jsonValue["Name"] = "Aggregation source";
-    std::string hostName(sat->second.encoded_origin());
-    asyncResp->res.jsonValue["HostName"] = std::move(hostName);
 
-    // Include UserName property, defaulting to null
-    auto& aggregator = RedfishAggregator::getInstance();
-    auto it = aggregator.aggregationSources.find(aggregationSourceId);
-    if (it != aggregator.aggregationSources.end() &&
-        !it->second.username.empty())
+    asyncResp->res.jsonValue["HostName"] = url->encoded_origin();
+
+    // Include UserName property — only REST-created sources carry credentials
+    if (restSource != nullptr && !restSource->username.empty())
     {
-        asyncResp->res.jsonValue["UserName"] = it->second.username;
+        asyncResp->res.jsonValue["UserName"] = restSource->username;
     }
     else
     {
@@ -203,10 +205,10 @@ inline void handleAggregationSourceGet(
         return;
     }
 
-    // Query D-Bus for satellite config corresponding to the specified
-    // AggregationSource
-    RedfishAggregator::getInstance().getSatelliteConfigs(std::bind_front(
-        populateAggregationSource, aggregationSourceId, asyncResp));
+    // Serve directly from in-memory caches — no D-Bus round-trip needed.
+    // The EM part of the sources is kept current via D-Bus signals and the
+    // REST part is updated synchronously by the REST POST handler.
+    populateAggregationSource(aggregationSourceId, asyncResp);
 }
 
 inline void handleAggregationSourceHead(
@@ -290,17 +292,13 @@ inline void handleAggregationSourceCollectionPost(
     }
     crow::utility::setPortDefaults(*url);
 
-    // Check for duplicate hostname
+    // Check for duplicate hostname — both REST-created and EM-managed sources
     auto& aggregator = RedfishAggregator::getInstance();
-    for (const auto& [existingPrefix, existingSource] :
-         aggregator.aggregationSources)
+    if (aggregator.sources.hasUrl(*url))
     {
-        if (existingSource.url == *url)
-        {
-            messages::resourceAlreadyExists(asyncResp->res, "AggregationSource",
-                                            "HostName", url->buffer());
-            return;
-        }
+        messages::resourceAlreadyExists(asyncResp->res, "AggregationSource",
+                                        "HostName", url->buffer());
+        return;
     }
 
     // Validate username and password
@@ -314,7 +312,7 @@ inline void handleAggregationSourceCollectionPost(
     }
 
     std::string prefix = bmcweb::getRandomIdOfLength(8);
-    aggregator.aggregationSources.emplace(
+    aggregator.sources.addRest(
         prefix,
         AggregationSource{*url, username.value_or(""), password.value_or("")});
 
@@ -375,27 +373,24 @@ inline void handleAggregationSourcePatch(
 
     // Check if the aggregation source exists in writable sources
     auto& aggregator = RedfishAggregator::getInstance();
-    auto it = aggregator.aggregationSources.find(aggregationSourceId);
-    if (it != aggregator.aggregationSources.end())
+    if (aggregator.sources.updateRestCredentials(aggregationSourceId, username,
+                                                 password))
     {
-        // Update only the fields that were provided
-        if (username.has_value())
-        {
-            it->second.username = *username;
-        }
-        if (password.has_value())
-        {
-            it->second.password = *password;
-        }
-
         messages::success(asyncResp->res);
         return;
     }
 
-    // Not in writable sources, query D-Bus to check if it exists in
-    // Entity Manager sources
-    RedfishAggregator::getInstance().getSatelliteConfigs(std::bind_front(
-        afterGetSatelliteConfigsForPatch, asyncResp, aggregationSourceId));
+    // Not in writable sources — check the EM cache synchronously
+    if (aggregator.sources.isEmManaged(aggregationSourceId))
+    {
+        // Source exists but is read-only (managed by Entity Manager)
+        messages::propertyNotWritable(asyncResp->res, "UserName");
+        return;
+    }
+
+    // Doesn't exist anywhere
+    messages::resourceNotFound(asyncResp->res, "AggregationSource",
+                               aggregationSourceId);
 }
 
 inline void handleAggregationSourceDelete(
@@ -411,9 +406,8 @@ inline void handleAggregationSourceDelete(
         boost::beast::http::field::link,
         "</redfish/v1/JsonSchemas/AggregationService/AggregationSource.json>; rel=describedby");
 
-    size_t deleted = RedfishAggregator::getInstance().aggregationSources.erase(
-        aggregationSourceId);
-    if (deleted == 0)
+    if (!RedfishAggregator::getInstance().sources.removeRest(
+            aggregationSourceId))
     {
         messages::resourceNotFound(asyncResp->res, "AggregationSource",
                                    aggregationSourceId);
