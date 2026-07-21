@@ -36,7 +36,7 @@ static constexpr std::array<std::string_view, 1> networkAdapterInterface = {
 namespace redfish
 {
 
-static constexpr std::array<std::pair<std::string_view, std::string_view>, 21>
+static constexpr std::array<std::pair<std::string_view, std::string_view>, 25>
     nicPortMetrics = {{
         {"rx_bytes", "/RXBytes"},
         {"tx_bytes", "/TXBytes"},
@@ -59,6 +59,10 @@ static constexpr std::array<std::pair<std::string_view, std::string_view>, 21>
         {"tx_multiple_collisions", "/Networking/TXMultipleCollisions"},
         {"tx_late_collisions", "/Networking/TXLateCollisions"},
         {"tx_excessive_collisions", "/Networking/TXExcessiveCollisions"},
+        {"rx_errors", "/RXErrors"},
+        {"rx_frames", "/Networking/RXFrames"},
+        {"tx_frames", "/Networking/TXFrames"},
+        {"tx_discards", "/Networking/TXDiscards"},
     }};
 
 inline void handleNetworkAdapterPortMetricsPathsPortMetricsGet(
