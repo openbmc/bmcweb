@@ -158,24 +158,25 @@ inline void getStorageLink(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
  */
 inline void handleChassisPowerState(
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const sdbusplus::object_path& chassisPath,
     const boost::system::error_code& ec, const std::string& chassisState)
 {
+    BMCWEB_LOG_DEBUG("handleChassisPowerState: {} {}", chassisPath.str,
+                     chassisState);
     if (ec)
     {
         if (ec == boost::system::errc::host_unreachable)
         {
-            // Service not available, no error, just don't return
-            // chassis state info
-            BMCWEB_LOG_DEBUG("Service not available {}", ec);
+            BMCWEB_LOG_DEBUG("Service not available {}", chassisPath.str);
+            asyncResp->res.jsonValue["Status"]["State"] =
+                resource::State::Enabled;
             return;
         }
-        BMCWEB_LOG_DEBUG("DBUS response error {}", ec);
+        BMCWEB_LOG_ERROR("DBUS response error {} {}", chassisPath.str, ec);
         messages::internalError(asyncResp->res);
         return;
     }
 
-    BMCWEB_LOG_DEBUG("Chassis state: {}", chassisState);
-    // Verify Chassis State
     if (chassisState == "xyz.openbmc_project.State.Chassis.PowerState.On")
     {
         asyncResp->res.jsonValue["PowerState"] = resource::PowerState::On;
@@ -204,20 +205,134 @@ inline void handleChassisPowerState(
     }
 }
 
+inline void getChassisState(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+                            const sdbusplus::object_path& chassisPath,
+                            const boost::system::error_code& ec,
+                            const std::string& statePath,
+                            const std::string& service)
+{
+    if (ec)
+    {
+        BMCWEB_LOG_ERROR("Failure getting state for {} {}", chassisPath.str,
+                         ec);
+        messages::internalError(asyncResp->res);
+        return;
+    }
+
+    if (statePath.empty() || service.empty())
+    {
+        BMCWEB_LOG_DEBUG("No chassis state object found for {}",
+                         chassisPath.str);
+        asyncResp->res.jsonValue["Status"]["State"] = resource::State::Enabled;
+        return;
+    }
+
+    dbus::utility::getProperty<std::string>(
+        service, statePath, "xyz.openbmc_project.State.Chassis",
+        "CurrentPowerState",
+        std::bind_front(handleChassisPowerState, asyncResp, chassisPath));
+}
+
+inline void handleChassisStateFallback(
+    const sdbusplus::object_path& chassisPath,
+    const std::function<void(const boost::system::error_code& ec,
+                             const std::string& statePath,
+                             const std::string& service)>& callback)
+{
+    BMCWEB_LOG_DEBUG("No monitored_by association for chassis: {}",
+                     chassisPath.str);
+    if constexpr (BMCWEB_REDFISH_CHASSIS_STATE_OBJECT_FALLBACK)
+    {
+        /* Use hard-coded service and path if no associated object is
+         * found.
+         */
+        sdbusplus::object_path defaultPath(
+            "/xyz/openbmc_project/state/chassis0");
+        callback(
+            boost::system::errc::make_error_code(boost::system::errc::success),
+            defaultPath.str, "xyz.openbmc_project.State.Chassis");
+        return;
+    }
+
+    callback(boost::system::errc::make_error_code(boost::system::errc::success),
+             "", "");
+}
+
+inline void afterGetChassisStatePath(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const sdbusplus::object_path& chassisPath,
+    const std::function<void(const boost::system::error_code& ec,
+                             const std::string& statePath,
+                             const std::string& service)>& callback,
+    const boost::system::error_code& ec,
+    const dbus::utility::MapperGetSubTreeResponse& subtree)
+{
+    if (ec)
+    {
+        if (ec.value() == EBADR ||
+            ec.value() == boost::system::errc::host_unreachable)
+        {
+            handleChassisStateFallback(chassisPath, callback);
+            return;
+        }
+
+        callback(ec, "", "");
+        return;
+    }
+
+    if (subtree.empty())
+    {
+        handleChassisStateFallback(chassisPath, callback);
+        return;
+    }
+
+    if (subtree.size() > 1)
+    {
+        BMCWEB_LOG_ERROR(
+            "More than one State.Chassis in monitored_by association");
+        messages::internalError(asyncResp->res);
+        return;
+    }
+
+    const auto& [statePath, serviceMap] = subtree.front();
+    if (serviceMap.empty())
+    {
+        BMCWEB_LOG_ERROR("No service owns {}", statePath);
+        messages::internalError(asyncResp->res);
+        return;
+    }
+
+    callback(ec, statePath, serviceMap.begin()->first);
+}
+
 /**
  * @brief Retrieves chassis state object
  *
+ * @details Tries to find the corresponding State.Chassis object via the
+ *          'monitored_by' association. If that object is not found then will
+ *          fallback to using the hard-coded chassis0 path if enabled by
+ *          redfish-chassis-state-object-fallback.
+ *
  * @param[in] asyncResp - Shared pointer for completing asynchronous calls.
+ * @param[in] chassisPath - Inventory chassis DBus object path.
  *
  * @return None.
  */
-inline void getChassisState(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp)
+inline void getChassisStatePath(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const sdbusplus::object_path& chassisPath,
+    std::function<void(const boost::system::error_code& ec,
+                       const std::string& statePath,
+                       const std::string& service)>&& callback)
 {
-    dbus::utility::getProperty<std::string>(
-        "xyz.openbmc_project.State.Chassis",
-        "/xyz/openbmc_project/state/chassis0",
-        "xyz.openbmc_project.State.Chassis", "CurrentPowerState",
-        std::bind_front(handleChassisPowerState, asyncResp));
+    constexpr std::array<std::string_view, 1> interfaces = {
+        "xyz.openbmc_project.State.Chassis"};
+
+    dbus::utility::getAssociatedSubTree(
+        chassisPath / "monitored_by",
+        sdbusplus::object_path("/xyz/openbmc_project/state"), 0, interfaces,
+        std::bind_front(afterGetChassisStatePath, asyncResp, chassisPath,
+                        std::move(callback)));
 }
 
 /**
@@ -529,7 +644,6 @@ inline void handleDecoratorAssetProperties(
     // SensorCollection
     asyncResp->res.jsonValue["Sensors"]["@odata.id"] =
         boost::urls::format("/redfish/v1/Chassis/{}/Sensors", chassisId);
-    asyncResp->res.jsonValue["Status"]["State"] = resource::State::Enabled;
 
     // TODO (Alexander): Support Multi Computer System
     if constexpr (!BMCWEB_EXPERIMENTAL_REDFISH_MULTI_COMPUTER_SYSTEM)
@@ -551,7 +665,6 @@ inline void handleDecoratorAssetProperties(
                                                BMCWEB_REDFISH_MANAGER_URI_NAME);
     managedBy.emplace_back(std::move(manager));
     asyncResp->res.jsonValue["Links"]["ManagedBy"] = std::move(managedBy);
-    getChassisState(asyncResp);
     getStorageLink(asyncResp, path);
 }
 
@@ -740,6 +853,10 @@ inline void handleChassisGetSubTree(
                 break;
             }
         }
+
+        getChassisStatePath(
+            asyncResp, objPath,
+            std::bind_front(getChassisState, asyncResp, objPath));
 
         dbus::utility::getAllProperties(
             *crow::connections::systemBus, connectionName, path,
