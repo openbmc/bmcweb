@@ -260,7 +260,7 @@ Fields common to all schemas
 #### Drive
 
 - Members (This is dependent on a entity manager association from Chassis to
-  Drives, The name of the association is `chassis<->drive`)
+  Drives, The name of the association is `containing`, `contained_by`)
 
 ### /redfish/v1/Chassis/{ChassisId}/Drive/{DriveId}/
 
@@ -1430,6 +1430,5 @@ functions the same like the default implementation under the System resource.
 [2]: https://github.com/DMTF/Redfish-Service-Validator
 [3]: https://redfish.dmtf.org/schemas/
 [4]: https://redfish.dmtf.org/schemas/v1/LogService.json
-[5]:
-  https://github.com/openbmc/docs/blob/master/architecture/redfish-logging-in-bmcweb.md
+[5]: https://github.com/openbmc/docs/blob/master/architecture/redfish-logging-in-bmcweb.md
 [6]: https://github.com/openbmc/phosphor-logging
