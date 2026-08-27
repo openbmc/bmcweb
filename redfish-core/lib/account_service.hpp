@@ -2420,40 +2420,41 @@ inline void handleAccountPatch(
     bool userHasConfigureUsers =
         effectiveUserPrivileges.isSupersetOf(configureUsers) &&
         !req.session->isConfigureSelfOnly;
-    if (userHasConfigureUsers)
-    {
-        // Users with ConfigureUsers can modify for all users
-        if (!json_util::readJsonPatch(                    //
-                req, asyncResp->res,                      //
-                "AccountTypes", accountTypes,             //
-                "Enabled", enabled,                       //
-                "Locked", locked,                         //
-                "Password", password,                     //
-                "PasswordExpiration", passwordExpiration, //
-                "RoleId", roleId,                         //
-                "UserName", newUserName                   //
-                ))
-        {
-            return;
-        }
-    }
-    else
-    {
-        // ConfigureSelf accounts can only modify their own account
-        if (!userSelf)
-        {
-            messages::insufficientPrivilege(asyncResp->res);
-            return;
-        }
 
-        // ConfigureSelf accounts can only modify their password
-        if (!json_util::readJsonPatch(req, asyncResp->res, "Password",
-                                      password))
-        {
-            return;
-        }
+    // ConfigureSelf users can only modify their own account
+    if (!userHasConfigureUsers && !userSelf)
+    {
+        messages::insufficientPrivilege(asyncResp->res);
+        return;
     }
 
+    std::optional<nlohmann::json::object_t> patch =
+        json_util::readJsonPatchHelper(req, asyncResp->res);
+    if (!patch)
+    {
+        return;
+    }
+
+    // ConfigureSelf users may only modify Password.
+    if (!userHasConfigureUsers &&
+        (patch->size() != 1 || !patch->contains("Password")))
+    {
+        messages::insufficientPrivilege(asyncResp->res);
+        return;
+    }
+
+    if (!json_util::readJsonObject(                   //
+            *patch, asyncResp->res,                   //
+            "AccountTypes", accountTypes,             //
+            "Enabled", enabled,                       //
+            "Locked", locked,                         //
+            "Password", password,                     //
+            "PasswordExpiration", passwordExpiration, //
+            "RoleId", roleId,                         //
+            "UserName", newUserName))
+    {
+        return;
+    }
     // if user name is not provided in the patch method or if it
     // matches the user name in the URI, then we are treating it as
     // updating user properties other then username. If username
