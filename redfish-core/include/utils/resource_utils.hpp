@@ -23,6 +23,19 @@ namespace resource_utils
 {
 
 /**
+ * @brief D-Bus derived inputs used to compute Status.State.
+ *
+ * Every field defaults to true, which is the value used when the backing
+ * D-Bus interface is not implemented.
+ */
+struct ResourceStateInputs
+{
+    bool present = true;
+    bool available = true;
+    bool enabled = true;
+};
+
+/**
  * @brief Fetches resource status.health from DBus interfaces
  *
  */
@@ -44,33 +57,63 @@ inline void determineResourceHealth(
     }
 }
 
+/**
+ * @brief Maps the inputs to a Status.State.
+ *
+ * Priority: Absent > UnavailableOffline > Disabled > Enabled
+ */
+inline resource::State toResourceState(const ResourceStateInputs& inputs)
+{
+    if (!inputs.present)
+    {
+        return resource::State::Absent;
+    }
+    if (!inputs.available)
+    {
+        return resource::State::UnavailableOffline;
+    }
+    if (!inputs.enabled)
+    {
+        return resource::State::Disabled;
+    }
+    return resource::State::Enabled;
+}
+
 inline void determineResourceState(
-    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp, bool present,
-    bool available, const nlohmann::json::json_pointer& jsonPtr)
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const ResourceStateInputs& inputs,
+    const nlohmann::json::json_pointer& jsonPtr)
 {
     BMCWEB_LOG_DEBUG("determineResourceState");
+    asyncResp->res.jsonValue[jsonPtr]["Status"]["State"] =
+        toResourceState(inputs);
+}
 
-    // Absent takes priority over unavailable
-    if (!present)
+inline void getStatusEnabledState(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const nlohmann::json::json_pointer& jsonPtr, ResourceStateInputs inputs,
+    const boost::system::error_code& ec, bool enabled)
+{
+    if (ec)
     {
-        asyncResp->res.jsonValue[jsonPtr]["Status"]["State"] =
-            resource::State::Absent;
+        if (ec.value() != EBADR)
+        {
+            BMCWEB_LOG_ERROR("DBUS response error for {}, ec {}", "Enabled",
+                             ec.value());
+            messages::internalError(asyncResp->res);
+            return;
+        }
+        // Interface is missing, keep the default of true
+        enabled = true;
     }
-    else if (!available)
-    {
-        asyncResp->res.jsonValue[jsonPtr]["Status"]["State"] =
-            resource::State::UnavailableOffline;
-    }
-    else
-    {
-        asyncResp->res.jsonValue[jsonPtr]["Status"]["State"] =
-            resource::State::Enabled;
-    }
+    inputs.enabled = enabled;
+    determineResourceState(asyncResp, inputs, jsonPtr);
 }
 
 inline void getStatusAvailableState(
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
-    const nlohmann::json::json_pointer& jsonPtr, bool present,
+    const std::string& service, const std::string& path,
+    const nlohmann::json::json_pointer& jsonPtr, ResourceStateInputs inputs,
     const boost::system::error_code& ec, bool available)
 {
     if (ec)
@@ -82,9 +125,14 @@ inline void getStatusAvailableState(
             messages::internalError(asyncResp->res);
             return;
         }
+        // Interface is missing, keep the default of true
         available = true;
     }
-    determineResourceState(asyncResp, present, available, jsonPtr);
+    inputs.available = available;
+    dbus::utility::getProperty<bool>(
+        *crow::connections::systemBus, service, path,
+        "xyz.openbmc_project.Object.Enable", "Enabled",
+        std::bind_front(getStatusEnabledState, asyncResp, jsonPtr, inputs));
 }
 
 inline void getStatusPresentState(
@@ -102,13 +150,16 @@ inline void getStatusPresentState(
             messages::internalError(asyncResp->res);
             return;
         }
-        // Interface is missing, default to true for Enabled
+        // Interface is missing, keep the default of true
         present = true;
     }
+    ResourceStateInputs inputs;
+    inputs.present = present;
     dbus::utility::getProperty<bool>(
         *crow::connections::systemBus, service, path,
         "xyz.openbmc_project.State.Decorator.Availability", "Available",
-        std::bind_front(getStatusAvailableState, asyncResp, jsonPtr, present));
+        std::bind_front(getStatusAvailableState, asyncResp, service, path,
+                        jsonPtr, inputs));
 }
 
 inline void getResourceState(
@@ -126,8 +177,8 @@ inline void getResourceState(
 
 /*
  * @brief Retrieves the status.state of the first service that implements
- * Inventory.Item or State.Decorator.Availability. If no service implements
- * these interfaces, it will default to Status.State Enabled
+ * Inventory.Item, State.Decorator.Availability, or Object.Enable. If no service
+ * implements these interfaces, it will default to Status.State Enabled
  *
  * @param[in] asyncResp AsyncResp object to update
  * @param[in] services Map of services to interfaces
@@ -144,7 +195,9 @@ inline void getResourceState(
         for (const auto& interface : interfaces)
         {
             if (interface == "xyz.openbmc_project.Inventory.Item" ||
-                interface == "xyz.openbmc_project.State.Decorator.Availability")
+                interface ==
+                    "xyz.openbmc_project.State.Decorator.Availability" ||
+                interface == "xyz.openbmc_project.Object.Enable")
             {
                 getResourceState(asyncResp, serviceName, path, jsonPtr);
                 return;
