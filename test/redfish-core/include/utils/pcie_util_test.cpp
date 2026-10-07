@@ -50,8 +50,9 @@ TEST(DbusSlotTypeToRf, MapsEveryKnownSlotType)
               pcie_slots::SlotTypes::U2);
 }
 
-TEST(DbusSlotTypeToRf, UnknownIsNullopt)
+TEST(DbusSlotTypeToRf, EmptyAndUnknownAreNullopt)
 {
+    EXPECT_EQ(dbusSlotTypeToRf(""), std::nullopt);
     EXPECT_EQ(
         dbusSlotTypeToRf(
             "xyz.openbmc_project.Inventory.Item.PCIeSlot.SlotTypes.Unknown"),
@@ -61,7 +62,11 @@ TEST(DbusSlotTypeToRf, UnknownIsNullopt)
 TEST(DbusSlotTypeToRf, UnrecognizedIsInvalid)
 {
     EXPECT_EQ(dbusSlotTypeToRf("NotASlotType"), pcie_slots::SlotTypes::Invalid);
-    EXPECT_EQ(dbusSlotTypeToRf(""), pcie_slots::SlotTypes::Invalid);
+    EXPECT_EQ(
+        dbusSlotTypeToRf(
+            "xyz.openbmc_project.Inventory.Item.PCIeSlot.SlotTypes.RANDOM"),
+        pcie_slots::SlotTypes::Invalid);
+    EXPECT_EQ(dbusSlotTypeToRf("FullLength"), pcie_slots::SlotTypes::Invalid);
 }
 
 TEST(RedfishPcieGenerationFromDbus, MapsEveryKnownGeneration)
