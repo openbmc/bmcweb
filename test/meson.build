@@ -63,6 +63,7 @@ srcfiles_unittest = files(
     'redfish-core/lib/ethernet_test.cpp',
     'redfish-core/lib/fabric_test.cpp',
     'redfish-core/lib/manager_diagnostic_data_test.cpp',
+    'redfish-core/lib/managers_test.cpp',
     'redfish-core/lib/memory_test.cpp',
     'redfish-core/lib/metadata_test.cpp',
     'redfish-core/lib/metric_report_definition_test.cpp',

@@ -29,6 +29,7 @@
 #include "utils/systemd_utils.hpp"
 #include "utils/time_utils.hpp"
 
+#include <asm-generic/errno.h>
 #include <systemd/sd-bus.h>
 
 #include <boost/beast/http/status.hpp>
@@ -714,6 +715,105 @@ inline void getManagedChassis(
         std::move(managerForChassis);
 }
 
+inline void linkBmcChassis(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+                           const std::string& chassisId)
+{
+    getManagedChassis(chassisId, asyncResp);
+    asyncResp->res.jsonValue["Links"]["ManagerInChassis"]["@odata.id"] =
+        boost::urls::format("/redfish/v1/Chassis/{}", chassisId);
+}
+
+inline void afterGetBmcParent(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const std::string& chassisId, const boost::system::error_code& ec,
+    const dbus::utility::MapperGetObject& object)
+{
+    if (ec && ec.value() != EBADR)
+    {
+        BMCWEB_LOG_ERROR("BMC item parent lookup failed: {}", ec.value());
+        return;
+    }
+    if (ec || object.empty())
+    {
+        getMainChassisId(asyncResp, std::bind_front(getManagedChassis));
+        return;
+    }
+    linkBmcChassis(asyncResp, chassisId);
+}
+
+inline void afterGetBmcContainer(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const sdbusplus::object_path& bmcPath, const boost::system::error_code& ec,
+    const dbus::utility::MapperGetSubTreePathsResponse& containers)
+{
+    if (ec && ec.value() != EBADR)
+    {
+        BMCWEB_LOG_ERROR("BMC item contained_by lookup failed: {}", ec.value());
+        return;
+    }
+    if (!ec && containers.size() > 1)
+    {
+        BMCWEB_LOG_ERROR("BMC item {} is contained by {} chassis; not linking",
+                         bmcPath.str, containers.size());
+        return;
+    }
+    if (!ec && containers.size() == 1)
+    {
+        linkBmcChassis(asyncResp,
+                       sdbusplus::object_path(containers.front()).filename());
+        return;
+    }
+    sdbusplus::object_path parent = bmcPath.parent_path();
+    dbus::utility::getDbusObject(
+        parent.str, chassisInterfaces,
+        std::bind_front(afterGetBmcParent, asyncResp, parent.filename()));
+}
+
+/**
+ * @brief Link the chassis that holds the BMC inventory item: the Board or
+ * Chassis its contained_by association names, or else its parent object,
+ * which is where entity-manager places an exposed item (an interim source
+ * until entity-manager gives exposed items a contained_by association).
+ * Without placement data for the item, keep the previous behavior.  When the
+ * item is contained by several chassis or a lookup fails, log an error and
+ * link no chassis rather than a guessed one.  ManagerInChassis is set only
+ * when the chassis was found this way, so its absence shows that it was not.
+ */
+inline void getBmcChassis(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+                          const sdbusplus::object_path& bmcPath)
+{
+    dbus::utility::getAssociatedSubTreePaths(
+        bmcPath / "contained_by",
+        sdbusplus::object_path("/xyz/openbmc_project/inventory"), 0,
+        chassisInterfaces,
+        std::bind_front(afterGetBmcContainer, asyncResp, bmcPath));
+}
+
+/**
+ * @brief After getValidManagerPath found the single BMC inventory item (more
+ * than one is already answered with InternalError there): fill the manager's
+ * data and link its chassis from that item.  Without a BMC item, keep the
+ * previous behavior.
+ */
+inline void afterGetManagerPath(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const boost::system::error_code& ec, const std::string& managerPath,
+    const dbus::utility::MapperServiceMap& serviceMap)
+{
+    getManagerData(asyncResp, ec, managerPath, serviceMap);
+    if (ec && ec.value() != EBADR)
+    {
+        BMCWEB_LOG_ERROR("BMC inventory item lookup failed: {}", ec.value());
+        return;
+    }
+    if (ec || managerPath.empty())
+    {
+        getMainChassisId(asyncResp, std::bind_front(getManagedChassis));
+        return;
+    }
+    getBmcChassis(asyncResp, sdbusplus::object_path(managerPath));
+}
+
 inline void handleManagerGet(
     App& app, const crow::Request& req,
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
@@ -825,8 +925,6 @@ inline void handleManagerGet(
     managerDiagnosticData["@odata.id"] = boost::urls::format(
         "/redfish/v1/Managers/{}/ManagerDiagnosticData", managerId);
 
-    getMainChassisId(asyncResp, std::bind_front(getManagedChassis));
-
     dbus::utility::getProperty<double>(
         "org.freedesktop.systemd1", "/org/freedesktop/systemd1",
         "org.freedesktop.systemd1.Manager", "Progress",
@@ -850,7 +948,7 @@ inline void handleManagerGet(
         });
 
     manager_utils::getValidManagerPath(
-        asyncResp, managerId, std::bind_front(getManagerData, asyncResp));
+        asyncResp, managerId, std::bind_front(afterGetManagerPath, asyncResp));
 
     etag_utils::setEtagOmitDateTimeHandler(asyncResp);
 
