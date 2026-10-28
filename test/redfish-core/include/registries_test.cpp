@@ -52,6 +52,9 @@ TEST(RedfishRegistries, GetMessage)
 
     msg = redfish::registries::getMessage("OpenBMC.1.0.ServiceStarted");
     ASSERT_NE(msg, nullptr);
+
+    msg = redfish::registries::getMessage("Device.1.0.WatchdogTimeout");
+    EXPECT_NE(msg, nullptr);
 }
 
 TEST(RedfishRegistries, GetMessageComponents)
