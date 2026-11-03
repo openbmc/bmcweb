@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: Copyright OpenBMC Authors
 #include "async_resp.hpp"
 #include "dbus_utility.hpp"
+#include "generated/enums/port.hpp"
+#include "generated/enums/protocol.hpp"
 #include "http_response.hpp"
 #include "network_adapter.hpp"
 
@@ -170,6 +172,114 @@ TEST(GetLaneFromMetricName, OutOfRangeLaneReturnsNullopt)
                                        "99999999999999999999999",
                                        "tx_bias_current_lane_")
                      .has_value());
+}
+
+TEST(ConvertSfpType, MapsKnownTypes)
+{
+    EXPECT_EQ(
+        convertSfpType(
+            "xyz.openbmc_project.Inventory.Item.Transceiver.TransceiverType.QSFP28"),
+        port::SFPType::QSFP28);
+    EXPECT_EQ(
+        convertSfpType(
+            "xyz.openbmc_project.Inventory.Item.Transceiver.TransceiverType.cSFP"),
+        port::SFPType::cSFP);
+}
+
+TEST(ConvertSfpType, NoRedfishTypeReturnsNullopt)
+{
+    EXPECT_EQ(
+        convertSfpType(
+            "xyz.openbmc_project.Inventory.Item.Transceiver.TransceiverType.QSFP112"),
+        std::nullopt);
+    EXPECT_EQ(
+        convertSfpType(
+            "xyz.openbmc_project.Inventory.Item.Transceiver.TransceiverType.Unknown"),
+        std::nullopt);
+}
+
+TEST(ConvertSfpType, UnrecognizedReturnsInvalid)
+{
+    EXPECT_EQ(convertSfpType("QSFP28"), port::SFPType::Invalid);
+}
+
+TEST(ConvertMediumType, MapsValues)
+{
+    EXPECT_EQ(
+        convertMediumType(
+            "xyz.openbmc_project.Inventory.Item.Transceiver.MediumType.FiberOptic"),
+        port::MediumType::FiberOptic);
+    EXPECT_EQ(
+        convertMediumType(
+            "xyz.openbmc_project.Inventory.Item.Transceiver.MediumType.Unknown"),
+        std::nullopt);
+    EXPECT_EQ(convertMediumType(""), port::MediumType::Invalid);
+}
+
+TEST(ConvertManagementInterfaceType, MapsValues)
+{
+    EXPECT_EQ(
+        convertManagementInterfaceType(
+            "xyz.openbmc_project.Inventory.Item.Transceiver.ManagementInterfaceType.CMIS"),
+        port::TransceiverManagementInterfaceType::CMIS);
+    EXPECT_EQ(
+        convertManagementInterfaceType(
+            "xyz.openbmc_project.Inventory.Item.Transceiver.ManagementInterfaceType.Unknown"),
+        std::nullopt);
+    EXPECT_EQ(convertManagementInterfaceType(""),
+              port::TransceiverManagementInterfaceType::Invalid);
+}
+
+TEST(ConvertPortProtocol, MapsValues)
+{
+    EXPECT_EQ(
+        convertPortProtocol(
+            "xyz.openbmc_project.Inventory.Connector.Port.PortProtocol.PCIe"),
+        protocol::Protocol::PCIe);
+    EXPECT_EQ(
+        convertPortProtocol(
+            "xyz.openbmc_project.Inventory.Connector.Port.PortProtocol.Unknown"),
+        std::nullopt);
+    EXPECT_EQ(convertPortProtocol(""), protocol::Protocol::Invalid);
+}
+
+TEST(ConvertPortType, MapsValues)
+{
+    EXPECT_EQ(
+        convertPortType(
+            "xyz.openbmc_project.Inventory.Connector.Port.PortType.Bidirectional"),
+        port::PortType::BidirectionalPort);
+    EXPECT_EQ(
+        convertPortType(
+            "xyz.openbmc_project.Inventory.Connector.Port.PortType.Unknown"),
+        std::nullopt);
+    EXPECT_EQ(convertPortType(""), port::PortType::Invalid);
+}
+
+TEST(ConvertLinkState, MapsValues)
+{
+    EXPECT_EQ(
+        convertLinkState(
+            "xyz.openbmc_project.Inventory.Connector.Port.LinkState.Disabled"),
+        port::LinkState::Disabled);
+    EXPECT_EQ(
+        convertLinkState(
+            "xyz.openbmc_project.Inventory.Connector.Port.LinkState.Unknown"),
+        std::nullopt);
+    EXPECT_EQ(convertLinkState(""), port::LinkState::Invalid);
+}
+
+TEST(ConvertLinkStatus, MapsValues)
+{
+    EXPECT_EQ(
+        convertLinkStatus(
+            "xyz.openbmc_project.Inventory.Connector.Port.LinkStatus.Training"),
+        port::LinkStatus::Training);
+    EXPECT_EQ(
+        convertLinkStatus(
+            "xyz.openbmc_project.Inventory.Connector.Port.LinkStatus.Unknown"),
+        std::nullopt);
+    EXPECT_EQ(convertLinkStatus(""), port::LinkStatus::Invalid);
 }
 
 } // namespace
