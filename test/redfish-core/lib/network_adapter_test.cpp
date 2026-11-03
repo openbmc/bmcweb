@@ -12,6 +12,7 @@
 #include <nlohmann/json.hpp>
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -118,6 +119,57 @@ TEST(AfterGetNetworkAdapterLocation, UnknownInterfaceOmitsLocation)
 
     EXPECT_EQ(response->res.result(), boost::beast::http::status::ok);
     EXPECT_TRUE(response->res.jsonValue.empty());
+}
+
+TEST(GetLaneFromMetricName, ReturnsLaneNumber)
+{
+    EXPECT_EQ(getLaneFromMetricName("tx_bias_current_lane_0",
+                                    "tx_bias_current_lane_"),
+              0U);
+    EXPECT_EQ(
+        getLaneFromMetricName("rx_input_power_lane_7", "rx_input_power_lane_"),
+        7U);
+    EXPECT_EQ(getLaneFromMetricName("tx_output_power_lane_12",
+                                    "tx_output_power_lane_"),
+              12U);
+}
+
+TEST(GetLaneFromMetricName, OtherPrefixReturnsNullopt)
+{
+    EXPECT_FALSE(
+        getLaneFromMetricName("rx_input_power_lane_1", "tx_output_power_lane_")
+            .has_value());
+    EXPECT_FALSE(
+        getLaneFromMetricName("supply_voltage", "tx_bias_current_lane_")
+            .has_value());
+}
+
+TEST(GetLaneFromMetricName, MissingLaneReturnsNullopt)
+{
+    EXPECT_FALSE(
+        getLaneFromMetricName("tx_bias_current_lane_", "tx_bias_current_lane_")
+            .has_value());
+}
+
+TEST(GetLaneFromMetricName, NonNumericLaneReturnsNullopt)
+{
+    EXPECT_FALSE(getLaneFromMetricName("tx_bias_current_lane_1a",
+                                       "tx_bias_current_lane_")
+                     .has_value());
+    EXPECT_FALSE(getLaneFromMetricName("tx_bias_current_lane_-1",
+                                       "tx_bias_current_lane_")
+                     .has_value());
+    EXPECT_FALSE(
+        getLaneFromMetricName("tx_bias_current_lane_x", "tx_bias_current_lane_")
+            .has_value());
+}
+
+TEST(GetLaneFromMetricName, OutOfRangeLaneReturnsNullopt)
+{
+    EXPECT_FALSE(getLaneFromMetricName("tx_bias_current_lane_"
+                                       "99999999999999999999999",
+                                       "tx_bias_current_lane_")
+                     .has_value());
 }
 
 } // namespace
