@@ -33,6 +33,7 @@
 #include <boost/url/format.hpp>
 #include <boost/url/url.hpp>
 #include <nlohmann/json.hpp>
+#include <org/freedesktop/DBus/Error/event.hpp>
 #include <sdbusplus/message.hpp>
 #include <sdbusplus/message/native_types.hpp>
 #include <sdbusplus/unpack_properties.hpp>
@@ -720,6 +721,35 @@ inline std::string toRedfishProperty(std::string_view dbusMessage)
     return "";
 }
 
+// Telemetry reports InvalidArgs as a bare property name ("Interval") or,
+// with sdbusplus-generated errors, as JSON
+// ({"org.freedesktop.DBus.Error.InvalidArgs":{"METHOD":"Interval",...}}).
+// Returns false when the message is not JSON; callers fall back to the
+// legacy match.
+inline bool invalidArgsMethodMatches(std::string_view errorMessage,
+                                     std::string_view key)
+{
+    using InvalidArgs =
+        sdbusplus::error::org::freedesktop::d_bus::Error::InvalidArgs;
+    // Parse silently: legacy errors are not JSON.
+    nlohmann::json json = nlohmann::json::parse(errorMessage, nullptr, false);
+    if (json.is_discarded() || !json.is_object())
+    {
+        return false;
+    }
+    const auto error = json.find(InvalidArgs::errName);
+    if (error == json.end() || !error->is_object())
+    {
+        return false;
+    }
+    const auto method = error->find("METHOD");
+    if (method == error->end() || !method->is_string())
+    {
+        return false;
+    }
+    return method->get_ref<const std::string&>() == key;
+}
+
 inline bool handleParamError(crow::Response& res, const char* errorMessage,
                              std::string_view key)
 {
@@ -729,7 +759,8 @@ inline bool handleParamError(crow::Response& res, const char* errorMessage,
         return true;
     }
     std::string_view errorMessageSv(errorMessage);
-    if (errorMessageSv.starts_with(key))
+    if (errorMessageSv.starts_with(key) ||
+        invalidArgsMethodMatches(errorMessageSv, key))
     {
         std::string redfishProperty = toRedfishProperty(key);
         if (redfishProperty.empty())
