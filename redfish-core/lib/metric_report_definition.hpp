@@ -721,6 +721,20 @@ inline std::string toRedfishProperty(std::string_view dbusMessage)
     return "";
 }
 
+// Matches exact key or dot-delimited child (e.g. "A.B" matches "A").
+inline bool dbusPropertyMatches(std::string_view value, std::string_view key)
+{
+    if (value.size() < key.size())
+    {
+        return false;
+    }
+    if (!value.starts_with(key))
+    {
+        return false;
+    }
+    return value.size() == key.size() || value[key.size()] == '.';
+}
+
 // Telemetry reports InvalidArgs as a bare property name ("Interval") or,
 // with sdbusplus-generated errors, as JSON
 // ({"org.freedesktop.DBus.Error.InvalidArgs":{"METHOD":"Interval",...}}).
@@ -747,7 +761,7 @@ inline bool invalidArgsMethodMatches(std::string_view errorMessage,
     {
         return false;
     }
-    return method->get_ref<const std::string&>() == key;
+    return dbusPropertyMatches(method->get_ref<const std::string&>(), key);
 }
 
 inline bool handleParamError(crow::Response& res, const char* errorMessage,
@@ -759,7 +773,7 @@ inline bool handleParamError(crow::Response& res, const char* errorMessage,
         return true;
     }
     std::string_view errorMessageSv(errorMessage);
-    if (errorMessageSv.starts_with(key) ||
+    if (dbusPropertyMatches(errorMessageSv, key) ||
         invalidArgsMethodMatches(errorMessageSv, key))
     {
         std::string redfishProperty = toRedfishProperty(key);
