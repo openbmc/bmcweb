@@ -36,9 +36,12 @@ satellite located at 160.80.40.20:80
     ],
 ```
 
-Note that the satellite config must specify a hostname, port, and authentication
-type. Currently the only type of supported authentication is "None". Bmcweb will
-reject satellite configs that do not comply with these requirements.
+Note that the satellite config must specify a hostname and authentication type
+("None" or "MTLS"). The optional "Protocol" property ("http" or "https")
+defaults to "https" when AuthType is "MTLS" and "http" when AuthType is "None".
+The optional "Port" property defaults to 80 for http and 443 for https. MTLS
+requires https. Bmcweb will reject satellite configs that do not comply with
+these requirements.
 
 ## Satellite BMC Restrictions
 

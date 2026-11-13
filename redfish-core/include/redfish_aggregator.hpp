@@ -476,6 +476,8 @@ class RedfishAggregator
     {
         boost::urls::url url;
         std::string prefix;
+        std::string protocol;
+        std::string authType;
 
         for (const auto& prop : properties)
         {
@@ -518,16 +520,33 @@ class RedfishAggregator
                     return;
                 }
 
-                // For now assume authentication not required to communicate
-                // with the satellite BMC
-                if (*propVal != "None")
+                if (*propVal != "None" && *propVal != "MTLS")
                 {
                     BMCWEB_LOG_ERROR(
-                        "Unsupported AuthType value: {}, only \"none\" is supported",
+                        R"(Unsupported AuthType value: {} , only "None" and "MTLS" are supported)",
                         *propVal);
                     return;
                 }
-                url.set_scheme("http");
+                authType = *propVal;
+            }
+            else if (prop.first == "Protocol")
+            {
+                const std::string* propVal =
+                    std::get_if<std::string>(&prop.second);
+                if (propVal == nullptr)
+                {
+                    BMCWEB_LOG_ERROR("Invalid Protocol value");
+                    return;
+                }
+
+                if (*propVal != "http" && *propVal != "https")
+                {
+                    BMCWEB_LOG_ERROR(
+                        R"(Unsupported Protocol value: {} , only "http" and "https" are supported)",
+                        *propVal);
+                    return;
+                }
+                protocol = *propVal;
             }
             else if (prop.first == "Name")
             {
@@ -555,16 +574,29 @@ class RedfishAggregator
             return;
         }
 
-        if (!url.has_port())
-        {
-            BMCWEB_LOG_ERROR("Satellite config {} missing Port", prefix);
-            return;
-        }
-
-        if (!url.has_scheme())
+        if (authType.empty())
         {
             BMCWEB_LOG_ERROR("Satellite config {} missing AuthType", prefix);
             return;
+        }
+
+        // Protocol defaults based on AuthType
+        if (protocol.empty())
+        {
+            protocol = (authType == "MTLS") ? "https" : "http";
+        }
+        else if (authType == "MTLS" && protocol != "https")
+        {
+            BMCWEB_LOG_ERROR("Satellite config {}: MTLS requires https",
+                             prefix);
+            return;
+        }
+        url.set_scheme(protocol);
+
+        // Port defaults based on Protocol
+        if (!url.has_port())
+        {
+            url.set_port(protocol == "https" ? "443" : "80");
         }
 
         std::string resultString;
