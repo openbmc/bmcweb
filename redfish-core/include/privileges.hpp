@@ -243,6 +243,12 @@ inline Privileges getUserPrivileges(const persistent_data::UserSession& session)
         privs.setSinglePrivilege("ConfigureSelf");
     }
 
+    // Apply the same restriction to callers that recheck privileges in a
+    // handler. A password change requirement must never grant privileges.
+    if (session.isConfigureSelfOnly)
+    {
+        return privs.intersection(Privileges{"ConfigureSelf"});
+    }
     return privs;
 }
 
