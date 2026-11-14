@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: Copyright OpenBMC Authors
 #include "privileges.hpp"
+#include "sessions.hpp"
 
 #include <boost/beast/http/verb.hpp>
 
@@ -171,6 +172,67 @@ TEST(PrivilegeTest, PrivilegeCheckForMixedAndOrFailure)
 
     EXPECT_FALSE(isMethodAllowedWithPrivileges(
         boost::beast::http::verb::get, entityPrivileges, userPrivileges));
+}
+
+TEST(PrivilegeTest, ConfigureSelfOnlySessionGetsNoAdministrativePrivileges)
+{
+    persistent_data::UserSession session;
+    session.username = "admin";
+    session.userRole = "priv-admin";
+    session.isConfigureSelfOnly = true;
+
+    Privileges privileges = getUserPrivileges(session);
+
+    EXPECT_FALSE(privileges.isSupersetOf({"ConfigureUsers"}));
+    EXPECT_FALSE(privileges.isSupersetOf({"ConfigureManager"}));
+    EXPECT_FALSE(privileges.isSupersetOf({"ConfigureComponents"}));
+    EXPECT_FALSE(privileges.isSupersetOf({"Login"}));
+    EXPECT_TRUE(privileges.isSupersetOf({"ConfigureSelf"}));
+}
+
+TEST(PrivilegeTest, ConfigureSelfOnlySessionGetsNoHostConsolePrivilege)
+{
+    persistent_data::UserSession session;
+    session.username = "admin";
+    session.userRole = "priv-admin";
+    session.userGroups = {"hostconsole"};
+    session.isConfigureSelfOnly = true;
+
+    Privileges privileges = getUserPrivileges(session);
+
+    EXPECT_FALSE(privileges.isSupersetOf({"OpenBMCHostConsole"}));
+    EXPECT_TRUE(privileges.isSupersetOf({"ConfigureSelf"}));
+}
+
+TEST(PrivilegeTest, ConfigureSelfOnlyDoesNotGrantPrivilegesWithoutARole)
+{
+    persistent_data::UserSession session;
+    session.isConfigureSelfOnly = true;
+
+    Privileges privileges = getUserPrivileges(session);
+
+    EXPECT_THAT(privileges.getActivePrivilegeNames(PrivilegeType::BASE),
+                IsEmpty());
+    EXPECT_THAT(privileges.getActivePrivilegeNames(PrivilegeType::OEM),
+                IsEmpty());
+}
+
+TEST(PrivilegeTest, AdministratorWithCurrentPasswordKeepsAllPrivileges)
+{
+    persistent_data::UserSession session;
+    session.username = "admin";
+    session.userRole = "priv-admin";
+    session.userGroups = {"hostconsole"};
+    session.isConfigureSelfOnly = false;
+
+    Privileges privileges = getUserPrivileges(session);
+
+    EXPECT_TRUE(privileges.isSupersetOf({"Login"}));
+    EXPECT_TRUE(privileges.isSupersetOf({"ConfigureUsers"}));
+    EXPECT_TRUE(privileges.isSupersetOf({"ConfigureManager"}));
+    EXPECT_TRUE(privileges.isSupersetOf({"ConfigureComponents"}));
+    EXPECT_TRUE(privileges.isSupersetOf({"ConfigureSelf"}));
+    EXPECT_TRUE(privileges.isSupersetOf({"OpenBMCHostConsole"}));
 }
 
 } // namespace
