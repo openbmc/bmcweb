@@ -434,6 +434,15 @@
             "Resolution": "None.",
             "Severity": "Critical"
         },
+        "HpmNotSupported": {
+            "Description": "Indicates that HPM is not supported or invalid HPM configuration detected.",
+            "Message": "Not supported HPM (%1) or invalid HPM configuration (%2) detected",
+            "MessageSeverity": "Critical",
+            "NumberOfArgs": 2,
+            "ParamTypes": ["string", "string"],
+            "Resolution": "None.",
+            "Severity": "Critical"
+        },
         "IPMIWatchdog": {
             "Description": "Indicates that there is a host watchdog event.",
             "Message": "Host Watchdog Event: %1",
