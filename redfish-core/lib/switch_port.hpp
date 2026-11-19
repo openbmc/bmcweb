@@ -21,7 +21,9 @@
 #include <sdbusplus/unpack_properties.hpp>
 
 #include <array>
+#include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <format>
 #include <functional>
 #include <limits>
@@ -159,6 +161,17 @@ inline void afterGetFabricSwitchPortInfo(
     }
 }
 
+inline nlohmann::json metricToJson(double value)
+{
+    // 2^63 is exact as a double, while INT64_MAX is not.
+    constexpr double int64Limit = 9223372036854775808.0;
+    if (!std::isfinite(value) || value < 0 || value >= int64Limit)
+    {
+        return nullptr;
+    }
+    return static_cast<int64_t>(value);
+}
+
 inline void populateMetricsProperty(
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
     const nlohmann::json::json_pointer& jsonPtr,
@@ -172,17 +185,13 @@ inline void populateMetricsProperty(
         return;
     }
 
-    if (!std::isfinite(value))
+    nlohmann::json json = metricToJson(value);
+    if (json.is_null())
     {
-        BMCWEB_LOG_DEBUG("Received non-finite value for property {}",
+        BMCWEB_LOG_DEBUG("Received out of range value for property {}",
                          jsonPtr.to_string());
-
-        asyncResp->res.jsonValue[jsonPtr] = nullptr;
     }
-    else
-    {
-        asyncResp->res.jsonValue[jsonPtr] = static_cast<int64_t>(value);
-    }
+    asyncResp->res.jsonValue[jsonPtr] = std::move(json);
 }
 
 inline void getMetricProperty(
@@ -213,7 +222,7 @@ inline void getMappedMetricProperty(
     }
 }
 
-static constexpr std::array<std::pair<std::string_view, std::string_view>, 9>
+static constexpr std::array<std::pair<std::string_view, std::string_view>, 18>
     pciePortMetrics = {{
         {"correctable_error_count", "/PCIeErrors/CorrectableErrorCount"},
         {"non_fatal_error_count", "/PCIeErrors/NonFatalErrorCount"},
@@ -224,6 +233,18 @@ static constexpr std::array<std::pair<std::string_view, std::string_view>, 9>
         {"nak_sent_count", "/PCIeErrors/NAKSentCount"},
         {"nak_received_count", "/PCIeErrors/NAKReceivedCount"},
         {"unsupported_request_count", "/PCIeErrors/UnsupportedRequestCount"},
+        {"completion_credit_exhaustion_drops",
+         "/PCIeMetrics/CompletionCreditExhaustionDrops"},
+        {"np_credit_exhaustion_drops", "/PCIeMetrics/NPCreditExhaustionDrops"},
+        {"outbound_completion_tlp_bytes",
+         "/PCIeMetrics/OutboundCompletionTLPBytes"},
+        {"outbound_completion_tlp_count",
+         "/PCIeMetrics/OutboundCompletionTLPCount"},
+        {"outbound_read_tlp_bytes", "/PCIeMetrics/OutboundReadTLPBytes"},
+        {"outbound_read_tlp_count", "/PCIeMetrics/OutboundReadTLPCount"},
+        {"outbound_write_tlp_bytes", "/PCIeMetrics/OutboundWriteTLPBytes"},
+        {"outbound_write_tlp_count", "/PCIeMetrics/OutboundWriteTLPCount"},
+        {"tag_unavailability_drops", "/PCIeMetrics/TagUnavailabilityDrops"},
     }};
 
 inline void handleFabricSwitchPortMetricsPathPortMetricsGet(
@@ -266,7 +287,7 @@ inline void handleFabricSwitchPortPathPortMetricsGet(
     const std::string& portId, const std::string& portPath,
     [[maybe_unused]] const std::string& serviceName)
 {
-    asyncResp->res.jsonValue["@odata.type"] = "#PortMetrics.v1_3_0.PortMetrics";
+    asyncResp->res.jsonValue["@odata.type"] = "#PortMetrics.v1_8_0.PortMetrics";
     asyncResp->res.jsonValue["@odata.id"] = boost::urls::format(
         "/redfish/v1/Fabrics/{}/Switches/{}/Ports/{}/Metrics", fabricId,
         switchId, portId);
