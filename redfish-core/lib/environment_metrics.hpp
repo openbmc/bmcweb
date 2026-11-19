@@ -18,6 +18,7 @@
 #include "utils/dbus_utils.hpp"
 #include "utils/fan_utils.hpp"
 #include "utils/json_utils.hpp"
+#include "utils/power_utils.hpp"
 #include "utils/processor_utils.hpp"
 #include "utils/sensor_utils.hpp"
 
@@ -49,13 +50,6 @@ void getPowerLimitWatts(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
                         const boost::system::error_code& ec,
                         const std::string& service,
                         const std::string& controlPath);
-
-void getPowerCapObject(
-    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
-    const std::string& objectPath,
-    const std::function<void(const boost::system::error_code& ec,
-                             const std::string& service,
-                             const std::string& controlPath)>& callback);
 
 inline void afterGetPowerWatts(
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
@@ -416,8 +410,9 @@ inline void doEnvironmentMetricsGet(
 
     getPowerWatts(asyncResp, *validChassisPath, chassisId);
     getFanSpeedsPercent(asyncResp, *validChassisPath, chassisId);
-    getPowerCapObject(asyncResp, *validChassisPath,
-                      std::bind_front(getPowerLimitWatts, asyncResp));
+    power_utils::getPowerCapObject(
+        asyncResp, *validChassisPath,
+        std::bind_front(getPowerLimitWatts, asyncResp));
 }
 
 inline void handleEnvironmentMetricsGet(
@@ -543,51 +538,6 @@ inline void getPowerLimitWatts(
         std::bind_front(afterGetPowerLimitWatts, asyncResp));
 }
 
-inline void afterGetPowerCapObject(
-    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
-    const std::function<void(const boost::system::error_code& ec,
-                             const std::string& service,
-                             const std::string& controlPath)>& callback,
-    const boost::system::error_code& ec,
-    const dbus::utility::MapperGetSubTreeResponse& subtree)
-{
-    if (ec || subtree.empty())
-    {
-        callback(ec, {}, {});
-        return;
-    }
-
-    if (subtree.size() > 1)
-    {
-        BMCWEB_LOG_ERROR(
-            "More than one Power.Cap control in controlled_by association");
-        messages::internalError(asyncResp->res);
-        return;
-    }
-
-    const auto& [controlPath, serviceMap] = subtree.front();
-    callback(ec, serviceMap.begin()->first, controlPath);
-}
-
-inline void getPowerCapObject(
-    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
-    const std::string& objectPath,
-    const std::function<void(const boost::system::error_code& ec,
-                             const std::string& service,
-                             const std::string& controlPath)>& callback)
-{
-    BMCWEB_LOG_DEBUG("getPowerCapObject: {}", objectPath);
-
-    sdbusplus::object_path associationPath(objectPath);
-    associationPath /= "controlled_by";
-    constexpr std::array<std::string_view, 1> powerCapInterface = {
-        "xyz.openbmc_project.Control.Power.Cap"};
-    dbus::utility::getAssociatedSubTree(
-        associationPath, sdbusplus::object_path("/xyz/openbmc_project/control"),
-        0, powerCapInterface,
-        std::bind_front(afterGetPowerCapObject, asyncResp, callback));
-}
-
 inline void populateProcessorEnvMetricsBody(
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
     const std::string& processorId, const std::string& objectPath)
@@ -603,8 +553,8 @@ inline void populateProcessorEnvMetricsBody(
         "/redfish/v1/Systems/{}/Processors/{}/EnvironmentMetrics",
         BMCWEB_REDFISH_SYSTEM_URI_NAME, processorId);
 
-    getPowerCapObject(asyncResp, objectPath,
-                      std::bind_front(getPowerLimitWatts, asyncResp));
+    power_utils::getPowerCapObject(
+        asyncResp, objectPath, std::bind_front(getPowerLimitWatts, asyncResp));
 }
 
 inline void handleProcessorEnvMetricsSubtree(
@@ -724,9 +674,10 @@ inline void doEnvironmentMetricsPatch(
 
     if (setPoint || controlMode)
     {
-        getPowerCapObject(asyncResp, *validChassisPath,
-                          std::bind_front(setPowerLimitWatts, asyncResp,
-                                          setPoint, controlMode));
+        power_utils::getPowerCapObject(
+            asyncResp, *validChassisPath,
+            std::bind_front(setPowerLimitWatts, asyncResp, setPoint,
+                            controlMode));
     }
 }
 
@@ -800,9 +751,10 @@ inline void handleProcessorEnvironmentMetricsPatch(
     getProcessorForEnvMetrics(
         asyncResp, processorId,
         [asyncResp, setPoint, controlMode](const std::string& objectPath) {
-            getPowerCapObject(asyncResp, objectPath,
-                              std::bind_front(setPowerLimitWatts, asyncResp,
-                                              setPoint, controlMode));
+            power_utils::getPowerCapObject(
+                asyncResp, objectPath,
+                std::bind_front(setPowerLimitWatts, asyncResp, setPoint,
+                                controlMode));
         });
 }
 
