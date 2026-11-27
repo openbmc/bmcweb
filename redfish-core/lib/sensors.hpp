@@ -403,6 +403,12 @@ inline void populateChassisNode(nlohmann::json& jsonValue,
     if (chassisSubNode == sensors::powerNodeStr)
     {
         jsonValue["@odata.type"] = "#Power.v1_5_2.Power";
+        // The power limit lookup runs in parallel and may have already added
+        // its PowerControl entry
+        if (!jsonValue.contains("PowerControl"))
+        {
+            jsonValue["PowerControl"] = nlohmann::json::array();
+        }
     }
     else if (chassisSubNode == sensors::thermalNodeStr)
     {
@@ -418,9 +424,11 @@ inline void populateChassisNode(nlohmann::json& jsonValue,
         jsonValue["Members@odata.count"] = 0;
     }
 
+    // SensorCollection doesn't contain the Redundancy property
     if (chassisSubNode != sensors::sensorsNodeStr)
     {
         jsonValue["Id"] = chassisSubNode;
+        jsonValue["Redundancy"] = nlohmann::json::array();
     }
     jsonValue["Name"] = chassisSubNode;
 }
@@ -1883,12 +1891,6 @@ inline void getChassisData(
             processSensorList(sensorsAsyncResp, sensorNames);
             BMCWEB_LOG_DEBUG("getChassisCb exit");
         };
-    // SensorCollection doesn't contain the Redundancy property
-    if (sensorsAsyncResp->chassisSubNode != sensors::sensorsNodeStr)
-    {
-        sensorsAsyncResp->asyncResp->res.jsonValue["Redundancy"] =
-            nlohmann::json::array();
-    }
     // Get set of sensors in chassis
     getChassis(sensorsAsyncResp->asyncResp, sensorsAsyncResp->chassisId,
                sensorsAsyncResp->chassisSubNode, sensorsAsyncResp->types,

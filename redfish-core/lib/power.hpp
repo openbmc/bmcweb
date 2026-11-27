@@ -270,7 +270,6 @@ inline void handleChassisPowerGet(
     {
         return;
     }
-    asyncResp->res.jsonValue["PowerControl"] = nlohmann::json::array();
 
     auto sensorAsyncResp = std::make_shared<SensorsAsyncResp>(
         asyncResp, chassisName, sensors::dbus::powerPaths,
