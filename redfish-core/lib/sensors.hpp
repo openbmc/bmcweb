@@ -2172,23 +2172,16 @@ inline void handleSensorCollectionGet(
 
 inline void getSensorFromDbus(
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
-    const std::string& sensorPath,
-    const ::dbus::utility::MapperGetObject& mapperResponse)
+    const std::string& chassisId, const std::string& sensorId,
+    const std::string& sensorPath, const std::string& service)
 {
-    if (mapperResponse.size() != 1)
-    {
-        messages::internalError(asyncResp->res);
-        return;
-    }
-    const auto& valueIface = *mapperResponse.begin();
-    const std::string& connectionName = valueIface.first;
-    BMCWEB_LOG_DEBUG("Looking up {}", connectionName);
+    BMCWEB_LOG_DEBUG("Looking up {}", service);
     BMCWEB_LOG_DEBUG("Path {}", sensorPath);
 
     ::dbus::utility::getAllProperties(
-        *crow::connections::systemBus, connectionName, sensorPath, "",
+        *crow::connections::systemBus, service, sensorPath, "",
         // ast-grep-ignore: long-lambda
-        [asyncResp,
+        [asyncResp, chassisId, sensorId,
          sensorPath](const boost::system::error_code& ec,
                      const ::dbus::utility::DBusPropertiesMap& valuesDict) {
             if (ec)
@@ -2196,6 +2189,8 @@ inline void getSensorFromDbus(
                 messages::internalError(asyncResp->res);
                 return;
             }
+            asyncResp->res.jsonValue["@odata.id"] = boost::urls::format(
+                "/redfish/v1/Chassis/{}/Sensors/{}", chassisId, sensorId);
             sdbusplus::object_path path(sensorPath);
             std::string name = path.filename();
             path = path.parent_path();
@@ -2204,6 +2199,63 @@ inline void getSensorFromDbus(
                 name, type, sensor_utils::ChassisSubNode::sensorsNode,
                 valuesDict, asyncResp->res.jsonValue, nullptr);
         });
+}
+
+inline void afterGetSensorObjects(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const std::string& chassisId, const std::string& sensorId,
+    const std::string& sensorPath, const boost::system::error_code& ec,
+    const sensor_utils::SensorServicePathList& sensorsServiceAndPath)
+{
+    // The mapper answers io_error when no sensor of this type exists
+    if (ec == boost::system::errc::io_error)
+    {
+        BMCWEB_LOG_WARNING("Sensor not found from getSensorPaths");
+        messages::resourceNotFound(asyncResp->res, "Sensor", sensorId);
+        return;
+    }
+    if (ec)
+    {
+        messages::internalError(asyncResp->res);
+        BMCWEB_LOG_ERROR("Sensor getSensorPaths resp_handler: Dbus error {}",
+                         ec);
+        return;
+    }
+    const auto sensor = std::ranges::find_if(
+        sensorsServiceAndPath, [&sensorPath](const auto& serviceAndPath) {
+            return serviceAndPath.second == sensorPath;
+        });
+    if (sensor == sensorsServiceAndPath.end())
+    {
+        BMCWEB_LOG_WARNING("Sensor not found from getSensorPaths");
+        messages::resourceNotFound(asyncResp->res, "Sensor", sensorId);
+        return;
+    }
+    getSensorFromDbus(asyncResp, chassisId, sensorId, sensorPath,
+                      sensor->first);
+}
+
+inline void doSensorGet(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+                        const std::string& chassisId,
+                        const std::string& sensorId,
+                        const std::string& sensorPath,
+                        const std::optional<std::string>& validChassisPath)
+{
+    if (!validChassisPath)
+    {
+        messages::resourceNotFound(asyncResp->res, "Chassis", chassisId);
+        return;
+    }
+
+    constexpr std::array<std::string_view, 1> interfaces = {
+        "xyz.openbmc_project.Sensor.Value"};
+    // Look the sensor up among the sensors that the chassis lists in its
+    // all_sensors association, as its Sensors collection does
+    sensor_utils::getAllSensorObjects(
+        *validChassisPath, sdbusplus::object_path(sensorPath).parent_path().str,
+        interfaces, 1,
+        std::bind_front(afterGetSensorObjects, asyncResp, chassisId, sensorId,
+                        sensorPath));
 }
 
 inline void handleSensorGet(App& app, const crow::Request& req,
@@ -2223,40 +2275,14 @@ inline void handleSensorGet(App& app, const crow::Request& req,
         return;
     }
 
-    asyncResp->res.jsonValue["@odata.id"] = boost::urls::format(
-        "/redfish/v1/Chassis/{}/Sensors/{}", chassisId, sensorId);
-
     BMCWEB_LOG_DEBUG("Sensor doGet enter");
 
-    constexpr std::array<std::string_view, 1> interfaces = {
-        "xyz.openbmc_project.Sensor.Value"};
     std::string sensorPath = "/xyz/openbmc_project/sensors/" + nameType.first +
                              '/' + nameType.second;
-    // Get a list of all of the sensors that implement Sensor.Value
-    // and get the path and service name associated with the sensor
-    ::dbus::utility::getDbusObject(
-        sensorPath, interfaces,
-        // ast-grep-ignore: long-lambda
-        [asyncResp, sensorId,
-         sensorPath](const boost::system::error_code& ec,
-                     const ::dbus::utility::MapperGetObject& subtree) {
-            BMCWEB_LOG_DEBUG("respHandler1 enter");
-            if (ec == boost::system::errc::io_error)
-            {
-                BMCWEB_LOG_WARNING("Sensor not found from getSensorPaths");
-                messages::resourceNotFound(asyncResp->res, "Sensor", sensorId);
-                return;
-            }
-            if (ec)
-            {
-                messages::internalError(asyncResp->res);
-                BMCWEB_LOG_ERROR(
-                    "Sensor getSensorPaths resp_handler: Dbus error {}", ec);
-                return;
-            }
-            getSensorFromDbus(asyncResp, sensorPath, subtree);
-            BMCWEB_LOG_DEBUG("respHandler1 exit");
-        });
+    redfish::chassis_utils::getValidChassisPath(
+        asyncResp, chassisId,
+        std::bind_front(doSensorGet, asyncResp, chassisId, sensorId,
+                        sensorPath));
 }
 
 } // namespace sensors
