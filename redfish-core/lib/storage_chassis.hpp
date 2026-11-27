@@ -13,6 +13,7 @@
 #include "query.hpp"
 #include "redfish_util.hpp"
 #include "registries/privilege_registry.hpp"
+#include "utils/asset_utils.hpp"
 #include "utils/name_utils.hpp"
 
 namespace redfish
@@ -380,7 +381,9 @@ inline void afterChassisDriveCollectionSubtreeGet(
 {
     if (ec)
     {
-        if (ec == boost::system::errc::host_unreachable)
+        // The mapper answers io_error when the inventory path does not exist
+        if (ec == boost::system::errc::host_unreachable ||
+            ec == boost::system::errc::io_error)
         {
             messages::resourceNotFound(asyncResp->res, "Chassis", chassisId);
             return;
@@ -445,8 +448,10 @@ inline void afterChassisDriveCollectionSubtreeGet(
                 }
                 asyncResp->res.jsonValue["Members@odata.count"] = resp.size();
             }); // end association lambda
-
+        return;
     } // end Iterate over all retrieved ObjectPaths
+
+    messages::resourceNotFound(asyncResp->res, "Chassis", chassisId);
 }
 
 /**
