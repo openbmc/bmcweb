@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright OpenBMC Authors
 #include "async_resp.hpp"
 #include "dbus_utility.hpp"
+#include "error_messages.hpp"
 #include "http_response.hpp"
 #include "network_adapter.hpp"
 
@@ -118,6 +119,111 @@ TEST(AfterGetNetworkAdapterLocation, UnknownInterfaceOmitsLocation)
 
     EXPECT_EQ(response->res.result(), boost::beast::http::status::ok);
     EXPECT_TRUE(response->res.jsonValue.empty());
+}
+
+TEST(HandleNetworkAdapterPaths, IoErrorReturnsChassisNotFound)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    bool called = false;
+    boost::system::error_code ec =
+        boost::system::errc::make_error_code(boost::system::errc::io_error);
+
+    handleNetworkAdapterPaths(
+        response, "chassis0", "adapter0",
+        [&called](const std::string& /*path*/) { called = true; }, ec, {});
+
+    EXPECT_FALSE(called);
+    EXPECT_EQ(response->res.result(), boost::beast::http::status::not_found);
+    EXPECT_EQ(response->res.jsonValue["error"]["@Message.ExtendedInfo"][0],
+              messages::resourceNotFound("Chassis", "chassis0"));
+}
+
+TEST(HandleNetworkAdapterPaths, ErrorSetsInternalError)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    bool called = false;
+    boost::system::error_code ec = boost::asio::error::invalid_argument;
+
+    handleNetworkAdapterPaths(
+        response, "chassis0", "adapter0",
+        [&called](const std::string& /*path*/) { called = true; }, ec, {});
+
+    EXPECT_FALSE(called);
+    EXPECT_EQ(response->res.result(),
+              boost::beast::http::status::internal_server_error);
+}
+
+TEST(HandleNetworkAdapterPaths, UnknownAdapterReturnsNotFound)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    bool called = false;
+    boost::system::error_code ec;
+
+    handleNetworkAdapterPaths(
+        response, "chassis0", "adapter1",
+        [&called](const std::string& /*path*/) { called = true; }, ec,
+        {std::string(adapterPath)});
+
+    EXPECT_FALSE(called);
+    EXPECT_EQ(response->res.result(), boost::beast::http::status::not_found);
+    EXPECT_EQ(response->res.jsonValue["error"]["@Message.ExtendedInfo"][0],
+              messages::resourceNotFound("NetworkAdapter", "adapter1"));
+}
+
+TEST(HandleNetworkAdapterPaths, MatchingAdapterCallsCallback)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    std::string found;
+    boost::system::error_code ec;
+
+    handleNetworkAdapterPaths(
+        response, "chassis0", "adapter0",
+        [&found](const std::string& path) { found = path; }, ec,
+        {std::string(adapterPath)});
+
+    EXPECT_EQ(found, adapterPath);
+    EXPECT_EQ(response->res.result(), boost::beast::http::status::ok);
+}
+
+TEST(HandleNetworkAdapterPathsNetworkAdapterCollection,
+     IoErrorReturnsChassisNotFound)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    boost::system::error_code ec =
+        boost::system::errc::make_error_code(boost::system::errc::io_error);
+
+    handleNetworkAdapterPathsNetworkAdapterCollection(response, "chassis0", ec,
+                                                      {});
+
+    EXPECT_EQ(response->res.result(), boost::beast::http::status::not_found);
+    EXPECT_FALSE(response->res.jsonValue.contains("Members"));
+    EXPECT_EQ(response->res.jsonValue["error"]["@Message.ExtendedInfo"][0],
+              messages::resourceNotFound("Chassis", "chassis0"));
+}
+
+TEST(HandleNetworkAdapterPathsNetworkAdapterCollection, ErrorSetsInternalError)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    boost::system::error_code ec = boost::asio::error::invalid_argument;
+
+    handleNetworkAdapterPathsNetworkAdapterCollection(response, "chassis0", ec,
+                                                      {});
+
+    EXPECT_EQ(response->res.result(),
+              boost::beast::http::status::internal_server_error);
+}
+
+TEST(HandleNetworkAdapterPathsNetworkAdapterCollection, NoPathsReturnsEmpty)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    boost::system::error_code ec;
+
+    handleNetworkAdapterPathsNetworkAdapterCollection(response, "chassis0", ec,
+                                                      {});
+
+    EXPECT_EQ(response->res.result(), boost::beast::http::status::ok);
+    EXPECT_EQ(response->res.jsonValue["Members"], nlohmann::json::array());
+    EXPECT_EQ(response->res.jsonValue["Members@odata.count"], 0);
 }
 
 } // namespace

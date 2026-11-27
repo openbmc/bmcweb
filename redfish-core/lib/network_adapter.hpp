@@ -334,13 +334,19 @@ inline void handleNetworkAdapterPathNetworkAdapterGet(
 
 inline void handleNetworkAdapterPaths(
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
-    const std::string& networkAdapterId,
+    const std::string& chassisId, const std::string& networkAdapterId,
     const std::function<void(const std::string& path)>& callback,
     const boost::system::error_code& ec,
     const dbus::utility::MapperGetSubTreePathsResponse& object)
 {
     if (ec)
     {
+        // The mapper answers an unknown chassis ID with io_error
+        if (ec.value() == boost::system::errc::io_error)
+        {
+            messages::resourceNotFound(asyncResp->res, "Chassis", chassisId);
+            return;
+        }
         BMCWEB_LOG_ERROR("DBus response error on GetAssociatedSubTreeById {}",
                          ec);
         messages::internalError(asyncResp->res);
@@ -369,8 +375,8 @@ inline void getNetworkAdapterPath(
     dbus::utility::getAssociatedSubTreePathsById(
         chassisId, "/xyz/openbmc_project/inventory", chassisInterfaces,
         "containing", networkAdapterInterface,
-        std::bind_front(handleNetworkAdapterPaths, asyncResp, networkAdapterId,
-                        std::move(callback)));
+        std::bind_front(handleNetworkAdapterPaths, asyncResp, chassisId,
+                        networkAdapterId, std::move(callback)));
 }
 
 inline void handleNetworkAdapterPathsNetworkAdapterCollection(
@@ -380,6 +386,12 @@ inline void handleNetworkAdapterPathsNetworkAdapterCollection(
 {
     if (ec)
     {
+        // The mapper answers an unknown chassis ID with io_error
+        if (ec.value() == boost::system::errc::io_error)
+        {
+            messages::resourceNotFound(asyncResp->res, "Chassis", chassisId);
+            return;
+        }
         BMCWEB_LOG_ERROR("DBus response error on GetSubTreePaths {}", ec);
         messages::internalError(asyncResp->res);
         return;
