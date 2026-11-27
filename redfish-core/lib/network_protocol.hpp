@@ -220,31 +220,31 @@ inline void getNetworkData(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
     getNTPProtocolEnabled(asyncResp);
 
     // ast-grep-ignore: long-lambda
-    getEthernetIfaceData([hostName, asyncResp](
-                             const bool& success,
-                             const std::vector<std::string>& ntpServers,
-                             const std::vector<std::string>& dynamicNtpServers,
-                             const std::vector<std::string>& domainNames) {
-        if (!success)
-        {
-            messages::resourceNotFound(asyncResp->res, "ManagerNetworkProtocol",
-                                       "NetworkProtocol");
-            return;
-        }
-        asyncResp->res.jsonValue["NTP"]["NTPServers"] = ntpServers;
-        asyncResp->res.jsonValue["NTP"]["NetworkSuppliedServers"] =
-            dynamicNtpServers;
-        if (!hostName.empty())
-        {
-            std::string fqdn = hostName;
-            if (!domainNames.empty())
+    getEthernetIfaceData(
+        [hostName, asyncResp](const bool& success,
+                              const std::vector<std::string>& ntpServers,
+                              const std::vector<std::string>& dynamicNtpServers,
+                              const std::vector<std::string>& domainNames) {
+            // The resource always exists, so this is an internal error
+            if (!success)
             {
-                fqdn += ".";
-                fqdn += domainNames[0];
+                messages::internalError(asyncResp->res);
+                return;
             }
-            asyncResp->res.jsonValue["FQDN"] = std::move(fqdn);
-        }
-    });
+            asyncResp->res.jsonValue["NTP"]["NTPServers"] = ntpServers;
+            asyncResp->res.jsonValue["NTP"]["NetworkSuppliedServers"] =
+                dynamicNtpServers;
+            if (!hostName.empty())
+            {
+                std::string fqdn = hostName;
+                if (!domainNames.empty())
+                {
+                    fqdn += ".";
+                    fqdn += domainNames[0];
+                }
+                asyncResp->res.jsonValue["FQDN"] = std::move(fqdn);
+            }
+        });
 
     Privileges effectiveUserPrivileges =
         redfish::getUserPrivileges(*req.session);
