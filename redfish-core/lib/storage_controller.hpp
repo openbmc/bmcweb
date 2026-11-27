@@ -9,6 +9,9 @@
 #include "http_request.hpp"
 #include "query.hpp"
 #include "registries/privilege_registry.hpp"
+#include "utils/asset_utils.hpp"
+
+#include <boost/system/errc.hpp>
 
 #include <functional>
 
@@ -59,10 +62,11 @@ inline void getStorageControllerHandler(
     const std::string& controllerId, const boost::system::error_code& ec,
     const dbus::utility::MapperGetSubTreeResponse& subtree)
 {
-    if (ec || subtree.empty())
+    // Without any StorageController object, the mapper answers io_error
+    if (ec && ec.value() != boost::system::errc::io_error)
     {
-        // doesn't have to be there
-        BMCWEB_LOG_DEBUG("Failed to handle StorageController");
+        BMCWEB_LOG_ERROR("Failed to get the storage controllers: {}", ec);
+        messages::internalError(asyncResp->res);
         return;
     }
 
@@ -73,7 +77,7 @@ inline void getStorageControllerHandler(
         if (id.empty())
         {
             BMCWEB_LOG_ERROR("Failed to find filename in {}", path);
-            return;
+            continue;
         }
         if (id != controllerId)
         {
@@ -91,7 +95,11 @@ inline void getStorageControllerHandler(
         const std::string& connectionName = interfaceDict.front().first;
         populateStorageController(asyncResp, controllerId, connectionName,
                                   path);
+        return;
     }
+
+    messages::resourceNotFound(asyncResp->res, "StorageController",
+                               controllerId);
 }
 
 inline void populateStorageControllerCollection(
