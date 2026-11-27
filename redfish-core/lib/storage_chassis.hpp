@@ -13,6 +13,7 @@
 #include "query.hpp"
 #include "redfish_util.hpp"
 #include "registries/privilege_registry.hpp"
+#include "utils/asset_utils.hpp"
 #include "utils/name_utils.hpp"
 
 namespace redfish
@@ -445,8 +446,10 @@ inline void afterChassisDriveCollectionSubtreeGet(
                 }
                 asyncResp->res.jsonValue["Members@odata.count"] = resp.size();
             }); // end association lambda
-
+        return;
     } // end Iterate over all retrieved ObjectPaths
+
+    messages::resourceNotFound(asyncResp->res, "Chassis", chassisId);
 }
 
 /**
