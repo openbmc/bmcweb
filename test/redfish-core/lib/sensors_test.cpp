@@ -3,6 +3,8 @@
 #include "dbus_utility.hpp"
 #include "sensors.hpp"
 
+#include <nlohmann/json.hpp>
+
 #include <cstdint>
 #include <string>
 #include <utility>
@@ -13,6 +15,45 @@ namespace redfish
 {
 namespace
 {
+
+TEST(PopulateChassisNode, PowerAddsEmptyArrays)
+{
+    nlohmann::json jsonValue;
+
+    populateChassisNode(jsonValue, sensors::powerNodeStr);
+
+    EXPECT_EQ(jsonValue["PowerControl"], nlohmann::json::array());
+    EXPECT_EQ(jsonValue["Redundancy"], nlohmann::json::array());
+}
+
+TEST(PopulateChassisNode, PowerKeepsPowerControlEntry)
+{
+    nlohmann::json jsonValue;
+    jsonValue["PowerControl"] = nlohmann::json::array({{{"MemberId", "0"}}});
+
+    populateChassisNode(jsonValue, sensors::powerNodeStr);
+
+    EXPECT_EQ(jsonValue["PowerControl"].size(), 1);
+}
+
+TEST(PopulateChassisNode, ThermalAddsRedundancy)
+{
+    nlohmann::json jsonValue;
+
+    populateChassisNode(jsonValue, sensors::thermalNodeStr);
+
+    EXPECT_EQ(jsonValue["Redundancy"], nlohmann::json::array());
+    EXPECT_FALSE(jsonValue.contains("PowerControl"));
+}
+
+TEST(PopulateChassisNode, SensorsHasNoRedundancy)
+{
+    nlohmann::json jsonValue;
+
+    populateChassisNode(jsonValue, sensors::sensorsNodeStr);
+
+    EXPECT_FALSE(jsonValue.contains("Redundancy"));
+}
 
 const std::string powerSupplyPath =
     "/xyz/openbmc_project/inventory/powersupply0";
