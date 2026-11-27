@@ -2172,6 +2172,7 @@ inline void handleSensorCollectionGet(
 
 inline void getSensorFromDbus(
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const std::string& chassisId, const std::string& sensorId,
     const std::string& sensorPath,
     const ::dbus::utility::MapperGetObject& mapperResponse)
 {
@@ -2188,7 +2189,7 @@ inline void getSensorFromDbus(
     ::dbus::utility::getAllProperties(
         *crow::connections::systemBus, connectionName, sensorPath, "",
         // ast-grep-ignore: long-lambda
-        [asyncResp,
+        [asyncResp, chassisId, sensorId,
          sensorPath](const boost::system::error_code& ec,
                      const ::dbus::utility::DBusPropertiesMap& valuesDict) {
             if (ec)
@@ -2196,6 +2197,8 @@ inline void getSensorFromDbus(
                 messages::internalError(asyncResp->res);
                 return;
             }
+            asyncResp->res.jsonValue["@odata.id"] = boost::urls::format(
+                "/redfish/v1/Chassis/{}/Sensors/{}", chassisId, sensorId);
             sdbusplus::object_path path(sensorPath);
             std::string name = path.filename();
             path = path.parent_path();
@@ -2223,28 +2226,30 @@ inline void handleSensorGet(App& app, const crow::Request& req,
         return;
     }
 
-    asyncResp->res.jsonValue["@odata.id"] = boost::urls::format(
-        "/redfish/v1/Chassis/{}/Sensors/{}", chassisId, sensorId);
-
     BMCWEB_LOG_DEBUG("Sensor doGet enter");
 
     constexpr std::array<std::string_view, 1> interfaces = {
         "xyz.openbmc_project.Sensor.Value"};
     std::string sensorPath = "/xyz/openbmc_project/sensors/" + nameType.first +
                              '/' + nameType.second;
-    // Get a list of all of the sensors that implement Sensor.Value
-    // and get the path and service name associated with the sensor
-    ::dbus::utility::getDbusObject(
-        sensorPath, interfaces,
+    // Get the sensors that the chassis lists in its all_sensors association,
+    // as its Sensors collection does, with the service name of each. The
+    // sensors are not under the inventory, so search all of
+    // /xyz/openbmc_project
+    ::dbus::utility::getAssociatedSubTreeById(
+        chassisId, "/xyz/openbmc_project", chassisInterfaces, "all_sensors",
+        interfaces,
         // ast-grep-ignore: long-lambda
-        [asyncResp, sensorId,
+        [asyncResp, chassisId, sensorId,
          sensorPath](const boost::system::error_code& ec,
-                     const ::dbus::utility::MapperGetObject& subtree) {
+                     const ::dbus::utility::MapperGetSubTreeResponse& subtree) {
             BMCWEB_LOG_DEBUG("respHandler1 enter");
+            // The mapper answers an unknown chassis ID with io_error
             if (ec == boost::system::errc::io_error)
             {
-                BMCWEB_LOG_WARNING("Sensor not found from getSensorPaths");
-                messages::resourceNotFound(asyncResp->res, "Sensor", sensorId);
+                BMCWEB_LOG_WARNING("Chassis not found from getSensorPaths");
+                messages::resourceNotFound(asyncResp->res, "Chassis",
+                                           chassisId);
                 return;
             }
             if (ec)
@@ -2254,7 +2259,18 @@ inline void handleSensorGet(App& app, const crow::Request& req,
                     "Sensor getSensorPaths resp_handler: Dbus error {}", ec);
                 return;
             }
-            getSensorFromDbus(asyncResp, sensorPath, subtree);
+            const auto sensor = std::ranges::find_if(
+                subtree, [&sensorPath](const auto& object) {
+                    return object.first == sensorPath;
+                });
+            if (sensor == subtree.end())
+            {
+                BMCWEB_LOG_WARNING("Sensor not found from getSensorPaths");
+                messages::resourceNotFound(asyncResp->res, "Sensor", sensorId);
+                return;
+            }
+            getSensorFromDbus(asyncResp, chassisId, sensorId, sensorPath,
+                              sensor->second);
             BMCWEB_LOG_DEBUG("respHandler1 exit");
         });
 }
