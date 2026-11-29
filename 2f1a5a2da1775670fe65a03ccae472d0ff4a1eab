@@ -16,6 +16,24 @@
       "message": "You are the 4th person from the company, AMI. Sure all 4 of you want to be reviewers and will continue to review code in bmcweb ?",
       "revId": "2f1a5a2da1775670fe65a03ccae472d0ff4a1eab",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "570448a0_51a7d7b3",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1000153
+      },
+      "writtenOn": "2026-11-29T23:30:15Z",
+      "side": 1,
+      "message": "+1\n\nCan you shed some light on why we need 4 Ami reviewers?  Do you all plan to review all patches?",
+      "parentUuid": "465a884f_d5097e72",
+      "revId": "2f1a5a2da1775670fe65a03ccae472d0ff4a1eab",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
