@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fe147b30_239670d7",
+        "filename": "redfish-core/lib/sensors.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 2247,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-11-30T16:04:09Z",
+      "side": 1,
+      "message": "The mapper returns io_error only when no D-Bus object at all ends in chassisId. It doesn\u0027t check that the object is a chassis. So a chassis ID that matches a sensor or other object name (e.g. Chassis/CPU0_POWER/Sensors/power_CPU0_POWER) gets an empty subtree and answers \"Sensor not found\" instead of \"Chassis not found\", which contradicts the commit message. Please validate the chassis with chassis_utils::getValidChassisPath() first, or fix the comment and commit message to say what io_error actually means.",
+      "revId": "c7e518fdfbb7c3cbb49397da200d92cf92314b3d",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
