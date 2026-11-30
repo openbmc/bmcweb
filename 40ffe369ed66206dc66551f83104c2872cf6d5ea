@@ -1,0 +1,124 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "663bc22f_e336efbe",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 35
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-11-30T19:52:53Z",
+      "side": 1,
+      "message": "I don\u0027t think a single request is enough here, can you test BMC A aggregating BMC B while BMC B aggregates BMC A. Verify the circular aggregation support works.",
+      "revId": "40ffe369ed66206dc66551f83104c2872cf6d5ea",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d0bd3b42_9fd59c47",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 35
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-11-30T19:52:53Z",
+      "side": 1,
+      "message": "Can we document this in docs/AGGREGATION.md",
+      "revId": "40ffe369ed66206dc66551f83104c2872cf6d5ea",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "375d0bd8_f7da34c9",
+        "filename": "redfish-core/include/redfish_aggregator.hpp",
+        "patchSetId": 35
+      },
+      "lineNbr": 589,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-11-30T19:52:53Z",
+      "side": 1,
+      "message": "On closer read of https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Via I believe this is the HTTP protocol version being used",
+      "range": {
+        "startLine": 589,
+        "startChar": 28,
+        "endLine": 589,
+        "endChar": 31
+      },
+      "revId": "40ffe369ed66206dc66551f83104c2872cf6d5ea",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bd872389_903ec1f1",
+        "filename": "redfish-core/include/redfish_aggregator.hpp",
+        "patchSetId": 35
+      },
+      "lineNbr": 1337,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-11-30T19:52:53Z",
+      "side": 1,
+      "message": "Do we need to process all Via headers ?",
+      "range": {
+        "startLine": 1337,
+        "startChar": 20,
+        "endLine": 1337,
+        "endChar": 34
+      },
+      "revId": "40ffe369ed66206dc66551f83104c2872cf6d5ea",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "64c42e7d_d286ff67",
+        "filename": "redfish-core/include/redfish_aggregator.hpp",
+        "patchSetId": 35
+      },
+      "lineNbr": 1338,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-11-30T19:52:53Z",
+      "side": 1,
+      "message": "contains isn\u0027t enough here given these BMCs:\n```\n1.1 bmc-a\n1.1 bmc-ab \n```\nit breaks\n\nSo because we are using UUID, it should work but this feel against bmcweb\u0027s exact matching requirements",
+      "range": {
+        "startLine": 1338,
+        "startChar": 22,
+        "endLine": 1338,
+        "endChar": 30
+      },
+      "revId": "40ffe369ed66206dc66551f83104c2872cf6d5ea",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "420ecbb5_93f3ed08",
+        "filename": "redfish-core/include/redfish_aggregator.hpp",
+        "patchSetId": 35
+      },
+      "lineNbr": 1347,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-11-30T19:52:53Z",
+      "side": 1,
+      "message": "Pretty questionable returning a resourceNotFound, how about 304 Not Modified",
+      "revId": "40ffe369ed66206dc66551f83104c2872cf6d5ea",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
