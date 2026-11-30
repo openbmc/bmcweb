@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "53d2baf2_ea867491",
+        "filename": "redfish-core/lib/bios.hpp",
+        "patchSetId": 6
+      },
+      "lineNbr": 126,
+      "author": {
+        "id": 1002307
+      },
+      "writtenOn": "2026-11-30T08:06:18Z",
+      "side": 1,
+      "message": "Please have this after line 136",
+      "revId": "753a8f6a136a82e36a9d9c22bca356cf05471be4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b6f08b96_371ba099",
+        "filename": "redfish-core/lib/message_registries.hpp",
+        "patchSetId": 6
+      },
+      "lineNbr": 81,
+      "author": {
+        "id": 1002307
+      },
+      "writtenOn": "2026-11-30T08:06:18Z",
+      "side": 1,
+      "message": "This should be conditional. Many platforms dont compile bios-settings-mgr",
+      "revId": "753a8f6a136a82e36a9d9c22bca356cf05471be4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d36de8d2_dc7a7d73",
+        "filename": "redfish-core/lib/message_registries.hpp",
+        "patchSetId": 6
+      },
+      "lineNbr": 107,
+      "author": {
+        "id": 1002307
+      },
+      "writtenOn": "2026-11-30T08:06:18Z",
+      "side": 1,
+      "message": "Please make this conditional. Only if bios-manager object exists. Then expose this path",
+      "revId": "753a8f6a136a82e36a9d9c22bca356cf05471be4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9fe9644d_1a59bca0",
+        "filename": "redfish-core/lib/message_registries.hpp",
+        "patchSetId": 6
+      },
+      "lineNbr": 176,
+      "author": {
+        "id": 1002307
+      },
+      "writtenOn": "2026-11-30T08:06:18Z",
+      "side": 1,
+      "message": "Same here. Please make this conditional",
+      "revId": "753a8f6a136a82e36a9d9c22bca356cf05471be4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
