@@ -71,7 +71,7 @@ inline void fillCableProperties(
         return;
     }
 
-    if (cableTypeDescription != nullptr)
+    if (cableTypeDescription != nullptr && !cableTypeDescription->empty())
     {
         asyncResp->res.jsonValue["CableType"] = *cableTypeDescription;
     }
