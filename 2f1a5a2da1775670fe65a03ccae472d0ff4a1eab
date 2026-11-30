@@ -141,6 +141,24 @@
       "parentUuid": "ef96715c_7b533d83",
       "revId": "2f1a5a2da1775670fe65a03ccae472d0ff4a1eab",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f427911e_b3ce2479",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-11-30T16:23:52Z",
+      "side": 1,
+      "message": "Yes, I\u0027d like to be a reviewer and will actively take part in reviews.",
+      "parentUuid": "0288f9fe_fe7a61ba",
+      "revId": "2f1a5a2da1775670fe65a03ccae472d0ff4a1eab",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
