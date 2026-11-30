@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5612b62f_8ab28a15",
+        "filename": "redfish-core/lib/storage_controller.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-11-30T15:44:17Z",
+      "side": 1,
+      "message": "nit: since this change adds messages::internalError()/resourceNotFound() calls\nand already adds utils/asset_utils.hpp so the header can build on its own,\ncould you also add #include \"error_messages.hpp\"? It was already missing before\nthis change, so not a blocker.",
+      "revId": "3d80e7d6cb12449daee0b7a4285ef90f6ae7743d",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
