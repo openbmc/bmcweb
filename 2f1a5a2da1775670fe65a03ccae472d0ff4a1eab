@@ -52,6 +52,24 @@
       "parentUuid": "570448a0_51a7d7b3",
       "revId": "2f1a5a2da1775670fe65a03ccae472d0ff4a1eab",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "37d2e681_686aa0b3",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-11-30T05:20:11Z",
+      "side": 1,
+      "message": "Thanks for the question.\n\nI am requesting reviewer status based on my own contributions and review activity in bmcweb. I intend to continue reviewing patches and participating in project discussions. The presence of other AMI reviewers does not change my commitment to helping with review coverage and project maintenance.",
+      "parentUuid": "be0c9e8f_3f08ddca",
+      "revId": "2f1a5a2da1775670fe65a03ccae472d0ff4a1eab",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
