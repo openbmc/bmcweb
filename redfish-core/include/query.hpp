@@ -9,20 +9,25 @@
 #include "error_messages.hpp"
 #include "http_request.hpp"
 #include "http_response.hpp"
+#include "io_context_singleton.hpp"
 #include "logging.hpp"
 #include "redfish_aggregator.hpp"
 #include "utils/query_param.hpp"
 
+#include <boost/asio/post.hpp>
 #include <boost/beast/http/field.hpp>
 #include <boost/beast/http/verb.hpp>
+#include <boost/system/error_code.hpp>
 #include <boost/url/url_view.hpp>
 
+#include <deque>
 #include <functional>
 #include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <unordered_map>
 #include <utility>
 
 namespace redfish
@@ -44,6 +49,104 @@ inline void afterIfMatchRequest(
     req->clearHeader(boost::beast::http::field::if_match);
     BMCWEB_LOG_DEBUG("Restarting request");
     app.handle(req, asyncResp);
+}
+
+inline void startIfMatchRequest(
+    crow::App& app, const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const std::shared_ptr<crow::Request>& req, const std::string& ifMatch)
+{
+    boost::system::error_code ec;
+
+    // Try to GET the same resource
+    auto getReq = std::make_shared<crow::Request>(
+        crow::Request::Body{boost::beast::http::verb::get,
+                            req->url().encoded_path(), 11},
+        ec);
+
+    if (ec)
+    {
+        messages::internalError(asyncResp->res);
+        return;
+    }
+
+    // New request has the same credentials as the old request
+    getReq->session = req->session;
+
+    // Construct a new response object to fill in, and check the hash of before
+    // we modify the Resource.
+    std::shared_ptr<bmcweb::AsyncResp> getReqAsyncResp =
+        std::make_shared<bmcweb::AsyncResp>();
+
+    getReqAsyncResp->res.setCompleteRequestHandler(std::bind_front(
+        afterIfMatchRequest, std::ref(app), asyncResp, req, ifMatch));
+
+    app.handle(getReq, getReqAsyncResp);
+}
+
+inline std::unordered_map<std::string, std::deque<std::function<void()>>>&
+    getIfMatchQueues()
+{
+    static std::unordered_map<std::string, std::deque<std::function<void()>>>
+        queues;
+    return queues;
+}
+
+inline void afterQueuedIfMatchRequest(
+    const std::string& key,
+    const std::function<void(crow::Response&)>& completeRequestHandler,
+    crow::Response& res)
+{
+    if (completeRequestHandler)
+    {
+        completeRequestHandler(res);
+    }
+
+    auto& queues = getIfMatchQueues();
+    auto it = queues.find(key);
+    if (it == queues.end())
+    {
+        return;
+    }
+    it->second.pop_front();
+    if (it->second.empty())
+    {
+        queues.erase(it);
+        return;
+    }
+    // Start the next request from the io_context rather than from within the
+    // destructor of the response that just completed.
+    boost::asio::post(getIoContext(), std::move(it->second.front()));
+}
+
+// Runs |start| after every earlier conditional request to |path| has
+// completed.
+// When |asyncResp| completes, the next request in the queue starts.
+inline void queueIfMatchRequest(
+    std::string_view path, const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    std::function<void()>&& start)
+{
+    std::string key(path);
+    while (key.size() > 1 && key.back() == '/')
+    {
+        key.pop_back();
+    }
+
+    asyncResp->res.setCompleteRequestHandler(
+        std::bind_front(afterQueuedIfMatchRequest, key,
+                        asyncResp->res.releaseCompleteRequestHandler()));
+
+    std::deque<std::function<void()>>& queue = getIfMatchQueues()[key];
+    queue.emplace_back(std::move(start));
+    if (queue.size() == 1)
+    {
+        std::function<void()> first = std::move(queue.front());
+        first();
+    }
+    else
+    {
+        BMCWEB_LOG_DEBUG("Waiting for {} conditional request(s) to {}",
+                         queue.size() - 1, key);
+    }
 }
 
 inline bool handleIfMatch(crow::App& app, const crow::Request& req,
@@ -76,36 +179,15 @@ inline bool handleIfMatch(crow::App& app, const crow::Request& req,
         messages::preconditionFailed(asyncResp->res);
         return false;
     }
-    boost::system::error_code ec;
-
-    // Try to GET the same resource
-    auto getReq = std::make_shared<crow::Request>(
-        crow::Request::Body{boost::beast::http::verb::get,
-                            req.url().encoded_path(), 11},
-        ec);
-
-    if (ec)
-    {
-        messages::internalError(asyncResp->res);
-        return false;
-    }
-
-    // New request has the same credentials as the old request
-    getReq->session = req.session;
-
-    // Construct a new response object to fill in, and check the hash of before
-    // we modify the Resource.
-    std::shared_ptr<bmcweb::AsyncResp> getReqAsyncResp =
-        std::make_shared<bmcweb::AsyncResp>();
 
     // Ideally we would have a shared_ptr to the original Request which we could
     // modify to remove the If-Match and restart it. But instead we have to make
     // a full copy to restart it.
-    getReqAsyncResp->res.setCompleteRequestHandler(std::bind_front(
-        afterIfMatchRequest, std::ref(app), asyncResp,
-        std::make_shared<crow::Request>(req.copy()), std::move(ifMatch)));
-
-    app.handle(getReq, getReqAsyncResp);
+    queueIfMatchRequest(
+        req.url().encoded_path(), asyncResp,
+        std::bind_front(startIfMatchRequest, std::ref(app), asyncResp,
+                        std::make_shared<crow::Request>(req.copy()),
+                        std::move(ifMatch)));
     return false;
 }
 
