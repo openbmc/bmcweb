@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6729d45e_31bce7b6",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 12
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1002307
+      },
+      "writtenOn": "2026-11-30T05:35:09Z",
+      "side": 1,
+      "message": "Can we also have this property updated in Redfish.md ?",
+      "revId": "2e806771442430d4a01633fda53638dd121eaf77",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f28f9688_990ddef6",
+        "filename": "redfish-core/lib/secure_boot.hpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 240,
+      "author": {
+        "id": 1002307
+      },
+      "writtenOn": "2026-11-30T05:35:09Z",
+      "side": 1,
+      "message": "I dont see this pattern used anywhere in bmcweb. Why are we introducing struct for patch ?",
+      "revId": "2e806771442430d4a01633fda53638dd121eaf77",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "73dafd6b_8621b392",
+        "filename": "redfish-core/lib/secure_boot.hpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 316,
+      "author": {
+        "id": 1002307
+      },
+      "writtenOn": "2026-11-30T05:35:09Z",
+      "side": 1,
+      "message": "Why is this optional ?",
+      "revId": "2e806771442430d4a01633fda53638dd121eaf77",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5a17166e_2c8e0a46",
+        "filename": "redfish-core/lib/secure_boot.hpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 346,
+      "author": {
+        "id": 1002307
+      },
+      "writtenOn": "2026-11-30T05:35:09Z",
+      "side": 1,
+      "message": "I dont see this pattern of using struct in bmcweb. Why are we using this pattern ? Any advantages ?",
+      "revId": "2e806771442430d4a01633fda53638dd121eaf77",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
