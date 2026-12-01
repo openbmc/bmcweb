@@ -16,6 +16,24 @@
       "message": "Should we change schema version here ?",
       "revId": "eb62eb2062c2ed2e8b0c238b6ea2fa92917edcb5",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4916803d_3beb6120",
+        "filename": "redfish-core/lib/bios.hpp",
+        "patchSetId": 31
+      },
+      "lineNbr": 117,
+      "author": {
+        "id": 1002977
+      },
+      "writtenOn": "2026-12-01T16:42:27Z",
+      "side": 1,
+      "message": "No need. Attributes was added in Bios v1_0_0 (https://github.com/openbmc/bmcweb/blob/master/redfish-core/schema/dmtf/csdl/Bios_v1.xml#L104), and v1_1_0 includes everything from v1_0_0. This resource can also return Links (added in v1_1_0), so v1_1_0 is the right version. Updated the commit message example to v1_1_0 as well.",
+      "parentUuid": "6ec4c6fb_8679f714",
+      "revId": "eb62eb2062c2ed2e8b0c238b6ea2fa92917edcb5",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
