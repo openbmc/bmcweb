@@ -146,6 +146,30 @@
       },
       "revId": "3f12a6cf46520cde29d6743880ed35f3eb8f23d8",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "61394644_b44ee45a",
+        "filename": "redfish-core/lib/storage_chassis.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 339,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-01T08:38:41Z",
+      "side": 1,
+      "message": "Thanks for the reference. If the maintainers see a compatibility concern, a build option seems better than a runtime fallback.\n\nBut from what I can see no upstream Entity Manager configuration exposes `Item.Drive` yet, so neither may be needed for now.",
+      "parentUuid": "cce4285d_ead90642",
+      "range": {
+        "startLine": 339,
+        "startChar": 0,
+        "endLine": 339,
+        "endChar": 57
+      },
+      "revId": "3f12a6cf46520cde29d6743880ed35f3eb8f23d8",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
