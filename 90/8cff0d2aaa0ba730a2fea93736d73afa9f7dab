@@ -1,0 +1,10 @@
+Verified+1: OpenBMC CI <openbmcbump-ci@yahoo.com>
+Code-Review+1: Oliver Brewka <oliver.brewka@9elements.com>
+Code-Review+2: Gunnar Mills <gunnar@gmills.xyz>
+Submitted-by: Patrick Williams <patrick@stwcx.xyz>
+Submitted-at: Tue, 01 Dec 2026 20:15:25 +0000
+Reviewed-on: https://gerrit.openbmc.org/c/openbmc/bmcweb/+/96908
+Comments-Total: 4
+Comments-Unresolved: 1
+Project: openbmc/bmcweb
+Branch: refs/heads/master
