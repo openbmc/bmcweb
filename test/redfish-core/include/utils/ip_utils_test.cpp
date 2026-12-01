@@ -123,6 +123,9 @@ TEST(ipv4VerifyIpAndGetBitcount, NegativeTests)
 
     // Empty string
     EXPECT_FALSE(ipv4VerifyIpAndGetBitcount("", &bits));
+
+    // All-zero mask (prefix length 0) is not a usable subnet mask
+    EXPECT_FALSE(ipv4VerifyIpAndGetBitcount("0.0.0.0", &bits));
 }
 } // namespace
 } // namespace redfish::ip_util
