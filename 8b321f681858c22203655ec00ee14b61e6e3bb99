@@ -1,0 +1,67 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e9b239d9_b04fc469",
+        "filename": "redfish-core/lib/network_adapter.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 1002065
+      },
+      "writtenOn": "2026-12-01T22:39:16Z",
+      "side": 1,
+      "message": "Should we add a unit test for this?",
+      "revId": "8b321f681858c22203655ec00ee14b61e6e3bb99",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0b4772e1_75d6ce78",
+        "filename": "redfish-core/lib/network_adapter.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 150,
+      "author": {
+        "id": 1002065
+      },
+      "writtenOn": "2026-12-01T22:39:16Z",
+      "side": 1,
+      "message": "Would prefer these underneath `nicPortMetrics`",
+      "range": {
+        "startLine": 131,
+        "startChar": 0,
+        "endLine": 150,
+        "endChar": 7
+      },
+      "revId": "8b321f681858c22203655ec00ee14b61e6e3bb99",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "56c596a5_f30d0204",
+        "filename": "redfish-core/lib/network_adapter.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 242,
+      "author": {
+        "id": 1002065
+      },
+      "writtenOn": "2026-12-01T22:39:16Z",
+      "side": 1,
+      "message": "Should we log warn here?",
+      "range": {
+        "startLine": 239,
+        "startChar": 0,
+        "endLine": 242,
+        "endChar": 9
+      },
+      "revId": "8b321f681858c22203655ec00ee14b61e6e3bb99",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
