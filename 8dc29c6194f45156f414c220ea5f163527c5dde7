@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6e799c73_c27fbdd6",
+        "filename": "redfish-core/lib/bios.hpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 126,
+      "author": {
+        "id": 1002977
+      },
+      "writtenOn": "2026-12-01T16:26:10Z",
+      "side": 1,
+      "message": "Done. AttributeRegistry is now set inside the bios manager check, after getBiosAttributes(), so it is only reported when the BIOSConfig manager exists.",
+      "parentUuid": "b1333e01_25b9ddc5",
+      "revId": "8dc29c6194f45156f414c220ea5f163527c5dde7",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "8104f368_0088048b",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-11-23T07:24:11Z",
       "side": 1,
       "message": "Could we normalize the menu path before publishing it? The D-Bus interface example uses Advanced/Memory Configuration/..., whereas the Redfish schema requires a path beginning with ./",
+      "revId": "8dc29c6194f45156f414c220ea5f163527c5dde7",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a907dba3_a9c8d7ae",
+        "filename": "redfish-core/lib/bios.hpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 340,
+      "author": {
+        "id": 1002977
+      },
+      "writtenOn": "2026-12-01T16:26:10Z",
+      "side": 1,
+      "message": "Done. MenuPath is now prefixed with \"./\" when the D-Bus path doesn\u0027t already start with it.",
+      "parentUuid": "8104f368_0088048b",
       "revId": "8dc29c6194f45156f414c220ea5f163527c5dde7",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }

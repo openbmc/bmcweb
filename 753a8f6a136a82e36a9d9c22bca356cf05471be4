@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9b2a15f4_b5a199aa",
+        "filename": "redfish-core/lib/bios.hpp",
+        "patchSetId": 6
+      },
+      "lineNbr": 126,
+      "author": {
+        "id": 1002977
+      },
+      "writtenOn": "2026-12-01T16:26:10Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "53d2baf2_ea867491",
+      "revId": "753a8f6a136a82e36a9d9c22bca356cf05471be4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b6f08b96_371ba099",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-11-30T08:06:18Z",
       "side": 1,
       "message": "This should be conditional. Many platforms dont compile bios-settings-mgr",
+      "revId": "753a8f6a136a82e36a9d9c22bca356cf05471be4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cae75718_4d10f9c2",
+        "filename": "redfish-core/lib/message_registries.hpp",
+        "patchSetId": 6
+      },
+      "lineNbr": 81,
+      "author": {
+        "id": 1002977
+      },
+      "writtenOn": "2026-12-01T16:26:10Z",
+      "side": 1,
+      "message": "Already conditional: line 81 looks up the BIOSConfig manager, and afterGetBiosManagerForRegistryCollection() adds BiosAttributeRegistry only when it exists (if (ec || object.empty()) return;). Without bios-settings-mgr it isn\u0027t listed.",
+      "parentUuid": "b6f08b96_371ba099",
       "revId": "753a8f6a136a82e36a9d9c22bca356cf05471be4",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
@@ -52,6 +88,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "59f12738_9a6951cd",
+        "filename": "redfish-core/lib/message_registries.hpp",
+        "patchSetId": 6
+      },
+      "lineNbr": 107,
+      "author": {
+        "id": 1002977
+      },
+      "writtenOn": "2026-12-01T16:26:10Z",
+      "side": 1,
+      "message": "Already conditional: handleBiosAttributeRegistryFileGet() calls getBiosManagerForRegistry() (bios.hpp), which looks up the BIOSConfig manager and returns 404 if it doesn\u0027t exist; the file is only returned when it exists.",
+      "parentUuid": "d36de8d2_dc7a7d73",
+      "revId": "753a8f6a136a82e36a9d9c22bca356cf05471be4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9fe9644d_1a59bca0",
@@ -65,6 +119,24 @@
       "writtenOn": "2026-11-30T08:06:18Z",
       "side": 1,
       "message": "Same here. Please make this conditional",
+      "revId": "753a8f6a136a82e36a9d9c22bca356cf05471be4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5a134700_6d2fd6a0",
+        "filename": "redfish-core/lib/message_registries.hpp",
+        "patchSetId": 6
+      },
+      "lineNbr": 176,
+      "author": {
+        "id": 1002977
+      },
+      "writtenOn": "2026-12-01T16:26:10Z",
+      "side": 1,
+      "message": "Already conditional: handleBiosAttributeRegistryGet() also goes through getBiosManagerForRegistry() (bios.hpp), so it returns 404 when the BIOSConfig manager doesn\u0027t exist; the registry is only built when it exists.",
+      "parentUuid": "9fe9644d_1a59bca0",
       "revId": "753a8f6a136a82e36a9d9c22bca356cf05471be4",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
