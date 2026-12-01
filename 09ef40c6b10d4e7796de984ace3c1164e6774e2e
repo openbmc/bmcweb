@@ -48,6 +48,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "5b1ad784_e5837218",
+        "filename": "redfish-core/lib/network_protocol.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1002701
+      },
+      "writtenOn": "2026-12-01T20:18:03Z",
+      "side": 1,
+      "message": "Kept, as Gunnar prefers: it says why sshd is in the table without reading the commit message.",
+      "parentUuid": "16b8ea3e_bb7e228a",
+      "revId": "09ef40c6b10d4e7796de984ace3c1164e6774e2e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "140f0167_53cab1e9",
@@ -71,6 +89,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "429c2c91_dbd2996b",
+        "filename": "redfish-core/lib/network_protocol.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1002701
+      },
+      "writtenOn": "2026-12-01T20:18:03Z",
+      "side": 1,
+      "message": "Kept as well: it says a protocol can be listed more than once, which the merge in getPortStatusAndPath() relies on.",
+      "parentUuid": "140f0167_53cab1e9",
+      "revId": "09ef40c6b10d4e7796de984ace3c1164e6774e2e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "cb30e7e4_04120a65",
@@ -84,6 +120,24 @@
       "writtenOn": "2026-11-11T17:09:02Z",
       "side": 1,
       "message": "And this works..? The 2nd won\u0027t overwrite the first?",
+      "revId": "09ef40c6b10d4e7796de984ace3c1164e6774e2e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "673f4683_47479ed6",
+        "filename": "redfish-core/lib/network_protocol.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 59,
+      "author": {
+        "id": 1002701
+      },
+      "writtenOn": "2026-12-01T20:18:03Z",
+      "side": 1,
+      "message": "No. The GET handler first writes the defaults (Port null, ProtocolEnabled false) for each table row, so SSH just gets the same defaults twice. Then getPortStatusAndPath() (redfish_util.hpp) goes over the .socket units and matches each by its exact name. When SSH already has an entry, it keeps the enabled one and only replaces a disabled entry with an enabled one; this is the merge that already serves IPMI. So a machine with only dropbear is unchanged, a machine with only OpenSSH reports sshd, and with both, SSH is enabled if either one listens. Tested on an OpenSSH BMC: SSH went from Port null / false to Port 22 / true.",
+      "parentUuid": "cb30e7e4_04120a65",
       "revId": "09ef40c6b10d4e7796de984ace3c1164e6774e2e",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
@@ -131,6 +185,24 @@
         "endLine": 568,
         "endChar": 53
       },
+      "revId": "09ef40c6b10d4e7796de984ace3c1164e6774e2e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b78851b5_c1982e27",
+        "filename": "redfish-core/lib/network_protocol.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 568,
+      "author": {
+        "id": 1002701
+      },
+      "writtenOn": "2026-12-01T20:18:03Z",
+      "side": 1,
+      "message": "Intentional in this change. PATCH only looks up the service-config-manager object /xyz/openbmc_project/control/service/dropbear. service-config-manager added sshd to its managed services in 45c0473 (after this patch set), so an sshd object can now exist on OpenSSH machines. I will send PATCH support for sshd as a follow-up, once I can test it on a machine that runs service-config-manager; the machine I tested on does not ship it.",
+      "parentUuid": "018c9408_dbd08019",
       "revId": "09ef40c6b10d4e7796de984ace3c1164e6774e2e",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
