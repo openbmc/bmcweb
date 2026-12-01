@@ -790,17 +790,21 @@ inline void createIPv4(const std::string& ifaceId, uint8_t prefixLength,
                        const std::string& gateway, const std::string& address,
                        const std::shared_ptr<bmcweb::AsyncResp>& asyncResp)
 {
-    auto createIpHandler =
-        [asyncResp, ifaceId, gateway](const boost::system::error_code& ec) {
-            if (ec)
+    dbus::utility::async_method_call(
+        asyncResp,
+        // ast-grep-ignore: long-lambda
+        [asyncResp, prefixLength](const boost::system::error_code& ec) {
+            if (ec == boost::system::errc::invalid_argument)
+            {
+                messages::propertyValueFormatError(
+                    asyncResp->res, std::to_string(prefixLength), "SubnetMask");
+            }
+            else if (ec)
             {
                 messages::internalError(asyncResp->res);
-                return;
             }
-        };
-
-    dbus::utility::async_method_call(
-        asyncResp, std::move(createIpHandler), "xyz.openbmc_project.Network",
+        },
+        "xyz.openbmc_project.Network",
         "/xyz/openbmc_project/network/" + ifaceId,
         "xyz.openbmc_project.Network.IP.Create", "IP",
         "xyz.openbmc_project.Network.IP.Protocol.IPv4", address, prefixLength,
