@@ -42,6 +42,8 @@ TEST(ipv4VerifyIpAndGetBitcount, PositiveTests)
     EXPECT_TRUE(ipv4VerifyIpAndGetBitcount("192.168.1.1", nullptr));
 
     uint8_t bits = 0;
+    EXPECT_TRUE(ipv4VerifyIpAndGetBitcount("0.0.0.0", &bits));
+    EXPECT_EQ(bits, 0);
     EXPECT_TRUE(ipv4VerifyIpAndGetBitcount("128.0.0.0", &bits));
     EXPECT_EQ(bits, 1);
     EXPECT_TRUE(ipv4VerifyIpAndGetBitcount("192.0.0.0", &bits));

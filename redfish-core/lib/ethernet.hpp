@@ -791,11 +791,15 @@ inline void createIPv4(const std::string& ifaceId, uint8_t prefixLength,
                        const std::shared_ptr<bmcweb::AsyncResp>& asyncResp)
 {
     auto createIpHandler =
-        [asyncResp, ifaceId, gateway](const boost::system::error_code& ec) {
-            if (ec)
+        [asyncResp, prefixLength](const boost::system::error_code& ec) {
+            if (ec == boost::system::errc::invalid_argument)
+            {
+                messages::propertyValueFormatError(
+                    asyncResp->res, std::to_string(prefixLength), "SubnetMask");
+            }
+            else if (ec)
             {
                 messages::internalError(asyncResp->res);
-                return;
             }
         };
 
