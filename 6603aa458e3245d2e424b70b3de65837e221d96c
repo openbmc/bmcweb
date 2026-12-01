@@ -50,6 +50,24 @@
       "message": "Ideally also checking to make sure it is a 400 \n\n\n    EXPECT_EQ(res.result(), boost::beast::http::status::bad_request);",
       "revId": "6603aa458e3245d2e424b70b3de65837e221d96c",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fd28a3cc_77152288",
+        "filename": "test/redfish-core/lib/metric_report_definition_test.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 189,
+      "author": {
+        "id": 1000000
+      },
+      "writtenOn": "2026-12-01T16:59:12Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b09e827d_63536eb8",
+      "revId": "6603aa458e3245d2e424b70b3de65837e221d96c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
