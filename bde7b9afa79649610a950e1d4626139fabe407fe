@@ -16,6 +16,24 @@
       "message": "getSslContext() is shared by getSslServerContext() and getSSLClientContext(). This change also affects outbound HTTPS connections like Redfish event delivery.Ideally the commit msg mentions this and this is included in the testing.",
       "revId": "bde7b9afa79649610a950e1d4626139fabe407fe",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "05f13eaa_b411c9ee",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 19
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1001076
+      },
+      "writtenOn": "2026-12-02T02:25:36Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d5054390_a177c69b",
+      "revId": "bde7b9afa79649610a950e1d4626139fabe407fe",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
