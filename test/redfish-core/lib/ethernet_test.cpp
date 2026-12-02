@@ -1,9 +1,11 @@
+#include "async_resp.hpp"
 #include "ethernet.hpp"
 #include "http_response.hpp"
 
 #include <nlohmann/json.hpp>
 
 #include <cstddef>
+#include <memory>
 #include <string>
 #include <variant>
 #include <vector>
@@ -206,6 +208,25 @@ TEST(Ethernet, parseAddressesDeleteExistingOnShortLength)
     EXPECT_EQ(addrOut[0].existingDbusId, "my_ip_id");
     EXPECT_EQ(addrOut[0].operation, AddrChange::Delete);
     EXPECT_EQ(gatewayOut, "");
+}
+
+TEST(Ethernet, ParseInterfaceDataFiltersIPv6GatewaysByProtocol)
+{
+    StaticGatewayData v4;
+    v4.gateway = "1.1.1.1";
+    v4.protocol = "xyz.openbmc_project.Network.IP.Protocol.IPv4";
+    StaticGatewayData v6;
+    v6.gateway = "fe80::1";
+    v6.protocol = "xyz.openbmc_project.Network.IP.Protocol.IPv6";
+
+    auto asyncResp = std::make_shared<bmcweb::AsyncResp>();
+    parseInterfaceData(asyncResp, "eth0", EthernetInterfaceData{}, {}, {},
+                       {v4, v6});
+
+    nlohmann::json& gateways =
+        asyncResp->res.jsonValue["IPv6StaticDefaultGateways"];
+    ASSERT_EQ(gateways.size(), 1);
+    EXPECT_EQ(gateways[0]["Address"], "fe80::1");
 }
 
 } // namespace
