@@ -194,6 +194,30 @@
       },
       "revId": "3f12a6cf46520cde29d6743880ed35f3eb8f23d8",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fce71fd7_8c0d7992",
+        "filename": "redfish-core/lib/storage_chassis.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 339,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-02T05:48:05Z",
+      "side": 1,
+      "message": "Thanks for pointing out the open change, and I agree that a wrong link is worse than no link.\n\nTo clarify, I meant dropping the `getMainChassisId` call rather than keeping it. Dropping it before any upstream configuration relies on it would avoid needing a meson option as a transition. A drive without the association would then have no `Links.Chassis`, and no drive would be linked to a guessed chassis.\n\nFor the nvme configs in that change, the link could be added through a `contained_by` association once EM supports it for those configs. A drive without the association would simply have no link and no error. Or did I misunderstand what the option is meant for?",
+      "parentUuid": "ba491250_0da37588",
+      "range": {
+        "startLine": 339,
+        "startChar": 0,
+        "endLine": 339,
+        "endChar": 57
+      },
+      "revId": "3f12a6cf46520cde29d6743880ed35f3eb8f23d8",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
