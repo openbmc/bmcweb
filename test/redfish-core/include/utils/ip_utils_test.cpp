@@ -42,6 +42,8 @@ TEST(ipv4VerifyIpAndGetBitcount, PositiveTests)
     EXPECT_TRUE(ipv4VerifyIpAndGetBitcount("192.168.1.1", nullptr));
 
     uint8_t bits = 0;
+    EXPECT_TRUE(ipv4VerifyIpAndGetBitcount("0.0.0.0", &bits));
+    EXPECT_EQ(bits, 0);
     EXPECT_TRUE(ipv4VerifyIpAndGetBitcount("128.0.0.0", &bits));
     EXPECT_EQ(bits, 1);
     EXPECT_TRUE(ipv4VerifyIpAndGetBitcount("192.0.0.0", &bits));
@@ -123,9 +125,6 @@ TEST(ipv4VerifyIpAndGetBitcount, NegativeTests)
 
     // Empty string
     EXPECT_FALSE(ipv4VerifyIpAndGetBitcount("", &bits));
-
-    // All-zero mask (prefix length 0) is not a usable subnet mask
-    EXPECT_FALSE(ipv4VerifyIpAndGetBitcount("0.0.0.0", &bits));
 }
 } // namespace
 } // namespace redfish::ip_util

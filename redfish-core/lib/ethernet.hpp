@@ -791,11 +791,15 @@ inline void createIPv4(const std::string& ifaceId, uint8_t prefixLength,
                        const std::shared_ptr<bmcweb::AsyncResp>& asyncResp)
 {
     auto createIpHandler =
-        [asyncResp, ifaceId, gateway](const boost::system::error_code& ec) {
-            if (ec)
+        [asyncResp, prefixLength](const boost::system::error_code& ec) {
+            if (ec == boost::system::errc::invalid_argument)
+            {
+                messages::propertyValueFormatError(
+                    asyncResp->res, std::to_string(prefixLength), "SubnetMask");
+            }
+            else if (ec)
             {
                 messages::internalError(asyncResp->res);
-                return;
             }
         };
 
@@ -2008,6 +2012,11 @@ inline void parseInterfaceData(
     nlohmann::json::array_t ipv6StaticGatewayArray;
     for (const auto& ipv6GatewayConfig : ipv6GatewayData)
     {
+        if (ipv6GatewayConfig.protocol !=
+            "xyz.openbmc_project.Network.IP.Protocol.IPv6")
+        {
+            continue;
+        }
         nlohmann::json::object_t ipv6Gateway;
         ipv6Gateway["Address"] = ipv6GatewayConfig.gateway;
         ipv6StaticGatewayArray.emplace_back(std::move(ipv6Gateway));

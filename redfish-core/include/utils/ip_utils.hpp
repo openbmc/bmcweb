@@ -109,11 +109,6 @@ inline bool ipv4VerifyIpAndGetBitcount(const std::string& ip,
                     return false;
             }
         }
-        // Reject 0.0.0.0 (prefix 0); not a valid subnet mask.
-        if (prefix == 0)
-        {
-            return false;
-        }
         *prefixLength = prefix;
     }
 
