@@ -2008,6 +2008,11 @@ inline void parseInterfaceData(
     nlohmann::json::array_t ipv6StaticGatewayArray;
     for (const auto& ipv6GatewayConfig : ipv6GatewayData)
     {
+        if (ipv6GatewayConfig.protocol !=
+            "xyz.openbmc_project.Network.IP.Protocol.IPv6")
+        {
+            continue;
+        }
         nlohmann::json::object_t ipv6Gateway;
         ipv6Gateway["Address"] = ipv6GatewayConfig.gateway;
         ipv6StaticGatewayArray.emplace_back(std::move(ipv6Gateway));
