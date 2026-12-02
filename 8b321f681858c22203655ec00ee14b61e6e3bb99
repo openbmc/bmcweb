@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "cad7eaef_9f990896",
+        "filename": "redfish-core/lib/network_adapter.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 1002734
+      },
+      "writtenOn": "2026-12-02T06:00:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e9b239d9_b04fc469",
+      "revId": "8b321f681858c22203655ec00ee14b61e6e3bb99",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0b4772e1_75d6ce78",
@@ -41,6 +59,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "67b1d493_da7d4f67",
+        "filename": "redfish-core/lib/network_adapter.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 150,
+      "author": {
+        "id": 1002734
+      },
+      "writtenOn": "2026-12-02T06:00:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0b4772e1_75d6ce78",
+      "range": {
+        "startLine": 131,
+        "startChar": 0,
+        "endLine": 150,
+        "endChar": 7
+      },
+      "revId": "8b321f681858c22203655ec00ee14b61e6e3bb99",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "56c596a5_f30d0204",
@@ -54,6 +96,30 @@
       "writtenOn": "2026-12-01T22:39:16Z",
       "side": 1,
       "message": "Should we log warn here?",
+      "range": {
+        "startLine": 239,
+        "startChar": 0,
+        "endLine": 242,
+        "endChar": 9
+      },
+      "revId": "8b321f681858c22203655ec00ee14b61e6e3bb99",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "09aee85b_bf31d0ea",
+        "filename": "redfish-core/lib/network_adapter.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 242,
+      "author": {
+        "id": 1002734
+      },
+      "writtenOn": "2026-12-02T06:00:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "56c596a5_f30d0204",
       "range": {
         "startLine": 239,
         "startChar": 0,
