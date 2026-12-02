@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "46f65a5c_fb459add",
+        "filename": "redfish-core/lib/network_adapter.hpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 442,
+      "author": {
+        "id": 1002065
+      },
+      "writtenOn": "2026-12-02T17:09:23Z",
+      "side": 1,
+      "message": "This is not the way we normally do these kind of mappings. Please have a look at https://github.com/openbmc/bmcweb/blob/564382aa1b3dc516ce1d803fdde15851a8edc161/redfish-core/lib/storage_chassis.hpp#L72 for example, which is the explicit approach on a per enum basis. \n\nAs it stands, this function uses `nlohmann::json::get`, which is listed in common errors #5 too, however might work here because of some nlohmann magic? Would need to dig deeper",
+      "range": {
+        "startLine": 424,
+        "startChar": 0,
+        "endLine": 442,
+        "endChar": 1
+      },
+      "revId": "1f32ed387c3e8191cd4c9f67e872c5d213af38c8",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
