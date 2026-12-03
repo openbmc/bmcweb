@@ -8,14 +8,17 @@
 #include "async_resp.hpp"
 #include "cookies.hpp"
 #include "dbus_privileges.hpp"
+#include "dbus_utility.hpp"
 #include "error_messages.hpp"
 #include "http_request.hpp"
 #include "http_response.hpp"
+#include "logging.hpp"
 #include "pam_authenticate.hpp"
 #include "privileges.hpp"
 #include "query.hpp"
 #include "registries/privilege_registry.hpp"
 #include "sessions.hpp"
+#include "utils/dbus_utils.hpp"
 #include "utils/json_utils.hpp"
 
 #include <security/_pam_types.h>
@@ -23,7 +26,9 @@
 #include <boost/beast/http/field.hpp>
 #include <boost/beast/http/status.hpp>
 #include <boost/beast/http/verb.hpp>
+#include <boost/system/error_code.hpp>
 #include <boost/url/format.hpp>
+#include <sdbusplus/unpack_properties.hpp>
 
 #include <chrono>
 #include <cstdint>
@@ -42,9 +47,13 @@ inline void fillSessionObject(crow::Response& res,
 {
     res.jsonValue["Id"] = session.uniqueId;
     res.jsonValue["UserName"] = session.username;
-    nlohmann::json::array_t roles;
-    roles.emplace_back(redfish::getRoleIdFromPrivilege(session.userRole));
-    res.jsonValue["Roles"] = std::move(roles);
+    std::string role = redfish::getRoleIdFromPrivilege(session.userRole);
+    if (!role.empty())
+    {
+        nlohmann::json::array_t roles;
+        roles.emplace_back(std::move(role));
+        res.jsonValue["Roles"] = std::move(roles);
+    }
     res.jsonValue["@odata.id"] = boost::urls::format(
         "/redfish/v1/SessionService/Sessions/{}", session.uniqueId);
     res.jsonValue["@odata.type"] = "#Session.v1_7_0.Session";
@@ -71,6 +80,32 @@ inline void handleSessionHead(
         "</redfish/v1/JsonSchemas/Session/Session.json>; rel=describedby");
 }
 
+inline void afterGetSessionUserInfo(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const std::shared_ptr<persistent_data::UserSession>& session,
+    const boost::system::error_code& ec,
+    const dbus::utility::DBusPropertiesMap& userInfoMap)
+{
+    if (ec)
+    {
+        // Roles is optional; still return the rest of the session.
+        BMCWEB_LOG_WARNING("GetUserInfo failed for {}: {}", session->username,
+                           ec);
+    }
+    else
+    {
+        const std::string* userPrivilege = nullptr;
+        const bool success = sdbusplus::unpackPropertiesNoThrow(
+            dbus_utils::UnpackErrorPrinter(), userInfoMap, "UserPrivilege",
+            userPrivilege);
+        if (success && userPrivilege != nullptr)
+        {
+            session->userRole = *userPrivilege;
+        }
+    }
+    fillSessionObject(asyncResp->res, *session);
+}
+
 inline void handleSessionGet(
     crow::App& app, const crow::Request& req,
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
@@ -84,13 +119,29 @@ inline void handleSessionGet(
         boost::beast::http::field::link,
         "</redfish/v1/JsonSchemas/Session/Session.json>; rel=describedby");
 
-    // Note that control also reaches here via doPost and doDelete.
     auto session =
         persistent_data::SessionStore::getInstance().getSessionByUid(sessionId);
 
     if (session == nullptr)
     {
         messages::resourceNotFound(asyncResp->res, "Session", sessionId);
+        return;
+    }
+
+    // userRole is not persisted, so it is empty for a session restored after
+    // a restart until that session makes its first authenticated request.
+    if (session->userRole.empty() && !session->username.empty())
+    {
+        dbus::utility::async_method_call(
+            asyncResp,
+            [asyncResp,
+             session](const boost::system::error_code& ec,
+                      const dbus::utility::DBusPropertiesMap& userInfoMap) {
+                afterGetSessionUserInfo(asyncResp, session, ec, userInfoMap);
+            },
+            "xyz.openbmc_project.User.Manager", "/xyz/openbmc_project/user",
+            "xyz.openbmc_project.User.Manager", "GetUserInfo",
+            session->username);
         return;
     }
 
