@@ -607,9 +607,10 @@ class HTTP2Connection :
         return userPtrToSelf(userData).onBeginHeadersCallback(*frame);
     }
 
-    static void afterWriteBuffer(const std::shared_ptr<self_type>& self,
-                                 const boost::system::error_code& ec,
-                                 size_t sendLength)
+    static void afterWriteBuffer(
+        const std::shared_ptr<self_type>& self,
+        const std::shared_ptr<std::vector<uint8_t>>& /*keepAlive*/,
+        const boost::system::error_code& ec, size_t sendLength)
     {
         self->isWriting = false;
         BMCWEB_LOG_DEBUG("Sent {}", sendLength);
@@ -627,24 +628,36 @@ class HTTP2Connection :
         {
             return;
         }
+        if (inMemRecv)
+        {
+            // Deferred: afterDoRead() calls writeBuffer() again once
+            // memRecv() has unwound. nghttp2 does not support re-entrant
+            // memSend() from within recv callbacks.
+            return;
+        }
         std::span<const uint8_t> data = ngSession.memSend();
         if (data.empty())
         {
             return;
         }
+        // Copy out of nghttp2's internal buffer. The span from memSend()
+        // is only valid until the next memSend()/memRecv() call, but
+        // async_write completes asynchronously, after further recv
+        // processing may have run.
+        auto owned =
+            std::make_shared<std::vector<uint8_t>>(data.begin(), data.end());
         isWriting = true;
         if (httpType == HttpType::HTTPS)
         {
             boost::asio::async_write(
-                adaptor, boost::asio::const_buffer(data.data(), data.size()),
-                std::bind_front(afterWriteBuffer, shared_from_this()));
+                adaptor, boost::asio::buffer(*owned),
+                std::bind_front(afterWriteBuffer, shared_from_this(), owned));
         }
         else if (httpType == HttpType::HTTP)
         {
             boost::asio::async_write(
-                adaptor.next_layer(),
-                boost::asio::const_buffer(data.data(), data.size()),
-                std::bind_front(afterWriteBuffer, shared_from_this()));
+                adaptor.next_layer(), boost::asio::buffer(*owned),
+                std::bind_front(afterWriteBuffer, shared_from_this(), owned));
         }
     }
 
@@ -676,13 +689,18 @@ class HTTP2Connection :
         }
         std::span<uint8_t> bufferSpan{inBuffer.data(), bytesTransferred};
 
+        inMemRecv = true;
         ssize_t readLen = ngSession.memRecv(bufferSpan);
+        inMemRecv = false;
         if (readLen < 0)
         {
             BMCWEB_LOG_ERROR("nghttp2_session_mem_recv returned {}", readLen);
             close();
             return;
         }
+        // Drain anything queued by recv callbacks (e.g. sendResponse called
+        // synchronously from onRequestRecv). This must run outside memRecv
+        // to avoid re-entrant memSend().
         writeBuffer();
 
         doRead();
@@ -714,6 +732,12 @@ class HTTP2Connection :
     HttpType httpType = HttpType::BOTH;
     boost::asio::ssl::stream<Adaptor> adaptor;
     bool isWriting = false;
+    // True while inside nghttp2_session_mem_recv(). nghttp2 does not support
+    // re-entrant mem_send() from within recv callbacks (see Node
+    // CVE-2026-56848): send can close streams and free session state the
+    // receive loop is still using. Queue sends and drain after memRecv
+    // returns.
+    bool inMemRecv = false;
 
     nghttp2_session ngSession;
 
