@@ -21,6 +21,7 @@
 #include <unistd.h>
 
 #include <boost/asio/buffer.hpp>
+#include <boost/asio/post.hpp>
 #include <boost/asio/ssl/error.hpp>
 #include <boost/asio/ssl/stream.hpp>
 #include <boost/beast/core/error.hpp>
@@ -219,8 +220,9 @@ class HTTP2Connection :
         auto it = streams.find(streamId);
         if (it == streams.end())
         {
-            close();
-            return -1;
+            BMCWEB_LOG_DEBUG(
+                "Discarding response for closed stream {}", streamId);
+            return 0;
         }
         Http2StreamData& stream = it->second;
         Response& res = stream.res;
@@ -289,10 +291,23 @@ class HTTP2Connection :
         {
             return;
         }
-        if (self->sendResponse(completeRes, streamId) != 0)
-        {
-            self->close();
-        }
+
+        // nghttp2 does not permit recursive send or receive processing
+        // from its callbacks. Defer response submission until the
+        // current session operation has completed.
+        boost::asio::post(
+            self->adaptor.get_executor(),
+            [weakSelf, streamId, res = std::move(completeRes)]() mutable {
+                std::shared_ptr<self_type> conn = weakSelf.lock();
+                if (conn == nullptr || !conn->adaptor.next_layer().is_open())
+                {
+                    return;
+                }
+                if (conn->sendResponse(res, streamId) != 0)
+                {
+                    conn->close();
+                }
+            });
     }
 
     int onRequestRecv(int32_t streamId)
