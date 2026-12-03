@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "53833099_85f37d23",
+        "filename": "src/ssl_key_handler.cpp",
+        "patchSetId": 20
+      },
+      "lineNbr": 418,
+      "author": {
+        "id": 1002460
+      },
+      "writtenOn": "2026-12-03T10:07:07Z",
+      "side": 1,
+      "message": "I was testing hybrid key exchange on a Bletchley image and ran into one case that may be worth a look. I saw the earlier threads settled on requiring OpenSSL 3.5; this is a different case that the 3.5 floor does not catch.\n\nWith OpenSSL 4.1.0 configured with no-ml-kem (so it still meets the \u003e\u003d3.5.0 requirement), the list \"X25519MLKEM768:X25519:prime256v1:secp384r1\" is rejected by SSL_CTX_set1_curves_list(). Since setCurves() then returns false, I think TLS would not come up on such a build. The same list with a \u0027?\u0027 prefix, \"?X25519MLKEM768:X25519:prime256v1:secp384r1\", is accepted there. As far as I can tell, \u0027?\u0027 (skip a group OpenSSL does not know) has been supported since OpenSSL 3.3. On a normal build both forms behaved the same for me.\n\nIn case it helps, with X25519MLKEM768 first in the list (a local patch with the same group order), I booted the image in QEMU. An OpenSSL 4.1 client negotiated X25519MLKEM768. Clients limited to classical groups, and an OpenSSL 3.0 client, fell back to X25519. Redfish worked as before. The unmodified image negotiated X25519 with the same client.\n\nI may be missing a reason no-ml-kem builds are not a concern here. If so, please ignore this.\n\n(Developed with AI assistance. The results above are from actual builds and handshakes.)",
+      "revId": "202b331949e356fa4e887edf44a3819fd75c6c5c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
