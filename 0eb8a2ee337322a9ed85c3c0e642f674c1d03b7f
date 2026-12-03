@@ -1,0 +1,89 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c0b47d7b_501cd587",
+        "filename": "http/http2_connection.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 610,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-03T19:52:52Z",
+      "side": 1,
+      "message": "if we go with a flat_buffer \n```\n     static void afterWriteBuffer(\n         const std::shared_ptr\u003cself_type\u003e\u0026 self,\n-        const std::shared_ptr\u003cstd::vector\u003cuint8_t\u003e\u003e\u0026 /*keepAlive*/,\n         const boost::system::error_code\u0026 ec, size_t sendLength)\n     {\n+        self-\u003eoutBuffer.consume(self-\u003eoutBuffer.size());\n         self-\u003eisWriting \u003d false;\n```",
+      "revId": "0eb8a2ee337322a9ed85c3c0e642f674c1d03b7f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3430f5c7_dedc029d",
+        "filename": "http/http2_connection.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 647,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-03T19:52:52Z",
+      "side": 1,
+      "message": "If we went with a flat_buffer here \n```\n+        outBuffer.commit(boost::asio::buffer_copy(\n+            outBuffer.prepare(data.size()),\n+            boost::asio::const_buffer(data.data(), data.size())));\n```",
+      "revId": "0eb8a2ee337322a9ed85c3c0e642f674c1d03b7f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f7e41bc1_a4c409f1",
+        "filename": "http/http2_connection.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 653,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-03T19:52:52Z",
+      "side": 1,
+      "message": "flat_buffer\n```\n-                adaptor, boost::asio::buffer(*owned),\n-                std::bind_front(afterWriteBuffer, shared_from_this(), owned));\n+                adaptor, outBuffer.data(),\n+                std::bind_front(afterWriteBuffer, shared_from_this()));\n```",
+      "revId": "0eb8a2ee337322a9ed85c3c0e642f674c1d03b7f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9bb6d334_d579a3b8",
+        "filename": "http/http2_connection.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 659,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-03T19:52:52Z",
+      "side": 1,
+      "message": "flat_buffer \n```\n-                adaptor.next_layer(), boost::asio::buffer(*owned),\n-                std::bind_front(afterWriteBuffer, shared_from_this(), owned));\n+                adaptor.next_layer(), outBuffer.data(),\n+                std::bind_front(afterWriteBuffer, shared_from_this()));\n```",
+      "revId": "0eb8a2ee337322a9ed85c3c0e642f674c1d03b7f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "984c7e52_90697577",
+        "filename": "http/http2_connection.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 731,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-03T19:52:52Z",
+      "side": 1,
+      "message": "If we went with a outBuffer here \n```\n+#include \u003cboost/beast/core/flat_buffer.hpp\u003e\n\n...\n\n+    boost::beast::flat_buffer outBuffer;\n```",
+      "revId": "0eb8a2ee337322a9ed85c3c0e642f674c1d03b7f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
