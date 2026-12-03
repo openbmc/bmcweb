@@ -96,7 +96,30 @@ inline void getProcessorProperties(
 {
     BMCWEB_LOG_DEBUG("Got {} Cpu properties.", properties.size());
 
-    // TODO: Get Model
+    const std::string* modelStr = nullptr;
+
+    const bool modelSuccess = sdbusplus::unpackPropertiesNoThrow(
+        dbus_utils::UnpackErrorPrinter(), properties, "Family", modelStr);
+
+    if (!modelSuccess)
+    {
+        return;
+    }
+
+    // A socket may have an inventory object even when its processor is absent
+    // or faulted, leaving Family empty. Skip it so another populated socket can
+    // provide ProcessorSummary.Model.
+    if (modelStr != nullptr && !modelStr->empty())
+    {
+        nlohmann::json& prevModel =
+            asyncResp->res.jsonValue["ProcessorSummary"]["Model"];
+        const std::string* prevModelPtr = prevModel.get_ptr<std::string*>();
+
+        if (prevModelPtr == nullptr || *modelStr < *prevModelPtr)
+        {
+            prevModel = *modelStr;
+        }
+    }
 
     const uint16_t* coreCount = nullptr;
 
