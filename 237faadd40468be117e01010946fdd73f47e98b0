@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d1414ac7_519b6839",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-12-03T01:50:18Z",
+      "side": 1,
+      "message": "Minor wording: PATCH (handleIPv6DefaultGateway) checks the protocol when it walks the existing StaticGateway entries to pick which one to replace, keep, or delete. New gateways are always created as IPv6, so there\u0027s no protocol check \"before creating\". Could you reword this?",
+      "revId": "237faadd40468be117e01010946fdd73f47e98b0",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
