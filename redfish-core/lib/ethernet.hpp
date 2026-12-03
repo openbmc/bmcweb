@@ -1408,10 +1408,18 @@ inline void handleDHCPPatch(
     const DHCPParameters& v4dhcpParms, const DHCPParameters& v6dhcpParms,
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp)
 {
+    if (!v4dhcpParms.dhcpv4Enabled && !v4dhcpParms.useDnsServers &&
+        !v4dhcpParms.useNtpServers && !v4dhcpParms.useDomainName &&
+        !v6dhcpParms.dhcpv6OperatingMode && !v6dhcpParms.useDnsServers &&
+        !v6dhcpParms.useNtpServers && !v6dhcpParms.useDomainName)
+    {
+        return;
+    }
+
     bool ipv4Active = translateDhcpEnabledToBool(ethData.dhcpEnabled, true);
     bool ipv6Active = translateDhcpEnabledToBool(ethData.dhcpEnabled, false);
 
-    if (ipv4Active)
+    if (v4dhcpParms.dhcpv4Enabled && (*v4dhcpParms.dhcpv4Enabled != ipv4Active))
     {
         updateIPv4DefaultGateway(ifaceId, "", asyncResp);
     }
