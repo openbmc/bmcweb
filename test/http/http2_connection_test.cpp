@@ -25,6 +25,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <span>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -203,6 +204,131 @@ TEST(http_connection, RequestPropogates)
                     Pair("pragma", "no-cache"), Pair("date", "TestTime")));
 
     EXPECT_EQ(outStr, expectedPostfix);
+}
+
+ssize_t fatalReadCallback(nghttp2_session* /*session*/, int32_t /*streamId*/,
+                          uint8_t* /*buf*/, size_t /*length*/,
+                          uint32_t* /*dataFlags*/,
+                          nghttp2_data_source* /*source*/, void* /*userPtr*/)
+{
+    return NGHTTP2_ERR_CALLBACK_FAILURE;
+}
+
+TEST(http2, MemSendReturnsEmptyOnFatalDataError)
+{
+    using namespace std::literals;
+    nghttp2_session_callbacks callbacks;
+    nghttp2_session sess(callbacks);
+
+    // Same client preface + SETTINGS + HEADERS for stream 1 as
+    // RequestPropogates. Creates stream 1 in this server session.
+    std::string_view toSend =
+        "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n"
+        "\x00\x00\x12\x04\x00\x00\x00\x00\x00"
+        "\x00\x03\x00\x00\x00\x64\x00\x04\x00\xa0\x00\x00\x00\x02\x00\x00\x00\x00"
+        "\x00\x00\x04\x08\x00\x00\x00\x00\x00"
+        "\x3e\x7f\x00\x01"
+        "\x00\x00\x29\x01\x05\x00\x00\x00"
+        "\x01\x82\x87\x41\x8b\xa0\xe4\x1d\x13\x9d\x09\xb8\x17\x80\xf0\x3f"
+        "\x04\x89\x62\xc2\xc9\x29\x91\x3b\x1d\xc2\xc7\x7a\x88\x25\xb6\x50"
+        "\xc3\xcb\xb6\xb8\x3f\x53\x03\x2a\x2f\x2a"sv;
+    ssize_t recvLen = sess.memRecv(
+        {std::bit_cast<const uint8_t*>(toSend.data()), toSend.size()});
+    ASSERT_GT(recvLen, 0);
+
+    constexpr std::string_view statusName = ":status";
+    constexpr std::string_view statusValue = "200";
+    nghttp2_nv hdr{std::bit_cast<uint8_t*>(statusName.data()),
+                   std::bit_cast<uint8_t*>(statusValue.data()),
+                   statusName.size(), statusValue.size(), NGHTTP2_NV_FLAG_NONE};
+    nghttp2_data_provider dataPrd{
+        .source = {.fd = 0},
+        .read_callback = fatalReadCallback,
+    };
+    ASSERT_EQ(sess.submitResponse(1, {&hdr, 1}, &dataPrd), 0);
+
+    // Drain SETTINGS ACK / HEADERS. The fatal DATA read must surface as
+    // empty, never as a huge span from casting the negative nghttp2 error
+    // to size_t (which would OOB on use under ASAN, as in the old
+    // writeBuffer async_write).
+    bool sawEmpty = false;
+    for (int i = 0; i < 10; i++)
+    {
+        std::span<const uint8_t> out = sess.memSend();
+        // Invariant the wrapper must uphold for async_write safety.
+        EXPECT_LT(out.size(), static_cast<size_t>(1 << 20));
+        if (out.empty())
+        {
+            EXPECT_EQ(out.data(), nullptr);
+            sawEmpty = true;
+            break;
+        }
+        // Touch to prove readability under ASAN. Old code returns
+        // {nullptr, SIZE_MAX} on error, which faults here.
+        ASSERT_NE(out.data(), nullptr);
+        volatile uint8_t touch = out[0];
+        (void)touch;
+    }
+    EXPECT_TRUE(sawEmpty);
+}
+
+// Proves writeBuffer() owns its async bytes. Old code passed
+// memSend()'s raw span directly to async_write; a second memSend (as
+// happens when memRecv queues new frames while a write is pending)
+// reuses the same nghttp2 buffer and overwrites the in-flight bytes.
+// New code copies to the connection's flat_buffer outBuffer.
+TEST(http2, AsyncWriteSurvivesSessionReuse)
+{
+    using namespace std::literals;
+    boost::asio::io_context io;
+    TestStream stream(io);
+    TestStream out(io);
+    stream.connect(out);
+    // Fragment server writes so async_write holds the buffer across
+    // completions, like real TLS. Old zero-copy span then dangles on
+    // reuse; owned copy does not.
+    stream.write_size(10);
+
+    FakeHandler handler;
+    boost::asio::steady_timer timer(io);
+    std::function<std::string()> date(getDateStr);
+    boost::asio::ssl::context sslCtx(boost::asio::ssl::context::tls_server);
+    auto conn = std::make_shared<HTTP2Connection<TestStream, FakeHandler>>(
+        boost::asio::ssl::stream<TestStream>(std::move(stream), sslCtx),
+        &handler, date, HttpType::HTTP, nullptr, boost::asio::ip::address());
+
+    // Queues 4-entry server SETTINGS, starts async_write #1 (pending).
+    ASSERT_EQ(conn->sendServerConnectionHeader(), 0);
+    ASSERT_TRUE(conn->isWriting);
+
+    // Overwrite the nghttp2 internal buffer before #1 completes, as a
+    // concurrent memRecv-queued send would. Bypasses isWriting on purpose
+    // to model the reuse; fixed writeBuffer already copied.
+    std::array<nghttp2_settings_entry, 1> iv{
+        {{NGHTTP2_SETTINGS_MAX_CONCURRENT_STREAMS, 99}}};
+    ASSERT_EQ(conn->ngSession.submitSettings(iv), 0);
+    std::span<const uint8_t> overwrite = conn->ngSession.memSend();
+    ASSERT_FALSE(overwrite.empty());
+
+    // Drain the pending write.
+    size_t polls = 0;
+    while (polls < 200 && io.poll_one() > 0)
+    {
+        polls++;
+    }
+    std::string_view got = out.str();
+    ASSERT_GE(got.size(), 33U);
+    // Original 4-entry SETTINGS:
+    // len 24, type SETTINGS, then MAX_CONCURRENT=4, ENABLE_PUSH=0,
+    // INITIAL_WINDOW=1MB, MAX_FRAME=16KB.
+    constexpr std::string_view expected =
+        "\x00\x00\x18\x04\x00\x00\x00\x00\x00"
+        "\x00\x03\x00\x00\x00\x04"
+        "\x00\x02\x00\x00\x00\x00"
+        "\x00\x04\x00\x10\x00\x00"
+        "\x00\x05\x00\x00\x40\x00"sv;
+    EXPECT_EQ(got.substr(0, expected.size()), expected)
+        << "async bytes were overwritten by later memSend (raw span UAF)";
 }
 
 } // namespace

@@ -163,6 +163,22 @@ struct nghttp2_session
     {
         const uint8_t* bytes = nullptr;
         ssize_t size = nghttp2_session_mem_send(ptr, &bytes);
+        if (size < 0)
+        {
+            BMCWEB_LOG_ERROR("nghttp2_session_mem_send failed: {}",
+                             nghttp2_strerror(static_cast<int>(size)));
+            return {};
+        }
+        if (size == 0)
+        {
+            return {};
+        }
+        if (bytes == nullptr)
+        {
+            BMCWEB_LOG_ERROR("nghttp2_session_mem_send returned data with "
+                             "null pointer");
+            return {};
+        }
         return {bytes, static_cast<size_t>(size)};
     }
 
