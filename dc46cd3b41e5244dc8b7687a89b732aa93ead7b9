@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ef5f7af7_85cb1d07",
+        "filename": "redfish-core/lib/update_service.hpp",
+        "patchSetId": 21
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-04T14:57:50Z",
+      "side": 1,
+      "message": "Ideally some unit tests here \n```\nTEST(UpdateService, AssociationAddsRelatedChassis)\n{\n    auto asyncResp \u003d std::make_shared\u003cbmcweb::AsyncResp\u003e();\n\n    const dbus::utility::MapperGetSubTreeResponse subtree \u003d {\n        {\"/xyz/openbmc_project/inventory/system/chassis\",\n         {{\"xyz.openbmc_project.EntityManager\",\n           {\"xyz.openbmc_project.Inventory.Item.Chassis\"}}}}};\n\n    addRelatedItemsFromAssociation(asyncResp, \"swId\", {}, subtree);\n\n    EXPECT_EQ(asyncResp-\u003eres.jsonValue[\"RelatedItem\"],\n              R\"([\n                  {\n                      \"@odata.id\": \"/redfish/v1/Chassis/chassis\"\n                  }\n              ])\"_json);\n\n    EXPECT_EQ(asyncResp-\u003eres.jsonValue[\"RelatedItem@odata.count\"], 1);\n}\n```",
+      "revId": "dc46cd3b41e5244dc8b7687a89b732aa93ead7b9",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
