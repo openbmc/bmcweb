@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ef5864e8_8b5d2e83",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1000000
+      },
+      "writtenOn": "2026-12-04T14:13:26Z",
+      "side": 1,
+      "message": "Isn\u0027t this intentional?  Metrics are purposefully not sensors in Redfish.",
+      "revId": "cbc23aae36f56ac5552110a6f382b89165a57464",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ac869dc5_8a3eeb17",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1000000
+      },
+      "writtenOn": "2026-12-04T14:13:26Z",
+      "side": 1,
+      "message": "Can you add a sample \"sensor\" reading here?  What is the unit you\u0027re using (ReadingType)?  \"Count\" isn\u0027t a valid ReadingType.",
+      "revId": "cbc23aae36f56ac5552110a6f382b89165a57464",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5a0e0d65_24c3295c",
+        "filename": "redfish-core/lib/sensors.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 1000000
+      },
+      "writtenOn": "2026-12-04T14:13:26Z",
+      "side": 1,
+      "message": "We have a lot of metric paths documented here but this isn\u0027t one of them.  Why is PLDM doing something undocumented??\n\nhttps://github.com/openbmc/phosphor-dbus-interfaces/blob/master/yaml/xyz/openbmc_project/Metric/Value.interface.yaml",
+      "revId": "cbc23aae36f56ac5552110a6f382b89165a57464",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7cb81d89_5bd09055",
+        "filename": "redfish-core/lib/sensors.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 353,
+      "author": {
+        "id": 1000000
+      },
+      "writtenOn": "2026-12-04T14:13:26Z",
+      "side": 1,
+      "message": "Why would we add more \"ignore the linter\" comments?  Don\u0027t we have an explicit policy in this repo about long lambdas?",
+      "revId": "cbc23aae36f56ac5552110a6f382b89165a57464",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
