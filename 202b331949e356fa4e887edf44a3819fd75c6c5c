@@ -34,6 +34,24 @@
       "parentUuid": "53833099_85f37d23",
       "revId": "202b331949e356fa4e887edf44a3819fd75c6c5c",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "acf71850_b17d939d",
+        "filename": "src/ssl_key_handler.cpp",
+        "patchSetId": 20
+      },
+      "lineNbr": 418,
+      "author": {
+        "id": 1002460
+      },
+      "writtenOn": "2026-12-04T05:28:36Z",
+      "side": 1,
+      "message": "No, I don\u0027t know of one. The OpenSSL recipes in OpenBMC don\u0027t use no-ml-kem; I only ran into it because I built OpenSSL that way myself while testing. Please disregard the suggestion.",
+      "parentUuid": "723722b1_b9e271f9",
+      "revId": "202b331949e356fa4e887edf44a3819fd75c6c5c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
