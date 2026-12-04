@@ -60,6 +60,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "37ac8cff_e1b249de",
+        "filename": "redfish-core/include/redfish_aggregator.hpp",
+        "patchSetId": 35
+      },
+      "lineNbr": 589,
+      "author": {
+        "id": 1001762
+      },
+      "writtenOn": "2026-12-04T05:29:42Z",
+      "side": 1,
+      "message": "Yes it is the version of http. Are you suggesting to pick it from http request?",
+      "parentUuid": "375d0bd8_f7da34c9",
+      "range": {
+        "startLine": 589,
+        "startChar": 28,
+        "endLine": 589,
+        "endChar": 31
+      },
+      "revId": "40ffe369ed66206dc66551f83104c2872cf6d5ea",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "bd872389_903ec1f1",
         "filename": "redfish-core/include/redfish_aggregator.hpp",
         "patchSetId": 35
@@ -83,6 +107,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "4209f792_6667bd3c",
+        "filename": "redfish-core/include/redfish_aggregator.hpp",
+        "patchSetId": 35
+      },
+      "lineNbr": 1337,
+      "author": {
+        "id": 1001762
+      },
+      "writtenOn": "2026-12-04T05:29:42Z",
+      "side": 1,
+      "message": "What you mean by All headers?",
+      "parentUuid": "bd872389_903ec1f1",
+      "range": {
+        "startLine": 1337,
+        "startChar": 20,
+        "endLine": 1337,
+        "endChar": 34
+      },
+      "revId": "40ffe369ed66206dc66551f83104c2872cf6d5ea",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "64c42e7d_d286ff67",
         "filename": "redfish-core/include/redfish_aggregator.hpp",
         "patchSetId": 35
@@ -94,6 +142,30 @@
       "writtenOn": "2026-11-30T19:52:53Z",
       "side": 1,
       "message": "contains isn\u0027t enough here given these BMCs:\n```\n1.1 bmc-a\n1.1 bmc-ab \n```\nit breaks\n\nSo because we are using UUID, it should work but this feel against bmcweb\u0027s exact matching requirements",
+      "range": {
+        "startLine": 1338,
+        "startChar": 22,
+        "endLine": 1338,
+        "endChar": 30
+      },
+      "revId": "40ffe369ed66206dc66551f83104c2872cf6d5ea",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7f93b383_334e3a9d",
+        "filename": "redfish-core/include/redfish_aggregator.hpp",
+        "patchSetId": 35
+      },
+      "lineNbr": 1338,
+      "author": {
+        "id": 1001762
+      },
+      "writtenOn": "2026-12-04T05:29:42Z",
+      "side": 1,
+      "message": "Should we over complicate it? Can we make a constraint for prefix free names for Via header. Given that the header is generated and assigned for internal BMC communication and UUID is prefix free, can\u0027t we go with simple contains check?",
+      "parentUuid": "64c42e7d_d286ff67",
       "range": {
         "startLine": 1338,
         "startChar": 22,
@@ -135,6 +207,24 @@
       "side": 1,
       "message": "I guess, 508 Loop Detected would be a better fit here?",
       "parentUuid": "420ecbb5_93f3ed08",
+      "revId": "40ffe369ed66206dc66551f83104c2872cf6d5ea",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "689a1558_d379a082",
+        "filename": "redfish-core/include/redfish_aggregator.hpp",
+        "patchSetId": 35
+      },
+      "lineNbr": 1347,
+      "author": {
+        "id": 1001762
+      },
+      "writtenOn": "2026-12-04T05:29:42Z",
+      "side": 1,
+      "message": "I am fine with anything here. It response is not really going back to external clients. It is going back to master BMC which initiated the aggregation.So it all depends on how aggregating BMC process it. In our case it simply ignores the not found error and does not merge the response to final response. So do we want to change it? what is the value 304 or 508 ? I prefer 508.",
+      "parentUuid": "dbe94a2d_9268a5c0",
       "revId": "40ffe369ed66206dc66551f83104c2872cf6d5ea",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
