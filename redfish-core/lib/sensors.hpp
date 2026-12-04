@@ -85,13 +85,15 @@ constexpr auto getSensorPaths(){
         "/xyz/openbmc_project/sensors/utilization",
         "/xyz/openbmc_project/sensors/charge",
         "/xyz/openbmc_project/sensors/frequency",
-        "/xyz/openbmc_project/sensors/rotational_position"});
+        "/xyz/openbmc_project/sensors/rotational_position",
+        "/xyz/openbmc_project/metric/count"});
     } else {
       return  std::to_array<std::string_view>({"/xyz/openbmc_project/sensors/power",
         "/xyz/openbmc_project/sensors/current",
         "/xyz/openbmc_project/sensors/airflow",
         "/xyz/openbmc_project/sensors/humidity",
-        "/xyz/openbmc_project/sensors/utilization"});
+        "/xyz/openbmc_project/sensors/utilization",
+        "/xyz/openbmc_project/metric/count"});
 }
 }
 
@@ -271,13 +273,19 @@ void getObjectsWithConnection(
     Callback&& callback)
 {
     BMCWEB_LOG_DEBUG("getObjectsWithConnection enter");
-    const std::string path = "/xyz/openbmc_project/sensors";
-    constexpr std::array<std::string_view, 1> interfaces = {
-        "xyz.openbmc_project.Sensor.Value"};
+    const bool hasMetrics =
+        std::ranges::any_of(*sensorNames, [](const std::string& name) {
+            return name.starts_with("/xyz/openbmc_project/metric/count/");
+        });
+    const std::string path =
+        hasMetrics ? "/xyz/openbmc_project" : "/xyz/openbmc_project/sensors";
+    constexpr std::array<std::string_view, 2> interfaces = {
+        "xyz.openbmc_project.Sensor.Value", "xyz.openbmc_project.Metric.Value"};
 
     // Make call to ObjectMapper to find all sensors objects
     dbus::utility::getSubTree(
-        path, 2, interfaces,
+        path, hasMetrics ? 3 : 2,
+        std::span(interfaces.data(), hasMetrics ? interfaces.size() : 1),
         // ast-grep-ignore: long-lambda
         [callback = std::forward<Callback>(callback), sensorsAsyncResp,
          sensorNames](const boost::system::error_code& ec,
@@ -342,10 +350,25 @@ void getConnections(const std::shared_ptr<SensorsAsyncResp>& sensorsAsyncResp,
                     Callback&& callback)
 {
     auto objectsWithConnectionCb =
+        // ast-grep-ignore: long-lambda
         [callback = std::forward<Callback>(callback)](
-            const std::set<std::string>& connections,
-            const std::set<std::pair<std::string, std::string>>&
-            /*objectsWithConnection*/) { callback(connections); };
+            const std::set<std::string>& /*connections*/,
+            const std::set<std::pair<std::string, std::string>>& objects) {
+            std::set<std::string> sensorConnections;
+            std::set<std::string> metricConnections;
+            for (const auto& [path, service] : objects)
+            {
+                if (path.starts_with("/xyz/openbmc_project/metric/count/"))
+                {
+                    metricConnections.insert(service);
+                }
+                else
+                {
+                    sensorConnections.insert(service);
+                }
+            }
+            callback(sensorConnections, metricConnections);
+        };
     getObjectsWithConnection(sensorsAsyncResp, sensorNames,
                              std::move(objectsWithConnectionCb));
 }
@@ -487,6 +510,7 @@ void getChassis(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
             dbus::utility::getAssociationEndPoints(
                 // ast-grep-ignore: long-lambda
                 sensorPath, [asyncResp, chassisSubNode, sensorTypes,
+                             measuredByPath = *chassisPath + "/measured_by",
                              callback = std::forward<Callback>(callback)](
                                 const boost::system::error_code& ec2,
                                 const dbus::utility::MapperEndPoints&
@@ -498,6 +522,33 @@ void getChassis(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
                             messages::internalError(asyncResp->res);
                             return;
                         }
+                    }
+                    if (chassisSubNode == sensors::sensorsNodeStr)
+                    {
+                        dbus::utility::getAssociationEndPoints(
+                            measuredByPath,
+                            // ast-grep-ignore: long-lambda
+                            [asyncResp, chassisSubNode, sensorTypes,
+                             nodeSensorList, callback = std::move(callback)](
+                                const boost::system::error_code& ec3,
+                                const dbus::utility::MapperEndPoints& metrics) {
+                                if (ec3 && ec3.value() != EBADR)
+                                {
+                                    messages::internalError(asyncResp->res);
+                                    return;
+                                }
+                                auto endpoints = nodeSensorList;
+                                endpoints.insert(endpoints.end(),
+                                                 metrics.begin(),
+                                                 metrics.end());
+                                auto culledSensorList =
+                                    std::make_shared<std::set<std::string>>();
+                                reduceSensorList(asyncResp->res, chassisSubNode,
+                                                 sensorTypes, &endpoints,
+                                                 culledSensorList);
+                                callback(culledSensorList);
+                            });
+                        return;
                     }
                     const std::shared_ptr<std::set<std::string>>
                         culledSensorList =
@@ -1614,13 +1665,14 @@ inline void getSensorData(
     const std::shared_ptr<SensorsAsyncResp>& sensorsAsyncResp,
     const std::shared_ptr<std::set<std::string>>& sensorNames,
     const std::set<std::string>& connections,
-    const std::shared_ptr<std::vector<InventoryItem>>& inventoryItems)
+    const std::shared_ptr<std::vector<InventoryItem>>& inventoryItems,
+    const std::string& managerRoot = "/xyz/openbmc_project/sensors")
 {
     BMCWEB_LOG_DEBUG("getSensorData enter");
     // Get managed objects from all services exposing sensors
     for (const std::string& connection : connections)
     {
-        sdbusplus::object_path sensorPath("/xyz/openbmc_project/sensors");
+        sdbusplus::object_path sensorPath(managerRoot);
         dbus::utility::getManagedObjects(
             connection, sensorPath,
             // ast-grep-ignore: long-lambda
@@ -1805,11 +1857,7 @@ inline void getSensorData(
                             sensorName, sensorType, chassisSubNode,
                             objDictEntry.second, *sensorJson, inventoryItem);
 
-                        std::string path = "/xyz/openbmc_project/sensors/";
-                        path += sensorType;
-                        path += "/";
-                        path += sensorName;
-                        sensorsAsyncResp->addMetadata(*sensorJson, path);
+                        sensorsAsyncResp->addMetadata(*sensorJson, objPath);
                     }
                 }
                 if (sensorsAsyncResp.use_count() == 1)
@@ -1841,27 +1889,36 @@ inline void processSensorList(
     const std::shared_ptr<SensorsAsyncResp>& sensorsAsyncResp,
     const std::shared_ptr<std::set<std::string>>& sensorNames)
 {
-    // ast-grep-ignore: long-lambda
-    auto getConnectionCb = [sensorsAsyncResp, sensorNames](
-                               const std::set<std::string>& connections) {
-        BMCWEB_LOG_DEBUG("getConnectionCb enter");
-        auto getInventoryItemsCb =
-            [sensorsAsyncResp, sensorNames, connections](
-                const std::shared_ptr<std::vector<InventoryItem>>&
-                    inventoryItems) mutable {
-                BMCWEB_LOG_DEBUG("getInventoryItemsCb enter");
-                // Get sensor data and store results in JSON
-                getSensorData(sensorsAsyncResp, sensorNames, connections,
-                              inventoryItems);
-                BMCWEB_LOG_DEBUG("getInventoryItemsCb exit");
-            };
+    auto getConnectionCb =
+        // ast-grep-ignore: long-lambda
+        [sensorsAsyncResp,
+         sensorNames](const std::set<std::string>& connections,
+                      const std::set<std::string>& metricConnections) {
+            BMCWEB_LOG_DEBUG("getConnectionCb enter");
+            auto getInventoryItemsCb =
+                // ast-grep-ignore: long-lambda
+                [sensorsAsyncResp, sensorNames, connections, metricConnections](
+                    const std::shared_ptr<std::vector<InventoryItem>>&
+                        inventoryItems) mutable {
+                    BMCWEB_LOG_DEBUG("getInventoryItemsCb enter");
+                    // Get sensor data and store results in JSON
+                    getSensorData(sensorsAsyncResp, sensorNames, connections,
+                                  inventoryItems);
+                    if (!metricConnections.empty())
+                    {
+                        getSensorData(sensorsAsyncResp, sensorNames,
+                                      metricConnections, inventoryItems,
+                                      "/xyz/openbmc_project/metric");
+                    }
+                    BMCWEB_LOG_DEBUG("getInventoryItemsCb exit");
+                };
 
-        // Get inventory items associated with sensors
-        getInventoryItems(sensorsAsyncResp, sensorNames,
-                          std::move(getInventoryItemsCb));
+            // Get inventory items associated with sensors
+            getInventoryItems(sensorsAsyncResp, sensorNames,
+                              std::move(getInventoryItemsCb));
 
-        BMCWEB_LOG_DEBUG("getConnectionCb exit");
-    };
+            BMCWEB_LOG_DEBUG("getConnectionCb exit");
+        };
 
     // Get set of connections that provide sensor values
     getConnections(sensorsAsyncResp, sensorNames, std::move(getConnectionCb));
@@ -2228,12 +2285,14 @@ inline void handleSensorGet(App& app, const crow::Request& req,
 
     BMCWEB_LOG_DEBUG("Sensor doGet enter");
 
-    constexpr std::array<std::string_view, 1> interfaces = {
-        "xyz.openbmc_project.Sensor.Value"};
-    std::string sensorPath = "/xyz/openbmc_project/sensors/" + nameType.first +
-                             '/' + nameType.second;
-    // Get a list of all of the sensors that implement Sensor.Value
-    // and get the path and service name associated with the sensor
+    const bool isCount = nameType.first == "count";
+    std::string sensorPath = (isCount ? "/xyz/openbmc_project/metric/"
+                                      : "/xyz/openbmc_project/sensors/") +
+                             nameType.first + '/' + nameType.second;
+    std::array<std::string_view, 1> interfaces = {
+        isCount ? "xyz.openbmc_project.Metric.Value"
+                : "xyz.openbmc_project.Sensor.Value"};
+    // Find the service for this Sensor.Value or Metric.Value object.
     ::dbus::utility::getDbusObject(
         sensorPath, interfaces,
         // ast-grep-ignore: long-lambda
