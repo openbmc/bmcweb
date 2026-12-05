@@ -22,6 +22,30 @@
       },
       "revId": "62938fb85c187782a1b1fd34a3b84ecce843cdbb",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6f3bf564_351a10b8",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1000416
+      },
+      "writtenOn": "2026-12-05T01:19:08Z",
+      "side": 1,
+      "message": "Updated the code and commit message. Please re-review and confirm the change. Thanks",
+      "parentUuid": "3d0d2c7a_48b5b9e2",
+      "range": {
+        "startLine": 12,
+        "startChar": 40,
+        "endLine": 13,
+        "endChar": 72
+      },
+      "revId": "62938fb85c187782a1b1fd34a3b84ecce843cdbb",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
