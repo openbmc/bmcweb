@@ -55,6 +55,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "603dd7af_6d5582ae",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1003023
+      },
+      "writtenOn": "2026-12-07T12:18:25Z",
+      "side": 1,
+      "message": "Here is a direct GET from the BMC:\n\ncurl -sk -u root:0penBmc   \u0027https://{BMC_IP}/redfish/v1/Chassis/XXX/Sensors/count_XXX_DMT_DST_D2D0_CRCErrorCount\u0027\n{\n  \"@odata.id\": \"/redfish/v1/Chassis/PHX/Sensors/count_XXX_DMT_DST_D2D0_CRCErrorCount\",\n  \"@odata.type\": \"#Sensor.v1_11_1.Sensor\",\n  \"Id\": \"count_XXX_DMT_DST_D2D0_CRCErrorCount\",\n  \"Name\": \"XXX DMT DST D2D0 CRCErrorCount\",\n  \"Reading\": 0.0,\n  \"ReadingRangeMax\": 4294967295.0,\n  \"ReadingRangeMin\": 0.0,\n  \"Status\": {\n    \"Health\": \"OK\",\n    \"State\": \"Enabled\"\n  }\n}\n\nPLDM publishes this value with Metric.Value.Unit\u003dCount. Since Count is not a Redfish Sensor ReadingType, the current response does not set ReadingType or ReadingUnits.",
+      "parentUuid": "e6813e54_0da0b9ab",
+      "revId": "cbc23aae36f56ac5552110a6f382b89165a57464",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "5a0e0d65_24c3295c",
         "filename": "redfish-core/lib/sensors.hpp",
         "patchSetId": 2
