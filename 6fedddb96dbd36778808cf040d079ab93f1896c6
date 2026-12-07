@@ -46,6 +46,24 @@
       },
       "revId": "6fedddb96dbd36778808cf040d079ab93f1896c6",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3b4a40ee_2c82e17e",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1003238
+      },
+      "writtenOn": "2026-12-07T22:17:37Z",
+      "side": 1,
+      "message": "PS4 is up, rebased on master. The commit message line wrap is fixed, and the test formatting and includes are cleaned up. CI is green on PS4.\n\nOne thing still open from the comment above. Do you want the `ConfigureManager` switch in this change? Or should we hold off until DMTF lands `Privileges_v1.xml`?",
+      "parentUuid": "b99fe0c0_bfd73119",
+      "revId": "6fedddb96dbd36778808cf040d079ab93f1896c6",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
