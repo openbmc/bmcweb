@@ -91,6 +91,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "98c607ff_76dcaf66",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1000000
+      },
+      "writtenOn": "2026-12-07T16:05:05Z",
+      "side": 1,
+      "message": "Please add a sensor response to the Tested.\n\n\u003e PLDM publishes this value with Metric.Value.Unit\u003dCount. Since Count is not a Redfish Sensor ReadingType, the current response does not set ReadingType or ReadingUnits.\n\nThis to me is a clear indication this is the wrong thing to do.\n\nI\u0027ll let the bmcweb maintainers make that call though.",
+      "parentUuid": "5da88493_cec800b6",
+      "revId": "cbc23aae36f56ac5552110a6f382b89165a57464",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "5a0e0d65_24c3295c",
         "filename": "redfish-core/lib/sensors.hpp",
         "patchSetId": 2
