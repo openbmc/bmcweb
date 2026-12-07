@@ -306,6 +306,15 @@ option(
     description: 'Specifies the http request body length limit in MiB.',
 )
 
+option(
+    'image-payload-limit',
+    type: 'integer',
+    min: 0,
+    max: 512,
+    value: 128,
+    description: 'Specifies the maximum image size limit in MB'
+)
+
 # BMCWEB_HTTP_ZSTD
 option(
     'http-zstd',
