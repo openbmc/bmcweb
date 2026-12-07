@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5777cb9b_c05e9c1d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-12-07T10:19:12Z",
+      "side": 1,
+      "message": "Please test more than a HostName-only PATCH:\n\n- Only a DHCP sub-field (e.g. {\"DHCPv4\": {\"UseDNSServers\": false}}) with DHCPv4 on: gateway should stay\n- DHCP -\u003e static and static -\u003e DHCP: check Gateway in the .network file\n- Disable DHCPv4 + IPv4StaticAddresses with the same gateway as DHCP: the gateway is cleared here, then not re-set because ethData.defaultGateway still holds the old value (pre-existing issue)",
+      "revId": "85a05598fe157c163cf0782f80022b41dd95a2e3",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
