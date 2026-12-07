@@ -378,19 +378,30 @@ class HTTP2Connection :
             Request::Body& req = thisStream->second.req->req;
             reqReader.emplace(req.base(), req.body());
             boost::beast::error_code initEc;
-            reqReader->init(thisStream->second.contentLength, initEc);
+            if (req.method() == boost::beast::http::verb::post &&
+                thisStream->second.req->url().encoded_path() ==
+                    "/redfish/v1/UpdateService/update")
+            {
+                reqReader->init(thisStream->second.contentLength, initEc,
+                                1024UL * 1024UL * BMCWEB_IMAGE_PAYLOAD_LIMIT);
+            }
+            else
+            {
+                reqReader->init(thisStream->second.contentLength, initEc);
+            }
             if (initEc)
             {
                 BMCWEB_LOG_CRITICAL("Failed to initialize payload");
-                return NGHTTP2_ERR_TEMPORAL_CALLBACK_FAILURE;
+                return NGHTTP2_ERR_CALLBACK_FAILURE;
             }
         }
         boost::beast::error_code ec;
-        reqReader->put(boost::asio::const_buffer(data, len), ec);
-        if (ec)
+        size_t consumed =
+            reqReader->put(boost::asio::const_buffer(data, len), ec);
+        if (ec || consumed != len)
         {
             BMCWEB_LOG_CRITICAL("Failed to write payload");
-            return NGHTTP2_ERR_TEMPORAL_CALLBACK_FAILURE;
+            return NGHTTP2_ERR_CALLBACK_FAILURE;
         }
         return 0;
     }
