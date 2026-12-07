@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c62411ea_e1ddabb4",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 11
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1002954
+      },
+      "writtenOn": "2026-12-07T18:20:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "2cea4690_b4cbd42a",
+      "revId": "a7c9b3bf2e9d4dc4745c86c282ec6e89d849d39f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "fb6d8cbf_f54cfa5b",
@@ -31,6 +49,30 @@
       "writtenOn": "2026-11-24T20:20:24Z",
       "side": 1,
       "message": "I think this can be removed due to use of a wrong config on your end? Instead you could state the refactoring of the lambda that breaks the 10L rule",
+      "range": {
+        "startLine": 15,
+        "startChar": 2,
+        "endLine": 15,
+        "endChar": 48
+      },
+      "revId": "a7c9b3bf2e9d4dc4745c86c282ec6e89d849d39f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ef7e1863_e4dfc704",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 11
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 1002954
+      },
+      "writtenOn": "2026-12-07T18:20:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "fb6d8cbf_f54cfa5b",
       "range": {
         "startLine": 15,
         "startChar": 2,
@@ -64,6 +106,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "fe58aa6d_5b86665b",
+        "filename": "redfish-core/lib/storage_chassis.hpp",
+        "patchSetId": 11
+      },
+      "lineNbr": 77,
+      "author": {
+        "id": 1002954
+      },
+      "writtenOn": "2026-12-07T18:20:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "cdeafd82_e298f295",
+      "range": {
+        "startLine": 77,
+        "startChar": 16,
+        "endLine": 77,
+        "endChar": 66
+      },
+      "revId": "a7c9b3bf2e9d4dc4745c86c282ec6e89d849d39f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ce6a55ef_22095950",
@@ -77,6 +143,24 @@
       "writtenOn": "2026-11-24T20:20:24Z",
       "side": 1,
       "message": "Let\u0027s stick with returning `drive::MediaType::Invalid` and handle this explicitly.",
+      "revId": "a7c9b3bf2e9d4dc4745c86c282ec6e89d849d39f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "53ae492f_ff795842",
+        "filename": "redfish-core/lib/storage_chassis.hpp",
+        "patchSetId": 11
+      },
+      "lineNbr": 94,
+      "author": {
+        "id": 1002954
+      },
+      "writtenOn": "2026-12-07T18:20:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ce6a55ef_22095950",
       "revId": "a7c9b3bf2e9d4dc4745c86c282ec6e89d849d39f",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
@@ -98,6 +182,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1785ff04_50cdda43",
+        "filename": "redfish-core/lib/storage_chassis.hpp",
+        "patchSetId": 11
+      },
+      "lineNbr": 125,
+      "author": {
+        "id": 1002954
+      },
+      "writtenOn": "2026-12-07T18:20:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "de13bb3c_a26c5946",
+      "revId": "a7c9b3bf2e9d4dc4745c86c282ec6e89d849d39f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "14187660_8bcc1155",
@@ -111,6 +213,24 @@
       "writtenOn": "2026-11-24T20:20:24Z",
       "side": 1,
       "message": "You are not handling potential errors from the previous dbus call.",
+      "revId": "a7c9b3bf2e9d4dc4745c86c282ec6e89d849d39f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7713c8a4_d4b3431f",
+        "filename": "redfish-core/lib/storage_chassis.hpp",
+        "patchSetId": 11
+      },
+      "lineNbr": 131,
+      "author": {
+        "id": 1002954
+      },
+      "writtenOn": "2026-12-07T18:20:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "14187660_8bcc1155",
       "revId": "a7c9b3bf2e9d4dc4745c86c282ec6e89d849d39f",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
@@ -138,6 +258,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "8f01d32d_6fd852a4",
+        "filename": "redfish-core/lib/storage_chassis.hpp",
+        "patchSetId": 11
+      },
+      "lineNbr": 239,
+      "author": {
+        "id": 1002954
+      },
+      "writtenOn": "2026-12-07T18:20:14Z",
+      "side": 1,
+      "message": "yeah, i guess the old lambda needed it because the nullptr checks were in a for loop. (not anymore)",
+      "parentUuid": "eb6ade15_8d5f1b71",
+      "range": {
+        "startLine": 220,
+        "startChar": 0,
+        "endLine": 239,
+        "endChar": 5
+      },
+      "revId": "a7c9b3bf2e9d4dc4745c86c282ec6e89d849d39f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6471eb26_feae8d7e",
@@ -151,6 +295,24 @@
       "writtenOn": "2026-11-24T20:32:30Z",
       "side": 1,
       "message": "Can we validate `chassisId` with `chassis_utils::getValidChassisPath` beforehand (same as you did in the next patch) ?",
+      "revId": "a7c9b3bf2e9d4dc4745c86c282ec6e89d849d39f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c22ba08e_3b7dd726",
+        "filename": "redfish-core/lib/storage_chassis.hpp",
+        "patchSetId": 11
+      },
+      "lineNbr": 518,
+      "author": {
+        "id": 1002954
+      },
+      "writtenOn": "2026-12-07T18:20:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6471eb26_feae8d7e",
       "revId": "a7c9b3bf2e9d4dc4745c86c282ec6e89d849d39f",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
