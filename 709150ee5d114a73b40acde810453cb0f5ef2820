@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "83e42a73_b2670a25",
+        "filename": "redfish-core/include/utils/resource_utils.hpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 134,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-12-07T09:21:19Z",
+      "side": 1,
+      "message": "Object.Enable is queried on the same service as the item interface (object.begin()-\u003efirst). If a platform hosts it on a different service, the Get returns EBADR and the state silently stays Enabled. Is it guaranteed to be on the same service for your platforms? If not, please pick the service per interface from the mapper result.",
+      "revId": "709150ee5d114a73b40acde810453cb0f5ef2820",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
