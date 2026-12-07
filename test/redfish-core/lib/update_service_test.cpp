@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: Copyright OpenBMC Authors
+#include "bmcweb_config.h"
 
 #include "app.hpp"
 #include "async_resp.hpp"
@@ -313,6 +314,109 @@ TEST(UpdateService, StartUpdateErrorReturnsInternalError)
     EXPECT_EQ(asyncResp->res.result(),
               boost::beast::http::status::internal_server_error);
     EXPECT_EQ(asyncResp->res.jsonValue, internalErrorJson());
+}
+
+TEST(UpdateService, AssociationAddsRelatedChassis)
+{
+    auto asyncResp = std::make_shared<bmcweb::AsyncResp>();
+
+    const dbus::utility::MapperGetSubTreeResponse subtree = {
+        {"/xyz/openbmc_project/inventory/system/chassis",
+         {{"xyz.openbmc_project.EntityManager",
+           {"xyz.openbmc_project.Inventory.Item.Chassis"}}}}};
+
+    addRelatedItemsFromAssociation(asyncResp, "swId", {}, subtree);
+
+    EXPECT_EQ(asyncResp->res.jsonValue["RelatedItem"],
+              R"([
+                  {
+                      "@odata.id": "/redfish/v1/Chassis/chassis"
+                  }
+              ])"_json);
+
+    EXPECT_EQ(asyncResp->res.jsonValue["RelatedItem@odata.count"], 1);
+}
+
+TEST(UpdateService, AssociationAddsRelatedChassisForBoard)
+{
+    auto asyncResp = std::make_shared<bmcweb::AsyncResp>();
+
+    const dbus::utility::MapperGetSubTreeResponse subtree = {
+        {"/xyz/openbmc_project/inventory/system/board/BMC_0",
+         {{"xyz.openbmc_project.EntityManager",
+           {"xyz.openbmc_project.Inventory.Item.Board"}}}}};
+
+    addRelatedItemsFromAssociation(asyncResp, "swId", {}, subtree);
+
+    EXPECT_EQ(asyncResp->res.jsonValue["RelatedItem"],
+              R"([
+                  {
+                      "@odata.id": "/redfish/v1/Chassis/BMC_0"
+                  }
+              ])"_json);
+
+    EXPECT_EQ(asyncResp->res.jsonValue["RelatedItem@odata.count"], 1);
+}
+
+TEST(UpdateService, AssociationAddsRelatedSystemForManagedHost)
+{
+    auto asyncResp = std::make_shared<bmcweb::AsyncResp>();
+
+    const dbus::utility::MapperGetSubTreeResponse subtree = {
+        {"/xyz/openbmc_project/inventory/system/board",
+         {{"xyz.openbmc_project.EntityManager",
+           {"xyz.openbmc_project.Inventory.Decorator.ManagedHost"}}}}};
+
+    addRelatedItemsFromAssociation(asyncResp, "swId", {}, subtree);
+
+    if constexpr (BMCWEB_EXPERIMENTAL_REDFISH_MULTI_COMPUTER_SYSTEM)
+    {
+        EXPECT_EQ(asyncResp->res.jsonValue["RelatedItem"],
+                  R"([
+                      {
+                          "@odata.id": "/redfish/v1/Systems/board"
+                      }
+                  ])"_json);
+
+        EXPECT_EQ(asyncResp->res.jsonValue["RelatedItem@odata.count"], 1);
+    }
+    else
+    {
+        EXPECT_FALSE(asyncResp->res.jsonValue.contains("RelatedItem"));
+    }
+}
+
+TEST(UpdateService, AssociationErrorAddsNoRelatedItems)
+{
+    auto asyncResp = std::make_shared<bmcweb::AsyncResp>();
+
+    const dbus::utility::MapperGetSubTreeResponse subtree = {
+        {"/xyz/openbmc_project/inventory/system/chassis",
+         {{"xyz.openbmc_project.EntityManager",
+           {"xyz.openbmc_project.Inventory.Item.Chassis"}}}}};
+
+    addRelatedItemsFromAssociation(
+        asyncResp, "swId",
+        boost::system::errc::make_error_code(boost::system::errc::io_error),
+        subtree);
+
+    EXPECT_FALSE(asyncResp->res.jsonValue.contains("RelatedItem"));
+    EXPECT_FALSE(asyncResp->res.jsonValue.contains("RelatedItem@odata.count"));
+}
+
+TEST(UpdateService, AssociationIgnoresUnrelatedInterfaces)
+{
+    auto asyncResp = std::make_shared<bmcweb::AsyncResp>();
+
+    const dbus::utility::MapperGetSubTreeResponse subtree = {
+        {"/xyz/openbmc_project/inventory/system/dimm0",
+         {{"xyz.openbmc_project.EntityManager",
+           {"xyz.openbmc_project.Inventory.Item.Dimm"}}}}};
+
+    addRelatedItemsFromAssociation(asyncResp, "swId", {}, subtree);
+
+    EXPECT_FALSE(asyncResp->res.jsonValue.contains("RelatedItem"));
+    EXPECT_FALSE(asyncResp->res.jsonValue.contains("RelatedItem@odata.count"));
 }
 } // namespace
 } // namespace redfish
