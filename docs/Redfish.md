@@ -1425,6 +1425,7 @@ functions the same like the default implementation under the System resource.
   - NAKSentCount
   - NAKReceivedCount
   - UnsupportedRequestCount
+  - CDRErrorsPerLane
   - FramingErrorCount
   - LinkDownCount
   - TrainingSequenceErrorCount

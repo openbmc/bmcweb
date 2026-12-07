@@ -21,6 +21,7 @@
 #include <sdbusplus/unpack_properties.hpp>
 
 #include <array>
+#include <charconv>
 #include <cstddef>
 #include <format>
 #include <functional>
@@ -30,6 +31,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <utility>
 
 namespace redfish
@@ -213,6 +215,61 @@ inline void getMappedMetricProperty(
     }
 }
 
+inline std::optional<size_t> parsePcieLaneIndex(std::string_view name)
+{
+    constexpr std::string_view prefix = "lane_";
+    constexpr size_t maxPcieLanes = 32;
+
+    if (!name.starts_with(prefix))
+    {
+        return std::nullopt;
+    }
+    name.remove_prefix(prefix.size());
+
+    size_t lane = 0;
+    const auto [ptr, ec] = std::from_chars(name.begin(), name.end(), lane);
+    if (ec != std::errc() || ptr != name.end() || lane >= maxPcieLanes)
+    {
+        return std::nullopt;
+    }
+    return lane;
+}
+
+inline void populateCdrLaneError(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp, size_t lane,
+    const boost::system::error_code& ec, double value)
+{
+    if (ec)
+    {
+        BMCWEB_LOG_DEBUG(
+            "DBus response error on CDR error count of lane {}: {}", lane, ec);
+        return;
+    }
+
+    nlohmann::json& lanesJson =
+        asyncResp->res.jsonValue["PCIeErrors"]["CDRErrorsPerLane"];
+    nlohmann::json::array_t* lanes =
+        lanesJson.get_ptr<nlohmann::json::array_t*>();
+    if (lanes == nullptr)
+    {
+        lanesJson = nlohmann::json::array_t();
+        lanes = lanesJson.get_ptr<nlohmann::json::array_t*>();
+    }
+    if (lanes->size() <= lane)
+    {
+        lanes->resize(lane + 1);
+    }
+
+    if (std::isfinite(value) && value >= 0)
+    {
+        (*lanes)[lane] = static_cast<int64_t>(value);
+    }
+    else
+    {
+        (*lanes)[lane] = nullptr;
+    }
+}
+
 static constexpr std::array<std::pair<std::string_view, std::string_view>, 23>
     pciePortMetrics = {{
         {"correctable_error_count", "/PCIeErrors/CorrectableErrorCount"},
@@ -269,6 +326,20 @@ inline void handleFabricSwitchPortMetricsPathPortMetricsGet(
 
         const std::string metricType = objectPah.parent_path().filename();
         const std::string metricName = objectPah.filename();
+
+        if (metricType == "cdr_error_count" &&
+            objectPah.parent_path().parent_path().filename() == "pcie")
+        {
+            const std::optional<size_t> lane = parsePcieLaneIndex(metricName);
+            if (lane)
+            {
+                dbus::utility::getProperty<double>(
+                    service.begin()->first, path,
+                    "xyz.openbmc_project.Metric.Value", "Value",
+                    std::bind_front(populateCdrLaneError, asyncResp, *lane));
+            }
+            continue;
+        }
 
         if (metricType != "pcie")
         {
