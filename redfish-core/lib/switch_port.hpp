@@ -213,7 +213,7 @@ inline void getMappedMetricProperty(
     }
 }
 
-static constexpr std::array<std::pair<std::string_view, std::string_view>, 18>
+static constexpr std::array<std::pair<std::string_view, std::string_view>, 23>
     pciePortMetrics = {{
         {"correctable_error_count", "/PCIeErrors/CorrectableErrorCount"},
         {"non_fatal_error_count", "/PCIeErrors/NonFatalErrorCount"},
@@ -224,9 +224,17 @@ static constexpr std::array<std::pair<std::string_view, std::string_view>, 18>
         {"nak_sent_count", "/PCIeErrors/NAKSentCount"},
         {"nak_received_count", "/PCIeErrors/NAKReceivedCount"},
         {"unsupported_request_count", "/PCIeErrors/UnsupportedRequestCount"},
+        {"framing_error_count", "/PCIeErrors/FramingErrorCount"},
+        {"link_down_count", "/PCIeErrors/LinkDownCount"},
+        {"training_sequence_error_count",
+         "/PCIeErrors/TrainingSequenceErrorCount"},
         {"completion_credit_exhaustion_drops",
          "/PCIeMetrics/CompletionCreditExhaustionDrops"},
         {"np_credit_exhaustion_drops", "/PCIeMetrics/NPCreditExhaustionDrops"},
+        {"inbound_completion_tlp_bytes",
+         "/PCIeMetrics/InboundCompletionTLPBytes"},
+        {"inbound_completion_tlp_count",
+         "/PCIeMetrics/InboundCompletionTLPCount"},
         {"outbound_completion_tlp_bytes",
          "/PCIeMetrics/OutboundCompletionTLPBytes"},
         {"outbound_completion_tlp_count",
