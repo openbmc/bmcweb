@@ -1425,8 +1425,13 @@ functions the same like the default implementation under the System resource.
   - NAKSentCount
   - NAKReceivedCount
   - UnsupportedRequestCount
+  - FramingErrorCount
+  - LinkDownCount
+  - TrainingSequenceErrorCount
 - PCIeMetrics
   - CompletionCreditExhaustionDrops
+  - InboundCompletionTLPBytes
+  - InboundCompletionTLPCount
   - NPCreditExhaustionDrops
   - OutboundCompletionTLPBytes
   - OutboundCompletionTLPCount
