@@ -232,6 +232,14 @@ And their use cases:
 - debug: Information that's overly verbose such that it shouldn't be printed in
   all debug scenarios, but might be useful in some debug contexts.
 
+### HTTP/2 firmware uploads
+
+HTTP/2 POST requests to `/redfish/v1/UpdateService/update` use
+`image-payload-limit` (MiB) when initializing the body reader, allowing firmware
+images above the ordinary body-reader limit. Other requests retain the default
+reader limit. A body-reader initialization, write, or finalization failure
+terminates the HTTP/2 connection rather than dispatching a partial upload.
+
 ### Enabling logging
 
 bmcweb by default is compiled with runtime logging disabled, as a performance

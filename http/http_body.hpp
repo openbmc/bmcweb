@@ -392,7 +392,8 @@ class HttpBody::reader
     {}
 
     void init(const boost::optional<std::uint64_t>& contentLength,
-              boost::beast::error_code& ec)
+              boost::beast::error_code& ec,
+              size_t maxReserveSize = 1024UL * 1024UL * BMCWEB_HTTP_BODY_LIMIT)
     {
         std::string_view contentType =
             hdr[boost::beast::http::field::content_type];
@@ -416,9 +417,6 @@ class HttpBody::reader
 
         if (contentLength)
         {
-            constexpr size_t maxReserveSize =
-                1024UL * 1024UL * BMCWEB_HTTP_BODY_LIMIT;
-
             if (*contentLength > maxReserveSize)
             {
                 BMCWEB_LOG_WARNING(
