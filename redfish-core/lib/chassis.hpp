@@ -205,19 +205,86 @@ inline void handleChassisPowerState(
 }
 
 /**
- * @brief Retrieves chassis state object
+ * @brief Retrieves chassis state from a named state object
  *
  * @param[in] asyncResp - Shared pointer for completing asynchronous calls.
+ * @param[in] statePath - D-Bus state object to read.
+ * @param[in] stateService - D-Bus service owning statePath.
  *
  * @return None.
  */
-inline void getChassisState(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp)
+inline void getChassisStateFromObject(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const std::string& statePath, const std::string& stateService)
 {
     dbus::utility::getProperty<std::string>(
-        "xyz.openbmc_project.State.Chassis",
-        "/xyz/openbmc_project/state/chassis0",
+        stateService, statePath,
         "xyz.openbmc_project.State.Chassis", "CurrentPowerState",
         std::bind_front(handleChassisPowerState, asyncResp));
+}
+
+/**
+ * @brief Retrieves chassis state for the chassis actually being served.
+ *
+ * A platform that hosts several chassis publishes one state object per
+ * chassis: /xyz/openbmc_project/state/chassis<N>. Reading chassis0 for every
+ * Redfish chassis reports the enclosure's power state on every slot, so a
+ * powered slot in a powered-off sled -- or the reverse -- is misreported.
+ * On a single-chassis platform there is only chassis0 and the result is
+ * unchanged.
+ *
+ * The chassis index comes from Inventory.Decorator.Slot.SlotNumber on the
+ * inventory object. A chassis without that decorator (an enclosure, or any
+ * single-chassis platform) keeps the previous chassis0 behaviour.
+ *
+ * @param[in] asyncResp - Shared pointer for completing asynchronous calls.
+ * @param[in] connectionName - Service owning the inventory object.
+ * @param[in] path - Inventory object path of the chassis being served.
+ *
+ * @return None.
+ */
+inline void handleChassisStateService(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const std::string& statePath, const boost::system::error_code& ec,
+    const dbus::utility::MapperGetObject& objects)
+{
+    if (ec || objects.empty())
+    {
+        // No state object for this chassis: leave PowerState absent rather
+        // than reporting some other chassis's state.
+        BMCWEB_LOG_DEBUG("No state object for {}", statePath);
+        return;
+    }
+    getChassisStateFromObject(asyncResp, statePath, objects.front().first);
+}
+
+inline void handleChassisSlotNumber(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const boost::system::error_code& ec, uint64_t slotNumber)
+{
+    std::string statePath = "/xyz/openbmc_project/state/chassis0";
+    if (!ec)
+    {
+        statePath =
+            "/xyz/openbmc_project/state/chassis" + std::to_string(slotNumber);
+    }
+
+    // The owning service is named after the object on a multi-chassis
+    // platform, so ask the mapper rather than assuming either form.
+    static constexpr std::array<std::string_view, 1> stateInterfaces = {
+        "xyz.openbmc_project.State.Chassis"};
+    dbus::utility::getDbusObject(
+        statePath, stateInterfaces,
+        std::bind_front(handleChassisStateService, asyncResp, statePath));
+}
+
+inline void getChassisState(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+                            const std::string& connectionName,
+                            const std::string& path)
+{
+    dbus::utility::getProperty<uint64_t>(
+        connectionName, path, "xyz.openbmc_project.Inventory.Decorator.Slot",
+        "SlotNumber", std::bind_front(handleChassisSlotNumber, asyncResp));
 }
 
 /**
@@ -490,6 +557,7 @@ inline void getChassisUUID(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
 inline void handleDecoratorAssetProperties(
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
     const std::string& chassisId, const std::string& path,
+    const std::string& connectionName,
     const dbus::utility::DBusPropertiesMap& propertiesList)
 {
     asset_utils::extractAssetInfo(asyncResp, ""_json_pointer, propertiesList,
@@ -551,7 +619,7 @@ inline void handleDecoratorAssetProperties(
                                                BMCWEB_REDFISH_MANAGER_URI_NAME);
     managedBy.emplace_back(std::move(manager));
     asyncResp->res.jsonValue["Links"]["ManagedBy"] = std::move(managedBy);
-    getChassisState(asyncResp);
+    getChassisState(asyncResp, connectionName, path);
     getStorageLink(asyncResp, path);
 }
 
@@ -744,11 +812,11 @@ inline void handleChassisGetSubTree(
         dbus::utility::getAllProperties(
             *crow::connections::systemBus, connectionName, path,
             "xyz.openbmc_project.Inventory.Decorator.Asset",
-            [asyncResp, chassisId,
-             path](const boost::system::error_code&,
-                   const dbus::utility::DBusPropertiesMap& propertiesList) {
-                handleDecoratorAssetProperties(asyncResp, chassisId, path,
-                                               propertiesList);
+            [asyncResp, chassisId, path, connectionName](
+                const boost::system::error_code&,
+                const dbus::utility::DBusPropertiesMap& propertiesList) {
+                handleDecoratorAssetProperties(
+                    asyncResp, chassisId, path, connectionName, propertiesList);
             });
 
         dbus::utility::getAllProperties(
