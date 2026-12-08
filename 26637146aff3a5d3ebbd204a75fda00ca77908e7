@@ -22,6 +22,30 @@
       },
       "revId": "26637146aff3a5d3ebbd204a75fda00ca77908e7",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "966ab742_b1250403",
+        "filename": "redfish-core/lib/account_service.hpp",
+        "patchSetId": 8
+      },
+      "lineNbr": 2438,
+      "author": {
+        "id": 1002932
+      },
+      "writtenOn": "2026-12-08T11:01:31Z",
+      "side": 0,
+      "message": "Acknowledged",
+      "parentUuid": "60688cbb_415d3703",
+      "range": {
+        "startLine": 2433,
+        "startChar": 8,
+        "endLine": 2438,
+        "endChar": 9
+      },
+      "revId": "26637146aff3a5d3ebbd204a75fda00ca77908e7",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
