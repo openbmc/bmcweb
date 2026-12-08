@@ -1755,9 +1755,8 @@ inline void handleIPv4StaticPatch(
         }
     }
 
-    // now update to the new gateway.
-    // Default gateway is already empty, so no need to update if we're clearing
-    if (!gatewayOut.empty() && ethData.defaultGateway != gatewayOut)
+    // If gateway is not empty, update it
+    if (!gatewayOut.empty())
     {
         updateIPv4DefaultGateway(ifaceId, gatewayOut, asyncResp);
     }
