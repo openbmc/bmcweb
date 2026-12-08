@@ -1084,6 +1084,9 @@ inline void handleIPv6DefaultGateway(
                                                    pathString);
                 return;
             }
+            staticGatewayEntry++;
+            entryIdx++;
+            continue;
         }
         std::optional<std::string> address;
 
