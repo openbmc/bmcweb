@@ -531,12 +531,17 @@ inline void objectInterfacesToJson(
     const dbus::utility::DBusInterfacesMap& interfacesDict,
     nlohmann::json& sensorJson, InventoryItem* inventoryItem)
 {
+    // Fill the sensor once from the properties of all of its interfaces, as
+    // the single sensor GET does, so Status.State sees Available.
+    dbus::utility::DBusPropertiesMap allProperties;
     for (const auto& [interface, valuesDict] : interfacesDict)
     {
-        sensor_utils::objectPropertiesToJson(
-            sensorName, sensorType, chassisSubNode, valuesDict, sensorJson,
-            inventoryItem);
+        allProperties.insert(allProperties.end(), valuesDict.begin(),
+                             valuesDict.end());
     }
+    sensor_utils::objectPropertiesToJson(
+        sensorName, sensorType, chassisSubNode, allProperties, sensorJson,
+        inventoryItem);
     BMCWEB_LOG_DEBUG("Added sensor {}", sensorName);
 }
 
