@@ -3,6 +3,52 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b8900d93_441230b6",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001621
+      },
+      "writtenOn": "2026-12-09T21:37:01Z",
+      "side": 1,
+      "message": "There is another commit [1] in-progress that uses an association for finding the state object. That commit follows the general design direction of using associations for determining connections between objects.[2]\n\nPlease take a look at that commit to see if it would satisfy your requirements.\n\nThere is also another commit [3] which handles the chassis Reset.Action using the association as well. My expectation is that needs to be addressed in a similar manner.\n\n[1] https://gerrit.openbmc.org/c/openbmc/bmcweb/+/93461\n[2] https://github.com/openbmc/docs/blob/master/designs/physical-topology.md\n[3] https://gerrit.openbmc.org/c/openbmc/bmcweb/+/96296",
+      "range": {
+        "startLine": 7,
+        "startChar": 0,
+        "endLine": 7,
+        "endChar": 44
+      },
+      "revId": "4fed70e4cf373409749937a3492bf1a045c8f2ab",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8763d5cb_638ea03b",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1001621
+      },
+      "writtenOn": "2026-12-09T21:37:01Z",
+      "side": 1,
+      "message": "But only if the the chassis has Inventory.Decorator.Slot.SlotNumber defined, correct?",
+      "range": {
+        "startLine": 29,
+        "startChar": 0,
+        "endLine": 29,
+        "endChar": 39
+      },
+      "revId": "4fed70e4cf373409749937a3492bf1a045c8f2ab",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "122b4219_26620a4e",
         "filename": "/COMMIT_MSG",
         "patchSetId": 4
@@ -14,6 +60,133 @@
       "writtenOn": "2026-12-09T05:28:18Z",
       "side": 1,
       "message": "Please run the Redfish Service Validator and note in the Tested section that it passes (REDFISH_CHECKLIST.md lists it as the minimum testing for any Redfish change).",
+      "revId": "4fed70e4cf373409749937a3492bf1a045c8f2ab",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "36b2426e_c474727b",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 1001621
+      },
+      "writtenOn": "2026-12-09T21:37:01Z",
+      "side": 1,
+      "message": "From my review it doesn\u0027t look like this commit is actually changing the Redfish response. It just changes how the backend objects are found to fill in the existing Redfish fields.",
+      "parentUuid": "122b4219_26620a4e",
+      "revId": "4fed70e4cf373409749937a3492bf1a045c8f2ab",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3fcdf99b_8f24f3cc",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001621
+      },
+      "writtenOn": "2026-12-09T21:37:01Z",
+      "side": 1,
+      "message": "This commit addresses the same problem as another in-process commit. We will need to resolve the direction of whether to use association or building path from the property data instead.\n\nThere is a committed design which points to using associations as the approach to use. Please see my comment in the commit message for links and specifics.\n\nI added other review comments, but resolution on direction is probably first to be addressed.",
+      "revId": "4fed70e4cf373409749937a3492bf1a045c8f2ab",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5702d655_084d205e",
+        "filename": "redfish-core/lib/chassis.hpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 244,
+      "author": {
+        "id": 1001621
+      },
+      "writtenOn": "2026-12-09T21:37:01Z",
+      "side": 1,
+      "message": "This looks like it should be in front of getChassisState() instead, it matches the params there rather than this nested function.",
+      "range": {
+        "startLine": 227,
+        "startChar": 1,
+        "endLine": 244,
+        "endChar": 16
+      },
+      "revId": "4fed70e4cf373409749937a3492bf1a045c8f2ab",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "539868cd_1608697b",
+        "filename": "redfish-core/lib/chassis.hpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 251,
+      "author": {
+        "id": 1001621
+      },
+      "writtenOn": "2026-12-09T21:37:01Z",
+      "side": 1,
+      "message": "I think an error should be handled here. Seems like it should only fallback to hard-coded if the object does not exist. (So ec for no object should be caught similar to empty, but other errors should be handled as errors.)",
+      "range": {
+        "startLine": 251,
+        "startChar": 8,
+        "endLine": 251,
+        "endChar": 10
+      },
+      "revId": "4fed70e4cf373409749937a3492bf1a045c8f2ab",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ae1cc554_64e32368",
+        "filename": "redfish-core/lib/chassis.hpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 266,
+      "author": {
+        "id": 1001621
+      },
+      "writtenOn": "2026-12-09T21:37:01Z",
+      "side": 1,
+      "message": "What if the Slot is defined but there is an error retrieving it? Shouldn\u0027t that be handled as an error instead of falling back to the hard-coded path?",
+      "range": {
+        "startLine": 266,
+        "startChar": 8,
+        "endLine": 266,
+        "endChar": 11
+      },
+      "revId": "4fed70e4cf373409749937a3492bf1a045c8f2ab",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c8a2270a_faadf7ea",
+        "filename": "redfish-core/lib/chassis.hpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 281,
+      "author": {
+        "id": 1001621
+      },
+      "writtenOn": "2026-12-09T21:37:01Z",
+      "side": 1,
+      "message": "I think it would be more reusable to define a utility function that gets the chassis state object and then calls a callback passed by the caller to handle what action is needed.\n\n(Similar to what was done in https://gerrit.openbmc.org/c/openbmc/bmcweb/+/93461 when using an association to get the state object instead.)",
+      "range": {
+        "startLine": 281,
+        "startChar": 12,
+        "endLine": 281,
+        "endChar": 27
+      },
       "revId": "4fed70e4cf373409749937a3492bf1a045c8f2ab",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
