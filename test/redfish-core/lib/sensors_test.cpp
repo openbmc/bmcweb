@@ -4,6 +4,7 @@
 #include "sensors.hpp"
 
 #include <cstdint>
+#include <limits>
 #include <string>
 #include <utility>
 
@@ -394,6 +395,48 @@ TEST(StoreInventoryItemData, SensorsAndEfficiencyAreNeverWritten)
         item.sensors.contains("/xyz/openbmc_project/sensors/voltage/ps0_vout"));
     EXPECT_EQ(item.objectPath, powerSupplyPath);
     EXPECT_EQ(item.name, "powersupply0");
+}
+
+// A dbus-sensors object as GetManagedObjects returns it: interfaces in
+// D-Bus name order, so OperationalStatus comes after Availability.
+dbus::utility::DBusInterfacesMap dbusSensorsObject(double value, bool available)
+{
+    dbus::utility::DBusInterfacesMap interfaces;
+    interfaces.emplace_back(
+        "xyz.openbmc_project.Sensor.Value",
+        dbus::utility::DBusPropertiesMap{
+            {"Value", value}, {"MaxValue", 255.0}, {"MinValue", -128.0}});
+    interfaces.emplace_back(
+        "xyz.openbmc_project.State.Decorator.Availability",
+        dbus::utility::DBusPropertiesMap{{"Available", available}});
+    interfaces.emplace_back(
+        "xyz.openbmc_project.State.Decorator.OperationalStatus",
+        dbus::utility::DBusPropertiesMap{{"Functional", true}});
+    return interfaces;
+}
+
+TEST(ObjectInterfacesToJson, UnavailableSensorIsUnavailableOffline)
+{
+    nlohmann::json sensorJson;
+    objectInterfacesToJson(
+        "DIMM_A2_TEMP_C", "temperature",
+        sensor_utils::ChassisSubNode::sensorsNode,
+        dbusSensorsObject(std::numeric_limits<double>::quiet_NaN(), false),
+        sensorJson, nullptr);
+
+    EXPECT_EQ(sensorJson["Status"]["State"], "UnavailableOffline");
+    EXPECT_TRUE(sensorJson["Reading"].is_null());
+}
+
+TEST(ObjectInterfacesToJson, AvailableSensorIsEnabledWithReading)
+{
+    nlohmann::json sensorJson;
+    objectInterfacesToJson("DIMM_A0_TEMP_C", "temperature",
+                           sensor_utils::ChassisSubNode::sensorsNode,
+                           dbusSensorsObject(28.25, true), sensorJson, nullptr);
+
+    EXPECT_EQ(sensorJson["Status"]["State"], "Enabled");
+    EXPECT_EQ(sensorJson["Reading"], 28.25);
 }
 
 } // namespace
