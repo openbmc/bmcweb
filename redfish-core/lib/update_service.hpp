@@ -631,8 +631,8 @@ inline void handleUpdateServiceSimpleUpdateAction(
 
 inline void uploadImageFile(crow::Response& res, std::string_view body)
 {
-    std::filesystem::path filepath("/tmp/images/" + bmcweb::getRandomUUID());
-
+    std::filesystem::path filepath(
+        std::string(BMCWEB_IMAGE_UPLOAD_DIR) + bmcweb::getRandomUUID());
     BMCWEB_LOG_DEBUG("Writing file to {}", filepath.string());
     std::ofstream out(filepath, std::ofstream::out | std::ofstream::binary |
                                     std::ofstream::trunc);
