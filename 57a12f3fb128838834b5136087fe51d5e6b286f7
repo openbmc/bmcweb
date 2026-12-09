@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6e89fc60_c9c06723",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 1003017
+      },
+      "writtenOn": "2026-12-09T12:05:05Z",
+      "side": 1,
+      "message": "Please update \"Tested\" with the affected GET requests and observed results, refer docs/TESTING.md.",
+      "range": {
+        "startLine": 18,
+        "startChar": 0,
+        "endLine": 19,
+        "endChar": 56
+      },
+      "revId": "57a12f3fb128838834b5136087fe51d5e6b286f7",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
