@@ -314,6 +314,14 @@ option(
     description: 'Allows compression/decompression using zstd',
 )
 
+# BMCWEB_IMAGE_UPLOAD_DIR
+option(
+    'image-upload-dir',
+    type: 'string',
+    value: '/tmp/images/',
+    description: 'Directory where downloaded software images are placed.',
+)
+
 # BMCWEB_REDFISH_NEW_POWERSUBSYSTEM_THERMALSUBSYSTEM
 option(
     'redfish-new-powersubsystem-thermalsubsystem',
