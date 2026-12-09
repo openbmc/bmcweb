@@ -47,6 +47,7 @@ feature_options = [
 
 string_options = [
     'dns-resolver',
+    'image-upload-dir',
     'mutual-tls-common-name-parsing-default',
     'redfish-manager-uri-name',
     'redfish-system-uri-name',
