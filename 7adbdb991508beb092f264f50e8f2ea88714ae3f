@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7ff5a690_96ff6149",
+        "filename": "redfish-core/lib/account_service.hpp",
+        "patchSetId": 10
+      },
+      "lineNbr": 2446,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-12-09T06:59:22Z",
+      "side": 1,
+      "message": "nit: Please keep the trailing // after \"UserName\", newUserName and put )) on its own line, as the original code did, so clang-format keeps one argument per line.",
+      "revId": "7adbdb991508beb092f264f50e8f2ea88714ae3f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
