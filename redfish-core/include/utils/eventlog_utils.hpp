@@ -768,11 +768,9 @@ inline void afterDBusEventLogEntryDelete(
             messages::resourceNotFound(asyncResp->res, "LogEntry", entryID);
             return;
         }
-        // TODO Handle for specific error code
         BMCWEB_LOG_ERROR(
             "EventLogEntry (DBus) doDelete respHandler got error {}", ec);
-        asyncResp->res.result(
-            boost::beast::http::status::internal_server_error);
+        messages::internalError(asyncResp->res);
         return;
     }
 
@@ -804,10 +802,8 @@ inline void afterDBusLogServiceActionsClear(
     BMCWEB_LOG_DEBUG("doClearLog resp_handler callback: Done");
     if (ec)
     {
-        // TODO Handle for specific error code
         BMCWEB_LOG_ERROR("doClearLog resp_handler got error {}", ec);
-        asyncResp->res.result(
-            boost::beast::http::status::internal_server_error);
+        messages::internalError(asyncResp->res);
         return;
     }
 
