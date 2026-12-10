@@ -3,6 +3,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "7995bff9_48b54c83",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 1003017
+      },
+      "writtenOn": "2026-12-10T09:28:03Z",
+      "side": 1,
+      "message": "The \"Tested\" block is too thin. Please follow https://github.com/openbmc/bmcweb/blob/master/docs/TESTING.md.",
+      "range": {
+        "startLine": 13,
+        "startChar": 0,
+        "endLine": 15,
+        "endChar": 57
+      },
+      "revId": "7a7872a3f995745487d08b90e41a53486487c832",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "df5b5c3c_345effeb",
         "filename": "features/openbmc_rest/image_upload.hpp",
         "patchSetId": 2
