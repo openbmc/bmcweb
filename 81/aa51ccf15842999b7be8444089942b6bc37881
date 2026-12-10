@@ -1,0 +1,9 @@
+Verified+1: OpenBMC CI <openbmcbump-ci@yahoo.com>
+Code-Review+1: <jvoon@nvidia.com>
+Code-Review+2: Gunnar Mills <gunnar@gmills.xyz>
+Submitted-by: <shivrajnt@ami.com>
+Submitted-at: Thu, 10 Dec 2026 06:12:02 +0000
+Reviewed-on: https://gerrit.openbmc.org/c/openbmc/bmcweb/+/93062
+Comments-Total: 3
+Project: openbmc/bmcweb
+Branch: refs/heads/master
