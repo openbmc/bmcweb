@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1547e573_bf3964e8",
+        "filename": "redfish-core/lib/storage_chassis.hpp",
+        "patchSetId": 17
+      },
+      "lineNbr": 249,
+      "author": {
+        "id": 1002065
+      },
+      "writtenOn": "2026-12-10T13:48:40Z",
+      "side": 1,
+      "message": "PDI defines the `Unknown` state for `DriveLockState` too. Should we check for that here? \n\nAlso a log warn could be useful since it omits setting the `EncryptionStatus` in the response",
+      "range": {
+        "startLine": 245,
+        "startChar": 4,
+        "endLine": 249,
+        "endChar": 5
+      },
+      "revId": "5126ccac3d144153090e43735b33500f8d0d1811",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
