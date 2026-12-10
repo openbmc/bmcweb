@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "69cef439_6ab8c166",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 35
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1001762
+      },
+      "writtenOn": "2026-12-10T11:57:47Z",
+      "side": 1,
+      "message": "done",
+      "parentUuid": "663bc22f_e336efbe",
+      "revId": "40ffe369ed66206dc66551f83104c2872cf6d5ea",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d0bd3b42_9fd59c47",
@@ -166,6 +184,30 @@
       "side": 1,
       "message": "Should we over complicate it? Can we make a constraint for prefix free names for Via header. Given that the header is generated and assigned for internal BMC communication and UUID is prefix free, can\u0027t we go with simple contains check?",
       "parentUuid": "64c42e7d_d286ff67",
+      "range": {
+        "startLine": 1338,
+        "startChar": 22,
+        "endLine": 1338,
+        "endChar": 30
+      },
+      "revId": "40ffe369ed66206dc66551f83104c2872cf6d5ea",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f9c81278_5acf7d4a",
+        "filename": "redfish-core/include/redfish_aggregator.hpp",
+        "patchSetId": 35
+      },
+      "lineNbr": 1338,
+      "author": {
+        "id": 1001762
+      },
+      "writtenOn": "2026-12-10T11:57:47Z",
+      "side": 1,
+      "message": "done",
+      "parentUuid": "7f93b383_334e3a9d",
       "range": {
         "startLine": 1338,
         "startChar": 22,
