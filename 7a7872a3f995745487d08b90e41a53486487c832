@@ -20,6 +20,52 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "93f9eaf3_5ad67ce9",
+        "filename": "features/openbmc_rest/image_upload.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 114,
+      "author": {
+        "id": 1003017
+      },
+      "writtenOn": "2026-12-10T09:24:34Z",
+      "side": 1,
+      "message": "Same as https://gerrit.openbmc.org/c/openbmc/bmcweb/+/98267/comment/1c0cb8c4_6b83c6b2/",
+      "range": {
+        "startLine": 113,
+        "startChar": 3,
+        "endLine": 114,
+        "endChar": 72
+      },
+      "revId": "7a7872a3f995745487d08b90e41a53486487c832",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ba43d693_d727d1ae",
+        "filename": "meson.options",
+        "patchSetId": 2
+      },
+      "lineNbr": 332,
+      "author": {
+        "id": 1003017
+      },
+      "writtenOn": "2026-12-10T09:24:34Z",
+      "side": 1,
+      "message": "Could you add a \"# BMCWEB_IMAGE_UPLOAD_DIR\" comment above the new option, as the other options have, and keep the POWERSUBSYSTEM comment directly above redfish-new-powersubsystem-thermalsubsystem",
+      "range": {
+        "startLine": 317,
+        "startChar": 0,
+        "endLine": 332,
+        "endChar": 1
+      },
+      "revId": "7a7872a3f995745487d08b90e41a53486487c832",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "1c0cb8c4_6b83c6b2",
         "filename": "redfish-core/lib/update_service.hpp",
         "patchSetId": 2
