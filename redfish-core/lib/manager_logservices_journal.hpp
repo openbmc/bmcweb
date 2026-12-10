@@ -240,9 +240,17 @@ inline void handleManagersJournalLogEntryCollectionGet(
     uint64_t index = 0;
     if (skip > 0)
     {
-        if (journal.nextSkip(skip) < 0)
+        int ret = journal.nextSkip(skip);
+        if (ret < 0)
         {
             messages::internalError(asyncResp->res);
+            return;
+        }
+        // sd_journal_next_skip() stops at the last entry and returns how far
+        // it moved; a short skip means $skip is past the end, so the page is
+        // empty.
+        if (static_cast<size_t>(ret) < skip)
+        {
             return;
         }
     }
