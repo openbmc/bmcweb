@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "c9366411_960b63d7",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-12-10T11:44:17Z",
+      "side": 1,
+      "message": "nit: entryIdx now starts at 0 instead of 1, which changes the property paths in IPv6 error messages (for example, IPv6StaticAddresses/1/Address becomes IPv6StaticAddresses/0/Address). Starting at 0 is correct and matches IPv4, but please mention it in the commit message",
+      "revId": "45c2ba9ecfde698ae8e67d10e11a597030007383",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "99540778_8167d729",
