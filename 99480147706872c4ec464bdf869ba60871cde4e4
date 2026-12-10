@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ea1b25ed_3e1dd101",
+        "filename": "redfish-core/lib/sensors.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 539,
+      "author": {
+        "id": 1002885
+      },
+      "writtenOn": "2026-12-10T09:04:58Z",
+      "side": 1,
+      "message": "nit:\nShould we shorthen this, since the commit message already explains the old behavior.",
+      "range": {
+        "startLine": 534,
+        "startChar": 4,
+        "endLine": 539,
+        "endChar": 69
+      },
+      "revId": "99480147706872c4ec464bdf869ba60871cde4e4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e6428cba_51f21345",
+        "filename": "test/redfish-core/lib/sensors_test.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 419,
+      "author": {
+        "id": 1002885
+      },
+      "writtenOn": "2026-12-10T09:04:58Z",
+      "side": 1,
+      "message": "Can we add a thermalNode case so that the path goes through `fillPowerThermalIdentity()` rather than `fillSensorIdentity()`?",
+      "range": {
+        "startLine": 419,
+        "startChar": 0,
+        "endLine": 419,
+        "endChar": 67
+      },
+      "revId": "99480147706872c4ec464bdf869ba60871cde4e4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cd55970d_e6ad55a6",
+        "filename": "test/redfish-core/lib/sensors_test.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 432,
+      "author": {
+        "id": 1002885
+      },
+      "writtenOn": "2026-12-10T09:04:58Z",
+      "side": 1,
+      "message": "nit: \nCan we add test cases for `UnavailableSensorWithValueKeepsReading` and `UnavailableSensorWithPresentInventoryItem`?",
+      "range": {
+        "startLine": 431,
+        "startChar": 0,
+        "endLine": 432,
+        "endChar": 65
+      },
+      "revId": "99480147706872c4ec464bdf869ba60871cde4e4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
