@@ -23,9 +23,11 @@
 #include <boost/beast/http/verb.hpp>
 #include <boost/url/format.hpp>
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <limits>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -188,9 +190,15 @@ inline void handleManagersJournalLogEntryCollectionGet(
     }
 
     // Get the last entry
-    if (journal.previous() < 0)
+    int ret = journal.previous();
+    if (ret < 0)
     {
         messages::internalError(asyncResp->res);
+        return;
+    }
+    if (ret == 0)
+    {
+        asyncResp->res.jsonValue["Members@odata.count"] = 0;
         return;
     }
 
@@ -230,20 +238,43 @@ inline void handleManagersJournalLogEntryCollectionGet(
     // Add 1 to account for the last entry
     uint64_t totalEntries = endSeqNum - startSeqNum + 1;
     asyncResp->res.jsonValue["Members@odata.count"] = totalEntries;
-    if (skip + top < totalEntries)
+    if (static_cast<uint64_t>(skip) >= totalEntries)
     {
+        return;
+    }
+    uint64_t remainingEntries = totalEntries - static_cast<uint64_t>(skip);
+    if (static_cast<uint64_t>(top) < remainingEntries)
+    {
+        uint64_t nextSkip =
+            static_cast<uint64_t>(skip) + static_cast<uint64_t>(top);
         asyncResp->res.jsonValue["Members@odata.nextLink"] =
             boost::urls::format(
                 "/redfish/v1/Managers/{}/LogServices/Journal/Entries?$skip={}",
-                BMCWEB_REDFISH_MANAGER_URI_NAME, std::to_string(skip + top));
+                BMCWEB_REDFISH_MANAGER_URI_NAME, std::to_string(nextSkip));
     }
     uint64_t index = 0;
     if (skip > 0)
     {
-        if (journal.nextSkip(skip) < 0)
+        size_t remainingSkip = skip;
+        // sd_journal_next_skip() returns -ERANGE for skips above INT_MAX.
+        constexpr size_t maxSkipPerCall =
+            static_cast<size_t>(std::numeric_limits<int>::max());
+        while (remainingSkip > 0)
         {
-            messages::internalError(asyncResp->res);
-            return;
+            size_t skipChunk = std::min(remainingSkip, maxSkipPerCall);
+            ret = journal.nextSkip(skipChunk);
+            if (ret < 0)
+            {
+                messages::internalError(asyncResp->res);
+                return;
+            }
+            // sd_journal_next_skip() stops at the last entry and returns how
+            // far it moved; a short skip means $skip is past the end.
+            if (static_cast<size_t>(ret) < skipChunk)
+            {
+                return;
+            }
+            remainingSkip -= skipChunk;
         }
     }
     BMCWEB_LOG_DEBUG("Index was {}", index);
