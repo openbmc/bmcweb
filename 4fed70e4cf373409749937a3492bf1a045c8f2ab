@@ -237,6 +237,30 @@
       },
       "revId": "4fed70e4cf373409749937a3492bf1a045c8f2ab",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "22f74d4f_c1a54ac3",
+        "filename": "redfish-core/lib/chassis.hpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 281,
+      "author": {
+        "id": 1002637
+      },
+      "writtenOn": "2026-12-10T16:56:39Z",
+      "side": 1,
+      "message": "Thanks both, and thanks for the pointer to 93461 -- that resolves the\ndirection question. I agree 93461 is the right approach and I will abandon\nthis change in favour of it.\n\nTo answer the direct question of whether 93461 satisfies our requirements:\nfor bmcweb, yes. Reading the state object through the monitored_by\nassociation is cleaner than what I did here, the meson fallback option is a\nbetter answer than my unconditional fallback, and 96296 covers the Reset\npath that I left alone.\n\nOne piece of data that may be useful for 93461\u0027s review. The platform I hit\nthis on is Meta\u0027s yosemite4, an AST2600 sled hosting eight Sentinel Dome\nslots. D-Bus publishes chassis0 for the sled and chassis1..8 for the slots.\nToday none of those slot inventory objects carries a monitored_by\nassociation; they have contained_by, containing and probing only. So on\nthis platform 93461 would take the fallback path and still report the\nsled\u0027s state on all eight slots, exactly as today.\n\nThat is not an argument against 93461. It means the association has to be\npublished on our side first, which is a phosphor-state-manager or\nentity-manager change rather than a bmcweb one, and that is ours to do. I\nmention it only as a second platform confirming that the\nredfish-chassis-state-object-fallback option earns its place: without the\nassociation a multi-chassis system silently reports the wrong chassis, and\nbeing able to turn the fallback off so it fails loudly instead is\nworthwhile.\n\nResponding to the specific comments for the record, since they are all\nfair:\n\n- Line 244: correct, the doc comment described getChassisState()\u0027s\n  parameters and I attached it to the nested function.\n- Lines 251 and 266: also correct, and this is the substantive one. I\n  treated every error as a reason to fall back to chassis0, which hides a\n  real D-Bus failure behind a wrong but plausible answer. Only a\n  genuinely-absent object should fall back. 93461\u0027s meson option addresses\n  the same concern more thoroughly.\n- Line 281: agreed, and 93461 already does this.\n- Commit message line 29: correct, the behaviour only applies when the\n  chassis has Inventory.Decorator.Slot.SlotNumber. The message overstated\n  it.\n- Commit message line 35: Janet is right that the Redfish response shape is\n  unchanged; this only alters how the backing object is located. I did\n  verify the behaviour on hardware (all eight slots reported PowerState Off\n  while D-Bus reported On; after the change all eight reported On and the\n  sled chassis still reported Off from chassis0), but I did not run the\n  Redfish Service Validator, and I should have per REDFISH_CHECKLIST.md.\n  Noting that as a gap rather than claiming otherwise.\n\nAbandoning this change. Happy to help review or test 93461 on a multi-slot\nplatform once we have the association published.",
+      "parentUuid": "fb4b9378_dc7d1065",
+      "range": {
+        "startLine": 281,
+        "startChar": 12,
+        "endLine": 281,
+        "endChar": 27
+      },
+      "revId": "4fed70e4cf373409749937a3492bf1a045c8f2ab",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
