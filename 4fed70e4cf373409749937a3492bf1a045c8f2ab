@@ -189,6 +189,30 @@
       },
       "revId": "4fed70e4cf373409749937a3492bf1a045c8f2ab",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fb4b9378_dc7d1065",
+        "filename": "redfish-core/lib/chassis.hpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 281,
+      "author": {
+        "id": 1003017
+      },
+      "writtenOn": "2026-12-10T09:49:19Z",
+      "side": 1,
+      "message": "+1. Also, is the SlotNumber read needed on every Chassis GET? When the chassis has no Slot decorator, the read fails before falling back to chassis0. handleChassisGetSubTree already has interfaces2 and uses it to gate the other optional decorator reads, so this one could be gated the same way.",
+      "parentUuid": "c8a2270a_faadf7ea",
+      "range": {
+        "startLine": 281,
+        "startChar": 12,
+        "endLine": 281,
+        "endChar": 27
+      },
+      "revId": "4fed70e4cf373409749937a3492bf1a045c8f2ab",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
