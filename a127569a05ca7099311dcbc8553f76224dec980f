@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "faf87ba4_28cab4bc",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 1000416
+      },
+      "writtenOn": "2026-12-10T07:34:04Z",
+      "side": 1,
+      "message": "I tested this on a single-processor system, and the results match those described in the commit message. The Model property was not supported by the existing implementation. This commit adds support for populating that field. Thanks.",
+      "parentUuid": "0e334078_d30afb5d",
+      "revId": "a127569a05ca7099311dcbc8553f76224dec980f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "f06bd0d2_115f7dea",
         "filename": "redfish-core/lib/systems.hpp",
         "patchSetId": 4
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-07T11:25:30Z",
       "side": 1,
       "message": "Nit: add a blank line before const uint16_t* coreCount \u003d nullptr; to separate it from the new block.",
+      "revId": "a127569a05ca7099311dcbc8553f76224dec980f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9b585c18_86f9d351",
+        "filename": "redfish-core/lib/systems.hpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 122,
+      "author": {
+        "id": 1000416
+      },
+      "writtenOn": "2026-12-10T07:34:04Z",
+      "side": 1,
+      "message": "Fixed. thanks",
+      "parentUuid": "f06bd0d2_115f7dea",
       "revId": "a127569a05ca7099311dcbc8553f76224dec980f",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
