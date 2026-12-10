@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e7ea0b65_575caf2d",
+        "filename": "redfish-core/lib/sensors.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 427,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-12-10T09:23:13Z",
+      "side": 1,
+      "message": "nit: The // SensorCollection doesn\u0027t contain the Redundancy property comment now sits above a block that also sets Id, so it reads as if it explains the whole if. Could you move it to the line just above jsonValue[\"Redundancy\"] \u003d nlohmann::json::array();?",
+      "revId": "5f818f15d51ce7978ae14ff286fd67a61948d38c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
