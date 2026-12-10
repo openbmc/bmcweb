@@ -1,6 +1,29 @@
 {
   "comments": [
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "48cf672b_fdb4080e",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1003017
+      },
+      "writtenOn": "2026-12-10T12:41:03Z",
+      "side": 1,
+      "message": "As commit msg says, networkd already rejects prefix length 0 with InvalidArgument. The 500 comes from createIPv4() mapping every D-Bus error to InternalError. Can we handle InvalidArgument there and return PropertyValueFormatError, as afterVlanCreate does? That avoids duplicating backend validation.",
+      "range": {
+        "startLine": 16,
+        "startChar": 0,
+        "endLine": 17,
+        "endChar": 67
+      },
+      "revId": "0003a6828400725e5729bf2550d152e8a21ade26",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "ead963ff_006fc255",
