@@ -269,6 +269,24 @@
       "parentUuid": "dbe94a2d_9268a5c0",
       "revId": "40ffe369ed66206dc66551f83104c2872cf6d5ea",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "596f0f55_893e090a",
+        "filename": "redfish-core/include/redfish_aggregator.hpp",
+        "patchSetId": 35
+      },
+      "lineNbr": 1347,
+      "author": {
+        "id": 1001762
+      },
+      "writtenOn": "2026-12-10T11:58:17Z",
+      "side": 1,
+      "message": "used loop detected",
+      "parentUuid": "689a1558_d379a082",
+      "revId": "40ffe369ed66206dc66551f83104c2872cf6d5ea",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
