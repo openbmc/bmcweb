@@ -34,6 +34,24 @@
       "parentUuid": "83e42a73_b2670a25",
       "revId": "709150ee5d114a73b40acde810453cb0f5ef2820",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "66b5c872_26176175",
+        "filename": "redfish-core/include/utils/resource_utils.hpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 134,
+      "author": {
+        "id": 1002901
+      },
+      "writtenOn": "2026-12-10T21:48:44Z",
+      "side": 1,
+      "message": "I\u0027ll mark this as resolved. Please re-open if you want to continue this discussion, thanks",
+      "parentUuid": "93920e5e_383609ed",
+      "revId": "709150ee5d114a73b40acde810453cb0f5ef2820",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
