@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1879868a_90c0f41c",
+        "filename": "redfish-core/include/registries/openbmc.json",
+        "patchSetId": 5
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-12-10T10:20:32Z",
+      "side": 1,
+      "message": "Can you check redfish-core/include/registries/openbmc_message_registry.readmefirst.md\n(rule 4)? Adding new messages requires a registry version bump, and the\ncopyright year should be updated when the version changes.\nFor reference, the previous addition bumped the version the same way:\nhttps://github.com/openbmc/bmcweb/commit/2539e69ce10b61cef945d6dc83a1d603050dc2f5",
+      "range": {
+        "startLine": 5,
+        "startChar": 0,
+        "endLine": 5,
+        "endChar": 26
+      },
+      "revId": "0ab77ca1469c05f6145440499db57540714aad4b",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
