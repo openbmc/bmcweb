@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e55e0450_db40a2ab",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-10T16:47:01Z",
+      "side": 1,
+      "message": "Don\u0027t we already have a PowerSupply implementation.. I\u0027m confused at what this is doing \nhttps://github.com/openbmc/bmcweb/blob/master/redfish-core/lib/power_supply.hpp",
+      "range": {
+        "startLine": 12,
+        "startChar": 0,
+        "endLine": 16,
+        "endChar": 67
+      },
+      "revId": "9150aa00374582cd821822fc4eec7bdd50646a6c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
