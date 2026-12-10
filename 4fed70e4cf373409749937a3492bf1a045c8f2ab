@@ -170,6 +170,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "5f59e01f_1788727a",
+        "filename": "redfish-core/lib/chassis.hpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 266,
+      "author": {
+        "id": 1003017
+      },
+      "writtenOn": "2026-12-10T09:58:30Z",
+      "side": 1,
+      "message": "+1",
+      "parentUuid": "ae1cc554_64e32368",
+      "range": {
+        "startLine": 266,
+        "startChar": 8,
+        "endLine": 266,
+        "endChar": 11
+      },
+      "revId": "4fed70e4cf373409749937a3492bf1a045c8f2ab",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "c8a2270a_faadf7ea",
         "filename": "redfish-core/lib/chassis.hpp",
         "patchSetId": 4
