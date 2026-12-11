@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b13a79fe_4bd8185b",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 39
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-11T17:59:01Z",
+      "side": 1,
+      "message": "So this is bmc0 \u003c-\u003e bmc1 and you don\u0027t see duplicate resources or excessive forwarding ?\n\nAnd you believe a set up of \n\n    bmc0 \n   /     \\ \n  bmc1 - bmc2\n\nWith all bmcs aggregating each other would work ? Because there is multiple paths to bmc0 from bmc2 (straight and through bmc1)",
+      "revId": "44ec78d355cdac15d16cab746753f887c1d6e380",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
