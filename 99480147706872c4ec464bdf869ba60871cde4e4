@@ -146,6 +146,24 @@
       "parentUuid": "cd55970d_e6ad55a6",
       "revId": "99480147706872c4ec464bdf869ba60871cde4e4",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4249356b_a33db817",
+        "filename": "test/redfish-core/lib/sensors_test.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 432,
+      "author": {
+        "id": 1003017
+      },
+      "writtenOn": "2026-12-11T06:29:31Z",
+      "side": 1,
+      "message": "You have made the changes, but the reviewers comments have not been resolved yet. If they have already been addressed, please resolve the comments as well.\n\nhttps://gerrit.openbmc.org/c/openbmc/bmcweb/+/98277/comment/cd55970d_e6ad55a6/\nhttps://gerrit.openbmc.org/c/openbmc/bmcweb/+/98277/comment/e6428cba_51f21345/",
+      "parentUuid": "932679d7_33999d94",
+      "revId": "99480147706872c4ec464bdf869ba60871cde4e4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
