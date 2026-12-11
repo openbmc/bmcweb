@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8d95de93_0977e47f",
+        "filename": "test/redfish-core/lib/log_services_test.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-11T18:08:52Z",
+      "side": 1,
+      "message": "Normally a new line here",
+      "revId": "6d304b8a9dc09886c9c2810e92d092ce93debd8b",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
