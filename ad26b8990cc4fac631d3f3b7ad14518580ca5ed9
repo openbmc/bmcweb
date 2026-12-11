@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "309e877b_cfb9be8d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-11T23:52:17Z",
+      "side": 1,
+      "message": "Why can\u0027t the backend do this validation..?",
+      "revId": "ad26b8990cc4fac631d3f3b7ad14518580ca5ed9",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
