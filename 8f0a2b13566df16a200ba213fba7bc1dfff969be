@@ -22,6 +22,30 @@
       },
       "revId": "8f0a2b13566df16a200ba213fba7bc1dfff969be",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e1840577_4d7109fc",
+        "filename": "redfish-core/lib/network_adapter.hpp",
+        "patchSetId": 11
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-11T23:57:07Z",
+      "side": 1,
+      "message": "Actually from code consistency we do this all over \nhttps://github.com/search?q\u003drepo%3Aopenbmc%2Fbmcweb++static+constexpr+std%3A%3Aarray\u0026type\u003dcode",
+      "parentUuid": "2fb1dedc_cd92d69d",
+      "range": {
+        "startLine": 38,
+        "startChar": 0,
+        "endLine": 38,
+        "endChar": 16
+      },
+      "revId": "8f0a2b13566df16a200ba213fba7bc1dfff969be",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
