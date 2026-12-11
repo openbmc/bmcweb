@@ -76,6 +76,7 @@ srcfiles_unittest = files(
     'redfish-core/lib/processor_core_test.cpp',
     'redfish-core/lib/processor_operating_config_test.cpp',
     'redfish-core/lib/processor_test.cpp',
+    'redfish-core/lib/roles_test.cpp',
     'redfish-core/lib/sensors_test.cpp',
     'redfish-core/lib/service_root_test.cpp',
     'redfish-core/lib/system_test.cpp',
