@@ -39,6 +39,13 @@ TEST(GetTriggerActions, UnmappedActionDiscardsAll)
     EXPECT_EQ(telemetry::getTriggerActions(dbusActions), std::nullopt);
 }
 
+TEST(GetTriggerActions, EmptyInputReturnsEmptyArray)
+{
+    const std::optional<nlohmann::json::array_t> expected =
+        nlohmann::json::array_t{};
+    EXPECT_EQ(telemetry::getTriggerActions({}), expected);
+}
+
 TEST(GetDiscreteTriggers, MapsDbusThresholds)
 {
     const std::vector<telemetry::DiscreteThresholdParams> dbusThresholds{
@@ -67,6 +74,13 @@ TEST(GetDiscreteTriggers, DwellTimeOutOfRangeGivesNullopt)
          std::numeric_limits<uint64_t>::max(), "80"}};
 
     EXPECT_EQ(telemetry::getDiscreteTriggers(dbusThresholds), std::nullopt);
+}
+
+TEST(GetDiscreteTriggers, EmptyInputReturnsEmptyArray)
+{
+    const std::optional<nlohmann::json::array_t> expected =
+        nlohmann::json::array_t{};
+    EXPECT_EQ(telemetry::getDiscreteTriggers({}), expected);
 }
 
 TEST(GetNumericThresholds, MapsDbusThresholds)
@@ -102,6 +116,13 @@ TEST(GetNumericThresholds, DwellTimeOutOfRangeGivesNullopt)
          "xyz.openbmc_project.Telemetry.Trigger.Direction.Increasing", 95.0}};
 
     EXPECT_EQ(telemetry::getNumericThresholds(dbusThresholds), std::nullopt);
+}
+
+TEST(GetNumericThresholds, EmptyInputReturnsEmptyObject)
+{
+    const std::optional<nlohmann::json::object_t> expected =
+        nlohmann::json::object_t{};
+    EXPECT_EQ(telemetry::getNumericThresholds({}), expected);
 }
 
 TEST(TriggerEnumConversion, ToRedfishTriggerActionRejectsUnmappedDbusActions)
