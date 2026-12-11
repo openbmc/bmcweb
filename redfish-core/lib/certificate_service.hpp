@@ -108,7 +108,6 @@ inline std::string getCertificateFromReqBody(
             ))
     {
         BMCWEB_LOG_ERROR("Required parameters are missing");
-        messages::internalError(asyncResp->res);
         return {};
     }
 
@@ -519,7 +518,7 @@ inline void handleError(const std::string_view dbusErrorName,
     else if (dbusErrorName ==
              "xyz.openbmc_project.Certs.Error.InvalidCertificate")
     {
-        messages::propertyValueIncorrect(asyncResp->res, "Certificate",
+        messages::propertyValueIncorrect(asyncResp->res, "CertificateString",
                                          certificate);
     }
     else
