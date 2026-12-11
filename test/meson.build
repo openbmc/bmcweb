@@ -84,6 +84,7 @@ srcfiles_unittest = files(
     'redfish-core/lib/thermal_subsystem_test.cpp',
     'redfish-core/lib/trigger_test.cpp',
     'redfish-core/lib/update_service_test.cpp',
+    'redfish-core/lib/virtual_media_test.cpp',
 ) + test_sources
 
 if (get_option('tests').allowed())
