@@ -1419,7 +1419,7 @@ inline void handleDHCPPatch(
     bool ipv4Active = translateDhcpEnabledToBool(ethData.dhcpEnabled, true);
     bool ipv6Active = translateDhcpEnabledToBool(ethData.dhcpEnabled, false);
 
-    if (ipv4Active)
+    if (v4dhcpParms.dhcpv4Enabled && (*v4dhcpParms.dhcpv4Enabled != ipv4Active))
     {
         updateIPv4DefaultGateway(ifaceId, "", asyncResp);
     }
