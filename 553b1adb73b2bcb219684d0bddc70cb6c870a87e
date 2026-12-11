@@ -39,6 +39,24 @@
       "message": "Could do more empty testing but your call\n```\nTEST(GetTriggerActions, EmptyInputReturnsEmptyArray)\n{\n    const auto result \u003d telemetry::getTriggerActions({});\n\n    ASSERT_TRUE(result.has_value());\n    EXPECT_TRUE(result-\u003eempty());\n}\n\nTEST(GetDiscreteTriggers, EmptyInputReturnsEmptyArray)\n{\n    const auto result \u003d telemetry::getDiscreteTriggers({});\n\n    ASSERT_TRUE(result.has_value());\n    EXPECT_TRUE(result-\u003eempty());\n}\n\nTEST(GetNumericThresholds, EmptyInputReturnsEmptyObject)\n{\n    const auto result \u003d telemetry::getNumericThresholds({});\n\n    ASSERT_TRUE(result.has_value());\n    EXPECT_TRUE(result-\u003eempty());\n}\n```",
       "revId": "553b1adb73b2bcb219684d0bddc70cb6c870a87e",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2f8b6201_d4e9ab72",
+        "filename": "test/redfish-core/lib/trigger_test.cpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 130,
+      "author": {
+        "id": 1002810
+      },
+      "writtenOn": "2026-12-11T01:15:38Z",
+      "side": 1,
+      "message": "Thanks, will add these on other patch.",
+      "parentUuid": "2ffc3fcc_8235c5e7",
+      "revId": "553b1adb73b2bcb219684d0bddc70cb6c870a87e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
