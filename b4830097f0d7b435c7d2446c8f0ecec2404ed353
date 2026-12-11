@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "f70874d7_7f9325bc",
+        "filename": "test/redfish-core/lib/fan_test.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-11T16:54:10Z",
+      "side": 1,
+      "message": "Normally have a new line here oh well",
+      "revId": "b4830097f0d7b435c7d2446c8f0ecec2404ed353",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "883de78b_8d8cd55a",
         "filename": "test/redfish-core/lib/fan_test.cpp",
         "patchSetId": 2
