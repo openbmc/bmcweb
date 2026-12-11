@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e21a6418_c4ebdb34",
+        "filename": "test/redfish-core/lib/virtual_media_test.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 91,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-11T16:33:55Z",
+      "side": 1,
+      "message": "Could add a couple more \n```\nEXPECT_EQ(getTransferProtocolTypeFromUri(\"https://[invalid\"),\n          virtual_media::TransferProtocolType::Invalid);\n\nEXPECT_EQ(getTransferProtocolTypeFromUri(\"smb://example.com/%ZZ\"),\n          virtual_media::TransferProtocolType::Invalid);\n```",
+      "revId": "f84ec4a7357674889075ad03e2cbcaae20c6be23",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
