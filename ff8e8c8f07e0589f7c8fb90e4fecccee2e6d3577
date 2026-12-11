@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9aa63dd8_19b6dd0e",
+        "filename": "redfish-core/include/utils/bios_utils.hpp",
+        "patchSetId": 33
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-11T23:49:55Z",
+      "side": 1,
+      "message": "Ideally some unit tests here",
+      "revId": "ff8e8c8f07e0589f7c8fb90e4fecccee2e6d3577",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "25c11c3d_1b7b15ef",
+        "filename": "redfish-core/include/utils/bios_utils.hpp",
+        "patchSetId": 33
+      },
+      "lineNbr": 43,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-11T23:49:55Z",
+      "side": 1,
+      "message": "Do you need to exclude Password here? Redfish says\n\n```\ninline bool extractPassword(nlohmann::json\u0026 attributes, const std::string\u0026 name,\n                            const dbus::utility::DbusVariantType\u0026 /*value*/)\n{\n    attributes[name] \u003d nullptr;\n    return true;\n}\n```\n\nProperties in service responses that represent sensitive data, such as passwords, shall be null .\n\n\nhttps://www.dmtf.org/sites/default/files/standards/documents/DSP0266_1.25.0.pdf",
+      "revId": "ff8e8c8f07e0589f7c8fb90e4fecccee2e6d3577",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6cb35afd_3bd2f068",
+        "filename": "redfish-core/include/utils/bios_utils.hpp",
+        "patchSetId": 33
+      },
+      "lineNbr": 96,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-11T23:49:55Z",
+      "side": 1,
+      "message": "Can we use dbus::utility::getProperty  ?",
+      "revId": "ff8e8c8f07e0589f7c8fb90e4fecccee2e6d3577",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
