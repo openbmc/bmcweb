@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "31fd65dc_0c3cc290",
+        "filename": "test/redfish-core/lib/sensors_test.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 428,
+      "author": {
+        "id": 1003017
+      },
+      "writtenOn": "2026-12-11T06:23:16Z",
+      "side": 1,
+      "message": "Please use enum in all test cases\n```suggestion\n    EXPECT_EQ(sensorJson[\"Status\"][\"State\"],\n          resource::State::UnavailableOffline);\n```",
+      "range": {
+        "startLine": 428,
+        "startChar": 4,
+        "endLine": 428,
+        "endChar": 67
+      },
+      "revId": "eb28801cdd2730c7913c7542877426ca07cfd009",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
