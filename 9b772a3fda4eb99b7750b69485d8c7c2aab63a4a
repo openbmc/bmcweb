@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0490e34e_1bd91b1f",
+        "filename": "redfish-core/include/registries/openbmc.json",
+        "patchSetId": 6
+      },
+      "lineNbr": 1705,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-12-11T09:35:19Z",
+      "side": 1,
+      "message": "Please check this",
+      "revId": "9b772a3fda4eb99b7750b69485d8c7c2aab63a4a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "24fd193c_99ab0476",
+        "filename": "redfish-core/include/registries/openbmc.json",
+        "patchSetId": 6
+      },
+      "lineNbr": 1705,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-12-11T09:35:19Z",
+      "side": 1,
+      "message": "Please check this line also.",
+      "revId": "9b772a3fda4eb99b7750b69485d8c7c2aab63a4a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
