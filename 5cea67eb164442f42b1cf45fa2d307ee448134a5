@@ -16,6 +16,24 @@
       "message": "nit (optional): handleValidChassisNetworkAdapterPath() and\ndoNetworkAdapterCollection() differ only in the final callback. Consider a\nshared helper, e.g. getChassisNetworkAdapterPaths(asyncResp, chassisId, cb),\nthat validates the chassis and queries \u003cchassis\u003e/containing. Not blocking.",
       "revId": "5cea67eb164442f42b1cf45fa2d307ee448134a5",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6e65f5d8_14e8a500",
+        "filename": "redfish-core/lib/network_adapter.hpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 383,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-11T15:51:26Z",
+      "side": 1,
+      "message": "+1 handleValidChassisNetworkAdapterPath and doNetworkAdapterCollection are the same except the callback",
+      "parentUuid": "07afeefd_3d21580c",
+      "revId": "5cea67eb164442f42b1cf45fa2d307ee448134a5",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
