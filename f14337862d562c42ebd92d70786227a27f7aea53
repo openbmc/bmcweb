@@ -16,6 +16,63 @@
       "message": "LGTM.",
       "revId": "f14337862d562c42ebd92d70786227a27f7aea53",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f16c52fd_ce24e549",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-11T23:32:14Z",
+      "side": 1,
+      "message": "Overall in support. Thanks!",
+      "revId": "f14337862d562c42ebd92d70786227a27f7aea53",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b3cede48_2bf4b7bf",
+        "filename": "test/redfish-core/lib/update_service_test.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 389,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-11T23:32:14Z",
+      "side": 1,
+      "message": "Does this cause an internal Error ?",
+      "range": {
+        "startLine": 389,
+        "startChar": 20,
+        "endLine": 389,
+        "endChar": 54
+      },
+      "revId": "f14337862d562c42ebd92d70786227a27f7aea53",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "64eb1433_8cabde85",
+        "filename": "test/redfish-core/lib/update_service_test.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 417,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-11T23:32:14Z",
+      "side": 1,
+      "message": "Ideally some status checks in here like \n`EXPECT_EQ(asyncResp-\u003eres.result(), boost::beast::http::status::ok); ` in here",
+      "revId": "f14337862d562c42ebd92d70786227a27f7aea53",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
