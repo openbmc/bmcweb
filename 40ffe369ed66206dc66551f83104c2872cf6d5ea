@@ -353,6 +353,24 @@
       "parentUuid": "596f0f55_893e090a",
       "revId": "40ffe369ed66206dc66551f83104c2872cf6d5ea",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2fa4c707_b9315bf1",
+        "filename": "redfish-core/include/redfish_aggregator.hpp",
+        "patchSetId": 35
+      },
+      "lineNbr": 1347,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-11T17:54:57Z",
+      "side": 1,
+      "message": "Let\u0027s use what Redfish defines 304 Not Modified",
+      "parentUuid": "ad3731c9_b99f5879",
+      "revId": "40ffe369ed66206dc66551f83104c2872cf6d5ea",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
