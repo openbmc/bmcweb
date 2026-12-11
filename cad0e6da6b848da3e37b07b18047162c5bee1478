@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "46ca618e_05297296",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 22
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-11T17:46:35Z",
+      "side": 1,
+      "message": "Ideally a bit more testing like\nAssuming modern:  \nTLS 1.2 with ECDHE is rejected \nTLS 1.2 with DHE-RSA only is rejected \nTLS 1.3 with P-384 passes \nTLS 1.3 with P-256 passes",
+      "revId": "cad0e6da6b848da3e37b07b18047162c5bee1478",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4fe27f40_62005829",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 22
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-11T17:46:35Z",
+      "side": 1,
+      "message": "Ideally the Meson OpenSSL fallback is also tested. Something like \n```\nmeson setup build-fallback --force-fallback-for\u003dopenssl\nmeson compile -C build-fallback\nmeson test -C build-fallback --print-errorlogs\n```",
+      "revId": "cad0e6da6b848da3e37b07b18047162c5bee1478",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ce8dcbb7_0013aa6e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 22
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-11T17:46:35Z",
+      "side": 1,
+      "message": "This has sat a while, it looks correct. I am good getting this in",
+      "revId": "cad0e6da6b848da3e37b07b18047162c5bee1478",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
