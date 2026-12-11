@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b15f1eea_b7a9997b",
+        "filename": "redfish-core/lib/power_subsystem.hpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 208,
+      "author": {
+        "id": 1002901
+      },
+      "writtenOn": "2026-12-11T17:24:48Z",
+      "side": 1,
+      "message": "From COMMON_ERRORS.md (https://github.com/openbmc/bmcweb/blob/master/docs/COMMON_ERRORS.md) should we be trying to avoid using nlohmann::json?",
+      "range": {
+        "startLine": 208,
+        "startChar": 31,
+        "endLine": 208,
+        "endChar": 45
+      },
+      "revId": "d16f2a9090fd1ca3d08888fde1585a10aa87991a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "40360aad_4600a147",
+        "filename": "redfish-core/lib/power_subsystem.hpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 208,
+      "author": {
+        "id": 1002901
+      },
+      "writtenOn": "2026-12-11T17:24:48Z",
+      "side": 1,
+      "message": "Should we have unit tests for this?",
+      "range": {
+        "startLine": 208,
+        "startChar": 12,
+        "endLine": 208,
+        "endChar": 30
+      },
+      "revId": "d16f2a9090fd1ca3d08888fde1585a10aa87991a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2e7c26c1_d8953d42",
+        "filename": "redfish-core/lib/power_subsystem.hpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 1002901
+      },
+      "writtenOn": "2026-12-11T17:24:48Z",
+      "side": 1,
+      "message": "Same as above",
+      "range": {
+        "startLine": 231,
+        "startChar": 26,
+        "endLine": 231,
+        "endChar": 40
+      },
+      "revId": "d16f2a9090fd1ca3d08888fde1585a10aa87991a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
