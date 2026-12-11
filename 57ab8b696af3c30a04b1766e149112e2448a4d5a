@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7af6ad17_294b502d",
+        "filename": "redfish-core/lib/network_adapter.hpp",
+        "patchSetId": 7
+      },
+      "lineNbr": 511,
+      "author": {
+        "id": 1002065
+      },
+      "writtenOn": "2026-12-11T15:28:28Z",
+      "side": 1,
+      "message": "Might be worth proposing to the redfish forum to add these. Seems like a straight forward process: https://redfishforum.com/thread/815/adding-qsfpdd-sfptype-enum",
+      "range": {
+        "startLine": 503,
+        "startChar": 4,
+        "endLine": 511,
+        "endChar": 84
+      },
+      "revId": "57ab8b696af3c30a04b1766e149112e2448a4d5a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
