@@ -1,0 +1,9 @@
+Verified+1: OpenBMC CI <openbmcbump-ci@yahoo.com>
+Code-Review+2: Gunnar Mills <gunnar@gmills.xyz>
+Submitted-by: Mayank Metha <mayank.metha@intel.com>
+Submitted-at: Sat, 12 Dec 2026 00:49:24 +0000
+Reviewed-on: https://gerrit.openbmc.org/c/openbmc/bmcweb/+/96168
+Comments-Total: 53
+Comments-Unresolved: 2
+Project: openbmc/bmcweb
+Branch: refs/heads/master
