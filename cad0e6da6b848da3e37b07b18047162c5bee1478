@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9da02abe_d282fbcf",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 22
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1001076
+      },
+      "writtenOn": "2026-12-12T00:49:46Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "46ca618e_05297296",
+      "revId": "cad0e6da6b848da3e37b07b18047162c5bee1478",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4fe27f40_62005829",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-11T17:46:35Z",
       "side": 1,
       "message": "Ideally the Meson OpenSSL fallback is also tested. Something like \n```\nmeson setup build-fallback --force-fallback-for\u003dopenssl\nmeson compile -C build-fallback\nmeson test -C build-fallback --print-errorlogs\n```",
+      "revId": "cad0e6da6b848da3e37b07b18047162c5bee1478",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cbf5ffe9_3084f152",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 22
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 1001076
+      },
+      "writtenOn": "2026-12-12T00:49:46Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "4fe27f40_62005829",
       "revId": "cad0e6da6b848da3e37b07b18047162c5bee1478",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
