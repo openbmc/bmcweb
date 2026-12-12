@@ -55,6 +55,34 @@ TEST(RedfishRegistries, GetMessage)
 
     msg = redfish::registries::getMessage("Device.1.0.WatchdogTimeout");
     EXPECT_NE(msg, nullptr);
+
+    msg = redfish::registries::getMessage("Base.1.19.AccessDenied");
+    EXPECT_NE(msg, nullptr);
+
+    msg = redfish::registries::getMessage("Environmental.1.1.FanFailed");
+    EXPECT_NE(msg, nullptr);
+
+    msg = redfish::registries::getMessage(
+        "HeartbeatEvent.1.0.RedfishServiceFunctional");
+    EXPECT_NE(msg, nullptr);
+
+    msg = redfish::registries::getMessage(
+        "ResourceEvent.1.3.AggregationSourceDiscovered");
+    EXPECT_NE(msg, nullptr);
+
+    msg =
+        redfish::registries::getMessage("SensorEvent.1.0.InvalidSensorReading");
+    EXPECT_NE(msg, nullptr);
+
+    msg = redfish::registries::getMessage("TaskEvent.1.0.TaskAborted");
+    EXPECT_NE(msg, nullptr);
+
+    msg = redfish::registries::getMessage(
+        "Telemetry.1.0.TriggerDiscreteConditionMet");
+    EXPECT_NE(msg, nullptr);
+
+    msg = redfish::registries::getMessage("Update.1.2.ActivateFailed");
+    EXPECT_NE(msg, nullptr);
 }
 
 TEST(RedfishRegistries, GetMessageComponents)
