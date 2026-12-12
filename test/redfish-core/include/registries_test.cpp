@@ -52,6 +52,10 @@ TEST(RedfishRegistries, GetMessage)
 
     msg = redfish::registries::getMessage("OpenBMC.1.0.ServiceStarted");
     ASSERT_NE(msg, nullptr);
+
+    msg =
+        redfish::registries::getMessage("Platform.1.0.PlatformErrorAtLocation");
+    ASSERT_NE(msg, nullptr);
 }
 
 TEST(RedfishRegistries, GetMessageComponents)
