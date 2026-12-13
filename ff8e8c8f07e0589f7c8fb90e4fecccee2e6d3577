@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "12476922_7d097099",
+        "filename": "redfish-core/include/utils/bios_utils.hpp",
+        "patchSetId": 33
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 1002977
+      },
+      "writtenOn": "2026-12-13T19:17:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9aa63dd8_19b6dd0e",
+      "revId": "ff8e8c8f07e0589f7c8fb90e4fecccee2e6d3577",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "25c11c3d_1b7b15ef",
@@ -35,6 +53,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "12d10368_f6e80ade",
+        "filename": "redfish-core/include/utils/bios_utils.hpp",
+        "patchSetId": 33
+      },
+      "lineNbr": 43,
+      "author": {
+        "id": 1002977
+      },
+      "writtenOn": "2026-12-13T19:17:45Z",
+      "side": 1,
+      "message": "Done. Password-type attributes are now returned as null.",
+      "parentUuid": "25c11c3d_1b7b15ef",
+      "revId": "ff8e8c8f07e0589f7c8fb90e4fecccee2e6d3577",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6cb35afd_3bd2f068",
@@ -48,6 +84,24 @@
       "writtenOn": "2026-12-11T23:49:55Z",
       "side": 1,
       "message": "Can we use dbus::utility::getProperty  ?",
+      "revId": "ff8e8c8f07e0589f7c8fb90e4fecccee2e6d3577",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d9b74743_40c5ac34",
+        "filename": "redfish-core/include/utils/bios_utils.hpp",
+        "patchSetId": 33
+      },
+      "lineNbr": 96,
+      "author": {
+        "id": 1002977
+      },
+      "writtenOn": "2026-12-13T19:17:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6cb35afd_3bd2f068",
       "revId": "ff8e8c8f07e0589f7c8fb90e4fecccee2e6d3577",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
