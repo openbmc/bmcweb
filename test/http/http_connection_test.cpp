@@ -16,9 +16,11 @@
 #include <boost/beast/http/verb.hpp>
 
 #include <chrono>
+#include <format>
 #include <functional>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "gtest/gtest.h"
@@ -104,6 +106,50 @@ TEST(http_connection, RequestPropogates)
         "Content-Length: 0\r\n\r\n";
     EXPECT_EQ(outStr, expected);
     EXPECT_TRUE(clock.wascalled);
+}
+
+struct EtagHandler : FakeHandler
+{
+    static void handle(const std::shared_ptr<Request>& /*req*/,
+                       const std::shared_ptr<bmcweb::AsyncResp>& asyncResp)
+    {
+        asyncResp->res.jsonValue = {{"Value", 1}};
+    }
+};
+
+static std::string statusLine(std::string_view method)
+{
+    boost::asio::io_context io;
+    TestStream stream(io);
+    TestStream out(io);
+    stream.connect(out);
+
+    Response cur;
+    cur.jsonValue = {{"Value", 1}};
+    out.write_some(boost::asio::buffer(
+        std::format("{} / HTTP/1.1\r\nHost: x\r\nIf-None-Match: {}\r\n"
+                    "Connection: close\r\n\r\n",
+                    method, cur.getCurrentEtag())));
+    EtagHandler handler;
+    ClockFake clock;
+    boost::asio::steady_timer timer(io);
+    std::function<std::string()> date(
+        std::bind_front(&ClockFake::getDateStr, &clock));
+    boost::asio::ssl::context context{boost::asio::ssl::context::tls};
+    auto conn = std::make_shared<Connection<TestStream, EtagHandler>>(
+        &handler, HttpType::HTTP, std::move(timer), date,
+        boost::asio::ssl::stream<TestStream>(std::move(stream), context));
+    conn->disableAuth();
+    conn->start();
+    io.run_for(std::chrono::seconds(1000));
+    std::string res = out.str();
+    return res.substr(0, res.find("\r\n"));
+}
+
+TEST(http_connection, IfNoneMatchGetAndPatch)
+{
+    EXPECT_EQ(statusLine("GET"), "HTTP/1.1 304 Not Modified");
+    EXPECT_EQ(statusLine("PATCH"), "HTTP/1.1 200 OK");
 }
 
 } // namespace crow

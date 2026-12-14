@@ -14,6 +14,7 @@
 #include "utils/query_param.hpp"
 
 #include <boost/beast/http/field.hpp>
+#include <boost/beast/http/status.hpp>
 #include <boost/beast/http/verb.hpp>
 #include <boost/url/url_view.hpp>
 
@@ -33,15 +34,28 @@ inline void afterIfMatchRequest(
     const crow::Response& resIn)
 {
     std::string currentEtag = resIn.getCurrentEtag();
+    std::string_view ifNone =
+        req->getHeaderValue(boost::beast::http::field::if_none_match);
     BMCWEB_LOG_DEBUG("User provided if-match etag {} current etag {}",
                      ifMatchHeader, currentEtag);
-    if (currentEtag != ifMatchHeader)
+    bool noneHit = currentEtag == ifNone ||
+                   (ifNone == "*" && !currentEtag.empty());
+    if ((!ifMatchHeader.empty() && currentEtag != ifMatchHeader) || noneHit)
     {
         messages::preconditionFailed(asyncResp->res);
         return;
     }
-    // Restart the request without if-match
+    if (ifMatchHeader.empty() &&
+        boost::beast::http::to_status_class(resIn.result()) ==
+            boost::beast::http::status_class::server_error)
+    {
+        messages::internalError(asyncResp->res);
+        return;
+    }
+    // Restart the request without if-match and if-none-match
     req->clearHeader(boost::beast::http::field::if_match);
+    req->clearHeader(boost::beast::http::field::if_none_match);
+    asyncResp->res.clearHeader(boost::beast::http::field::allow);
     BMCWEB_LOG_DEBUG("Restarting request");
     app.handle(req, asyncResp);
 }
@@ -58,20 +72,23 @@ inline bool handleIfMatch(crow::App& app, const crow::Request& req,
 
     std::string ifMatch{
         req.getHeaderValue(boost::beast::http::field::if_match)};
-    if (ifMatch.empty())
-    {
-        // No If-Match header.  Nothing to do
-        return true;
-    }
     if (ifMatch == "*")
     {
         // Representing any resource
         // https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/If-Match
+        ifMatch.clear();
+    }
+    bool isWrite = req.method() == boost::beast::http::verb::patch ||
+                   req.method() == boost::beast::http::verb::post ||
+                   req.method() == boost::beast::http::verb::delete_;
+    bool hasNone =
+        !req.getHeaderValue(boost::beast::http::field::if_none_match).empty();
+    if (ifMatch.empty() && (!isWrite || !hasNone))
+    {
+        // No condition to check.  Nothing to do
         return true;
     }
-    if (req.method() != boost::beast::http::verb::patch &&
-        req.method() != boost::beast::http::verb::post &&
-        req.method() != boost::beast::http::verb::delete_)
+    if (!isWrite)
     {
         messages::preconditionFailed(asyncResp->res);
         return false;
@@ -132,7 +149,7 @@ inline bool handleIfMatch(crow::App& app, const crow::Request& req,
         return false;
     }
 
-    asyncResp->res.addHeader("OData-Version", "4.0");
+    asyncResp->res.fields().set("OData-Version", "4.0");
 
     std::optional<query_param::Query> queryOpt =
         query_param::parseParameters(req.url().params(), asyncResp->res);
@@ -154,7 +171,11 @@ inline bool handleIfMatch(crow::App& app, const crow::Request& req,
         }
     }
 
-    if (!handleIfMatch(app, req, asyncResp))
+    // redfish405() sets 405 first.  Per RFC 9110 13.2.1, a 405 takes
+    // precedence over preconditions, so skip handleIfMatch().
+    if (asyncResp->res.result() !=
+            boost::beast::http::status::method_not_allowed &&
+        !handleIfMatch(app, req, asyncResp))
     {
         return false;
     }
