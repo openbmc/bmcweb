@@ -16,6 +16,24 @@
       "message": "Why can\u0027t the backend do this validation ?",
       "revId": "9f496b7305c986015fd1964cca6637d00b6dccbd",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6d4ff730_f45e0531",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1002754
+      },
+      "writtenOn": "2026-12-14T06:00:05Z",
+      "side": 1,
+      "message": "The backend can validate DomainName, but bmcweb receives FQDN as one Redfish property and updates HostName and DomainName with separate D-Bus writes. If the hostname write succeeds and the backend rejects the domain, the PATCH can fail while leaving the BMC with the new hostname and the old domain.\n\nbmcweb already checks domain syntax before issuing either write. This patch extends that check to reject domain labels longer than 63 octets.",
+      "parentUuid": "a1abf636_f8ddcbd2",
+      "revId": "9f496b7305c986015fd1964cca6637d00b6dccbd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
