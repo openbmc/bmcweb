@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "fc3dc140_9f1e0063",
+        "filename": "test/redfish-core/lib/fan_test.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-12-14T09:52:23Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "f70874d7_7f9325bc",
+      "revId": "b4830097f0d7b435c7d2446c8f0ecec2404ed353",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "883de78b_8d8cd55a",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-11T15:59:42Z",
       "side": 1,
       "message": "https://github.com/openbmc/bmcweb/blob/master/redfish-core/lib/fan.hpp#L248\nhttps://github.com/openbmc/phosphor-dbus-interfaces/blob/2fe8f9a77a99e42745a7dd14e760add2d76148d5/yaml/xyz/openbmc_project/Common/Priority.interface.yaml#L9\n\npriority should be size_t",
+      "revId": "b4830097f0d7b435c7d2446c8f0ecec2404ed353",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5059f78d_0f5797f2",
+        "filename": "test/redfish-core/lib/fan_test.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-12-14T09:52:23Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "883de78b_8d8cd55a",
       "revId": "b4830097f0d7b435c7d2446c8f0ecec2404ed353",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
