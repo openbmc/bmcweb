@@ -22,6 +22,30 @@
       },
       "revId": "e96060a55852887f628ed50edd851e1ff2f89786",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c351a3fb_0fac1bca",
+        "filename": "redfish-core/lib/chassis.hpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 1062,
+      "author": {
+        "id": 1001621
+      },
+      "writtenOn": "2026-12-14T19:38:57Z",
+      "side": 1,
+      "message": "Good catch! This comment was carried over. I\u0027ve reworded it.",
+      "parentUuid": "8867b845_b868da77",
+      "range": {
+        "startLine": 1060,
+        "startChar": 4,
+        "endLine": 1062,
+        "endChar": 7
+      },
+      "revId": "e96060a55852887f628ed50edd851e1ff2f89786",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
