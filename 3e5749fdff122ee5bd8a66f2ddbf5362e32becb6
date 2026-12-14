@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a260e1cf_2d6f8aeb",
+        "filename": "redfish-core/lib/chassis.hpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 242,
+      "author": {
+        "id": 1001621
+      },
+      "writtenOn": "2026-12-14T19:38:01Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0245d460_06d86f1a",
+      "revId": "3e5749fdff122ee5bd8a66f2ddbf5362e32becb6",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9fa40503_be5951c1",
@@ -31,6 +49,30 @@
       "writtenOn": "2026-12-11T12:19:08Z",
       "side": 1,
       "message": "I wonder if we should decouple the fallback from this function to have a clearer separation? Ideally we get rid of the fallback entirely in the future, having both handlers separate would make that easier",
+      "range": {
+        "startLine": 245,
+        "startChar": 0,
+        "endLine": 252,
+        "endChar": 5
+      },
+      "revId": "3e5749fdff122ee5bd8a66f2ddbf5362e32becb6",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "94fa6b1f_89a0caf1",
+        "filename": "redfish-core/lib/chassis.hpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 252,
+      "author": {
+        "id": 1001621
+      },
+      "writtenOn": "2026-12-14T19:38:01Z",
+      "side": 1,
+      "message": "I see your point here. I don\u0027t want to duplicate the error path handling. So I\u0027ve added a helper function to handle the fallback. I\u0027ve changed this function to call the helper function where the fallback is an option.",
+      "parentUuid": "9fa40503_be5951c1",
       "range": {
         "startLine": 245,
         "startChar": 0,
@@ -64,6 +106,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "75c500cf_6e0bc5e6",
+        "filename": "redfish-core/lib/chassis.hpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 263,
+      "author": {
+        "id": 1001621
+      },
+      "writtenOn": "2026-12-14T19:38:01Z",
+      "side": 1,
+      "message": "By passing the errors back to the callback it enables the utility function to be used for both GET and POST paths. A GET path is not going to report an error for \nthe object not found. While the POST path needs to report the error.\n\n\n(See the follow-on commit https://gerrit.openbmc.org/c/openbmc/bmcweb/+/96296)\n\nThis is a similar approach used in other bmcweb code. I\u0027m leaving as-is.",
+      "parentUuid": "cab9dad4_34b0cfab",
+      "range": {
+        "startLine": 261,
+        "startChar": 12,
+        "endLine": 263,
+        "endChar": 50
+      },
+      "revId": "3e5749fdff122ee5bd8a66f2ddbf5362e32becb6",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "93155b7f_3a485fe0",
@@ -77,6 +143,30 @@
       "writtenOn": "2026-12-11T12:19:08Z",
       "side": 1,
       "message": "Please convert `chassisPath` to an object_path and use the object_path api to mutate the path.",
+      "range": {
+        "startLine": 322,
+        "startChar": 8,
+        "endLine": 322,
+        "endChar": 37
+      },
+      "revId": "3e5749fdff122ee5bd8a66f2ddbf5362e32becb6",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "818e2852_ff10b62a",
+        "filename": "redfish-core/lib/chassis.hpp",
+        "patchSetId": 12
+      },
+      "lineNbr": 322,
+      "author": {
+        "id": 1001621
+      },
+      "writtenOn": "2026-12-14T19:38:01Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "93155b7f_3a485fe0",
       "range": {
         "startLine": 322,
         "startChar": 8,
