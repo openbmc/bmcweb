@@ -16,6 +16,24 @@
       "message": "Why can\u0027t the backend do this validation..?",
       "revId": "ad26b8990cc4fac631d3f3b7ad14518580ca5ed9",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ce6beafc_cc76063b",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1002754
+      },
+      "writtenOn": "2026-12-14T06:54:30Z",
+      "side": 1,
+      "message": "The backend already validates the IPv6 address and prefix length when it handles IP.Create. But bmcweb replaces a static address with two separate D-Bus calls: it deletes the old address first, then asks the backend to create the replacement. If the backend rejects a malformed replacement, the old address has already been deleted.\n\nThis patch checks address syntax and prefix length across the whole IPv6StaticAddresses array before sending any changes.",
+      "parentUuid": "309e877b_cfb9be8d",
+      "revId": "ad26b8990cc4fac631d3f3b7ad14518580ca5ed9",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
