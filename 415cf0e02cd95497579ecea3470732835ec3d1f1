@@ -33,6 +33,24 @@
       "message": "Please make this patch WIP, until the related PDI and PUM changes are merged.",
       "revId": "415cf0e02cd95497579ecea3470732835ec3d1f1",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d698a6f5_d57f8ea0",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 8
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1000182
+      },
+      "writtenOn": "2026-12-14T19:59:12Z",
+      "side": 1,
+      "message": "I disagree with this approach, in the past we have problems when PDI and PUM was merged first, I don\u0027t want to make that mistake twice. All of these patchsets are relevant until everything would be \"green\" to pass and would be submitted at once.",
+      "parentUuid": "82c0bf51_d528a7e3",
+      "revId": "415cf0e02cd95497579ecea3470732835ec3d1f1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
