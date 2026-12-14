@@ -16,6 +16,23 @@
       "message": "CLGTM.",
       "revId": "34281715359c01e8846be9a81eece9eec9fa6dfa",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2f3033a7_f8502642",
+        "filename": "test/redfish-core/lib/roles_test.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-14T15:04:52Z",
+      "side": 1,
+      "message": "One day, we might do something else with Operator, I don\u0027t know how it would it work with today\u0027s implementation. That said, this reflects what we have today.",
+      "revId": "34281715359c01e8846be9a81eece9eec9fa6dfa",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
