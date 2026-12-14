@@ -53,6 +53,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "aaeabf91_0d36becc",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 35
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001762
+      },
+      "writtenOn": "2026-12-14T05:47:50Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "d0bd3b42_9fd59c47",
+      "revId": "40ffe369ed66206dc66551f83104c2872cf6d5ea",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "375d0bd8_f7da34c9",
@@ -209,6 +227,30 @@
       "side": 1,
       "message": "Isn\u0027t headers key value pairs? You cannot have multiple keys. Our implementation accumulates the path in same header value and contain Self will detect it right?",
       "parentUuid": "1cd6dc05_39ad0c15",
+      "range": {
+        "startLine": 1337,
+        "startChar": 20,
+        "endLine": 1337,
+        "endChar": 34
+      },
+      "revId": "40ffe369ed66206dc66551f83104c2872cf6d5ea",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2c79438b_55787f3b",
+        "filename": "redfish-core/include/redfish_aggregator.hpp",
+        "patchSetId": 35
+      },
+      "lineNbr": 1337,
+      "author": {
+        "id": 1001762
+      },
+      "writtenOn": "2026-12-14T05:47:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b9619b97_1e826d46",
       "range": {
         "startLine": 1337,
         "startChar": 20,

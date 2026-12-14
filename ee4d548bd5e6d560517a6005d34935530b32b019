@@ -1,0 +1,28 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5ac364eb_e60c7b86",
+        "filename": "redfish-core/include/redfish_aggregator.hpp",
+        "patchSetId": 41
+      },
+      "lineNbr": 589,
+      "author": {
+        "id": 1001762
+      },
+      "writtenOn": "2026-12-14T05:47:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c7775e3e_a1be9f9b",
+      "range": {
+        "startLine": 589,
+        "startChar": 28,
+        "endLine": 589,
+        "endChar": 31
+      },
+      "revId": "ee4d548bd5e6d560517a6005d34935530b32b019",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
