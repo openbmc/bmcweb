@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b1ce113f_7e3cd4fb",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1001621
+      },
+      "writtenOn": "2026-12-14T16:10:17Z",
+      "side": 1,
+      "message": "What is the meaning of this qualifier? Will the ActiveRedundancySet be implemented in a different manner later?",
+      "range": {
+        "startLine": 13,
+        "startChar": 0,
+        "endLine": 13,
+        "endChar": 7
+      },
+      "revId": "8523b60415c813482c235ecf8729a5f357919b58",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "72bbbdd7_c01d5313",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 64,
+      "author": {
+        "id": 1001621
+      },
+      "writtenOn": "2026-12-14T16:10:17Z",
+      "side": 1,
+      "message": "Shouldn\u0027t the count be 0 here when the list is empty?",
+      "range": {
+        "startLine": 64,
+        "startChar": 35,
+        "endLine": 64,
+        "endChar": 36
+      },
+      "revId": "8523b60415c813482c235ecf8729a5f357919b58",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4e37f418_e1f948f5",
+        "filename": "redfish-core/include/manager_redundancy.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 177,
+      "author": {
+        "id": 1001621
+      },
+      "writtenOn": "2026-12-14T16:10:17Z",
+      "side": 1,
+      "message": "I\u0027m wondering if this works correctly if the passive object is seen second. Won\u0027t it just end up wiping out the ActiveRedundancySet with an empty array?\n\nI\u0027m also wondering if this handles when there are multiple active BMCs? (The N+m mode defined by DMTF.) Only the last one seen is going to end up in the list.\n\nShould this be getting the pointer to the existing ActiveRedundancySet if it exists and appending similar to how redundancy is handled above?",
+      "range": {
+        "startLine": 177,
+        "startChar": 8,
+        "endLine": 177,
+        "endChar": 70
+      },
+      "revId": "8523b60415c813482c235ecf8729a5f357919b58",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
