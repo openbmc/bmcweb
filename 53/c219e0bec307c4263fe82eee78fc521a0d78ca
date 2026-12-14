@@ -1,0 +1,9 @@
+Code-Review+2: Gunnar Mills <gunnar@gmills.xyz>
+Verified+1: OpenBMC CI <openbmcbump-ci@yahoo.com>
+Code-Review+1: Joel Pullokaran Jesin <joelpj@ami.com>
+Submitted-by: <shivrajnt@ami.com>
+Submitted-at: Mon, 14 Dec 2026 15:23:34 +0000
+Reviewed-on: https://gerrit.openbmc.org/c/openbmc/bmcweb/+/98363
+Comments-Total: 5
+Project: openbmc/bmcweb
+Branch: refs/heads/master
