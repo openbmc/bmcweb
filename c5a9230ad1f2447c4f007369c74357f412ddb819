@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "700b1d21_86f907f8",
+        "filename": "test/redfish-core/lib/virtual_media_test.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 105,
+      "author": {
+        "id": 1003017
+      },
+      "writtenOn": "2026-12-14T12:40:02Z",
+      "side": 1,
+      "message": "Better to check url, something like\n```suggestion\nstd::optional\u003cTransferProtocol\u003e protocolFromUri(const std::string\u0026 uri)\n{\n    boost::system::result\u003cboost::urls::url_view\u003e url \u003d\n        boost::urls::parse_uri_reference(uri);\n    if (!url)\n    {\n        ADD_FAILURE() \u003c\u003c \"Failed to parse URI fixture: \" \u003c\u003c url.error();\n        return std::nullopt;\n    }\n    return getTransferProtocolFromUri(*url);\n}\n```",
+      "range": {
+        "startLine": 99,
+        "startChar": 0,
+        "endLine": 105,
+        "endChar": 1
+      },
+      "revId": "c5a9230ad1f2447c4f007369c74357f412ddb819",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
