@@ -154,6 +154,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "3915e75e_59e662bb",
+        "filename": "redfish-core/lib/redfish_sessions.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 103,
+      "author": {
+        "id": 1003238
+      },
+      "writtenOn": "2026-12-15T21:29:04Z",
+      "side": 1,
+      "message": "Pushed the `getUserPrivileges()` change here — https://gerrit.openbmc.org/c/openbmc/bmcweb/+/98493\n\nThis should cover both the check being added here and the existing one in `handleSessionDelete()`.",
+      "parentUuid": "bc3b2df7_0243d432",
+      "revId": "0cc06def581be787b3bd5fe426071f8bebf5aadd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "5fc1c844_b7658cf7",
         "filename": "redfish-core/lib/redfish_sessions.hpp",
         "patchSetId": 2
