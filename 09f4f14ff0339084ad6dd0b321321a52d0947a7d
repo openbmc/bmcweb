@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b6aafc43_0450815c",
+        "filename": "redfish-core/include/utils/eventlog_utils.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 771,
+      "author": {
+        "id": 1003017
+      },
+      "writtenOn": "2026-12-15T06:28:56Z",
+      "side": 0,
+      "message": "messages::internalError() fixes the response body without changing how either callback classifies D-Bus errors. Could you keep the TODOs in this patch, or explain why error-specific handling is no longer needed?",
+      "range": {
+        "startLine": 771,
+        "startChar": 8,
+        "endLine": 771,
+        "endChar": 43
+      },
+      "revId": "09f4f14ff0339084ad6dd0b321321a52d0947a7d",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
