@@ -46,6 +46,30 @@
       },
       "revId": "8f0a2b13566df16a200ba213fba7bc1dfff969be",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a91d8405_8490dc6b",
+        "filename": "redfish-core/lib/network_adapter.hpp",
+        "patchSetId": 11
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1002790
+      },
+      "writtenOn": "2026-12-15T02:10:13Z",
+      "side": 1,
+      "message": "Thanks, I will keep `static constexpr` to match the rest of bmcweb.",
+      "parentUuid": "e1840577_4d7109fc",
+      "range": {
+        "startLine": 38,
+        "startChar": 0,
+        "endLine": 38,
+        "endChar": 16
+      },
+      "revId": "8f0a2b13566df16a200ba213fba7bc1dfff969be",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
