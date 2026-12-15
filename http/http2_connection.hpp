@@ -228,6 +228,13 @@ class HTTP2Connection :
         res = std::move(completedRes);
 
         completeResponseFields(stream.accept, stream.acceptEnc, res);
+        bool isHead = stream.req != nullptr &&
+                      stream.req->method() == boost::beast::http::verb::head;
+        if (isHead)
+        {
+            // RFC 9110 9.3.2: a response to HEAD never carries content
+            res.response.body() = bmcweb::HttpBody::value_type();
+        }
         res.addHeader(boost::beast::http::field::date, getCachedDateStr());
         boost::urls::url_view urlView;
         if (stream.req != nullptr)
@@ -235,6 +242,13 @@ class HTTP2Connection :
             urlView = stream.req->url();
         }
         res.preparePayload(urlView);
+        if (isHead)
+        {
+            // RFC 9110 9.3.2 lets a HEAD response omit Content-Length, and
+            // 8.6 forbids a value other than the GET length, which isn't
+            // known here
+            res.clearHeader(boost::beast::http::field::content_length);
+        }
 
         boost::beast::http::fields& fields = res.fields();
         std::string code = std::to_string(res.resultInt());
