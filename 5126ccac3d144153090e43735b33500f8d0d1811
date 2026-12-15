@@ -22,6 +22,30 @@
       },
       "revId": "5126ccac3d144153090e43735b33500f8d0d1811",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0de29aeb_220a16ce",
+        "filename": "redfish-core/lib/storage_chassis.hpp",
+        "patchSetId": 17
+      },
+      "lineNbr": 249,
+      "author": {
+        "id": 1002954
+      },
+      "writtenOn": "2026-12-15T15:45:07Z",
+      "side": 1,
+      "message": "i\u0027ve also fixed the rest of the checks.\nnote: this deviates from the behavior of the original code.",
+      "parentUuid": "1547e573_bf3964e8",
+      "range": {
+        "startLine": 245,
+        "startChar": 4,
+        "endLine": 249,
+        "endChar": 5
+      },
+      "revId": "5126ccac3d144153090e43735b33500f8d0d1811",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
