@@ -509,9 +509,16 @@ class Connection :
         res.keepAlive(keepAlive);
 
         completeResponseFields(accept, acceptEncoding, res);
+        bool isHead = req != nullptr &&
+                      req->method() == boost::beast::http::verb::head;
+        if (isHead)
+        {
+            // RFC 9110 9.3.2: a response to HEAD never carries content
+            res.response.body() = bmcweb::HttpBody::value_type();
+        }
         res.addHeader(boost::beast::http::field::date, getCachedDateStr());
 
-        doWrite();
+        doWrite(isHead);
 
         // delete lambda with self shared_ptr
         // to enable connection destruction
@@ -847,7 +854,7 @@ class Connection :
         doReadHeaders();
     }
 
-    void doWrite()
+    void doWrite(bool isHead = false)
     {
         BMCWEB_LOG_DEBUG("{} doWrite", logPtr(this));
 
@@ -857,6 +864,13 @@ class Connection :
             urlView = req->url();
         }
         res.preparePayload(urlView);
+        if (isHead)
+        {
+            // RFC 9110 9.3.2 lets a HEAD response omit Content-Length, and
+            // 8.6 forbids a value other than the GET length, which isn't
+            // known here
+            res.clearHeader(boost::beast::http::field::content_length);
+        }
 
         startDeadline(DeadlineTimerType::Default);
         if (httpType == HttpType::HTTP)
