@@ -352,7 +352,9 @@ class HTTP2Connection :
         std::string_view expectedEtag =
             thisReq.getHeaderValue(boost::beast::http::field::if_none_match);
         BMCWEB_LOG_DEBUG("Setting expected etag {}", expectedEtag);
-        if (!expectedEtag.empty())
+        if (!expectedEtag.empty() &&
+            (thisReq.method() == boost::beast::http::verb::get ||
+             thisReq.method() == boost::beast::http::verb::head))
         {
             asyncResp->res.setExpectedEtag(expectedEtag);
         }

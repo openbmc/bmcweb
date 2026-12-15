@@ -456,7 +456,9 @@ class Connection :
         }
         std::string_view expectedEtag =
             req->getHeaderValue(boost::beast::http::field::if_none_match);
-        if (!expectedEtag.empty())
+        if (!expectedEtag.empty() &&
+            (req->method() == boost::beast::http::verb::get ||
+             req->method() == boost::beast::http::verb::head))
         {
             asyncResp->res.setExpectedEtag(expectedEtag);
         }
