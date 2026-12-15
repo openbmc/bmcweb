@@ -22,6 +22,30 @@
       },
       "revId": "09f4f14ff0339084ad6dd0b321321a52d0947a7d",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f7b32426_4f3479fe",
+        "filename": "redfish-core/include/utils/eventlog_utils.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 771,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-12-15T06:48:16Z",
+      "side": 0,
+      "message": "Agreed — this patch only fixes the fallback response body (adding a proper Redfish error payload); it doesn\u0027t change how D-Bus errors are classified. I\u0027ve kept the TODOs so error-specific handling can be addressed in a follow-up.",
+      "parentUuid": "b6aafc43_0450815c",
+      "range": {
+        "startLine": 771,
+        "startChar": 8,
+        "endLine": 771,
+        "endChar": 43
+      },
+      "revId": "09f4f14ff0339084ad6dd0b321321a52d0947a7d",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
