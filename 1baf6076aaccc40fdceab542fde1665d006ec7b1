@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b52d16fd_f37e4d71",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003238
+      },
+      "writtenOn": "2026-12-15T21:27:58Z",
+      "side": 1,
+      "message": "This came up in the discussion on [95150](https://gerrit.openbmc.org/c/openbmc/bmcweb/+/95150/2/redfish-core/lib/redfish_sessions.hpp#103). I kept the check in `getUserPrivileges()` so we don\u0027t have to handle `isConfigureSelfOnly` separately in each handler.\n\nOne case I wanted to make sure we covered was a session with no role. Returning `ConfigureSelf` directly would actually give it a privilege it didn\u0027t have to begin with. Using `intersection()` takes care of that and keeps it consistent with `isUserPrivileged()`. Added a test for this as well.",
+      "revId": "1baf6076aaccc40fdceab542fde1665d006ec7b1",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
