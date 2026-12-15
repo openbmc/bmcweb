@@ -160,6 +160,27 @@ inline memory::MemoryDeviceType translateMemoryTypeToRedfish(
     return memory::MemoryDeviceType::Invalid;
 }
 
+inline memory::OperatingMemoryModes translateMemoryModeToRedfish(
+    const std::string& memoryMode)
+{
+    if (memoryMode ==
+        "xyz.openbmc_project.Inventory.Item.PersistentMemory.MemoryModes.Volatile")
+    {
+        return memory::OperatingMemoryModes::Volatile;
+    }
+    if (memoryMode ==
+        "xyz.openbmc_project.Inventory.Item.PersistentMemory.MemoryModes.Persistent")
+    {
+        return memory::OperatingMemoryModes::PMEM;
+    }
+    if (memoryMode ==
+        "xyz.openbmc_project.Inventory.Item.PersistentMemory.MemoryModes.Block")
+    {
+        return memory::OperatingMemoryModes::Block;
+    }
+    return memory::OperatingMemoryModes::Invalid;
+}
+
 inline void dimmPropToHex(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
                           const char* key, const uint16_t* value,
                           const nlohmann::json::json_pointer& jsonPtr)
@@ -196,7 +217,7 @@ inline void getPersistentMemoryProperties(
     const bool* isRankSpareEnabled = nullptr;
     const std::vector<uint32_t>* maxAveragePowerLimitmW = nullptr;
     const bool* configurationLocked = nullptr;
-    const std::string* allowedMemoryModes = nullptr;
+    const std::vector<std::string>* allowedMemoryModes = nullptr;
     const std::string* memoryMedia = nullptr;
     const bool* configurationLockCapable = nullptr;
     const bool* dataLockCapable = nullptr;
@@ -339,16 +360,14 @@ inline void getPersistentMemoryProperties(
 
     if (allowedMemoryModes != nullptr)
     {
-        constexpr const std::array<const char*, 3> values{"Volatile", "PMEM",
-                                                          "Block"};
-
-        for (const char* v : values)
+        for (const std::string& mode : *allowedMemoryModes)
         {
-            if (allowedMemoryModes->ends_with(v))
+            memory::OperatingMemoryModes redfishMode =
+                translateMemoryModeToRedfish(mode);
+            if (redfishMode != memory::OperatingMemoryModes::Invalid)
             {
                 asyncResp->res.jsonValue[jsonPtr]["OperatingMemoryModes"]
-                    .push_back(v);
-                break;
+                    .push_back(redfishMode);
             }
         }
     }

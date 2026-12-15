@@ -89,5 +89,25 @@ TEST(Memory, TranslateMemoryTypeToRedfish)
               memory::MemoryDeviceType::Invalid);
 }
 
+TEST(Memory, TranslateMemoryModeToRedfish)
+{
+    EXPECT_EQ(translateMemoryModeToRedfish(
+                  "xyz.openbmc_project.Inventory.Item.PersistentMemory."
+                  "MemoryModes.Volatile"),
+              memory::OperatingMemoryModes::Volatile);
+    EXPECT_EQ(translateMemoryModeToRedfish(
+                  "xyz.openbmc_project.Inventory.Item.PersistentMemory."
+                  "MemoryModes.Persistent"),
+              memory::OperatingMemoryModes::PMEM);
+    EXPECT_EQ(translateMemoryModeToRedfish(
+                  "xyz.openbmc_project.Inventory.Item.PersistentMemory."
+                  "MemoryModes.Block"),
+              memory::OperatingMemoryModes::Block);
+    EXPECT_EQ(translateMemoryModeToRedfish("Volatile"),
+              memory::OperatingMemoryModes::Invalid);
+    EXPECT_EQ(translateMemoryModeToRedfish("invalid"),
+              memory::OperatingMemoryModes::Invalid);
+}
+
 } // namespace
 } // namespace redfish
