@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "23cbee10_42947a0b",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 9
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1002605
+      },
+      "writtenOn": "2026-12-15T06:14:15Z",
+      "side": 1,
+      "message": "Right, that\u0027s the backend\u0027s call. bmcweb only forwards the flag. For the two backends in this topic: pldm maps it to the DSP0267 UpdateOptionFlags force bit (identical/lower comparison stamp) and phosphor-bmc-code-mgmt only checks it against AllowedForceUpdate. Neither skips signature verification. I added a sentence to the commit message to say so.",
+      "parentUuid": "34ce9834_d7659b35",
+      "revId": "21e9074b48dc097d819ec0f9c840783df67233f6",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0b05a050_c914b321",
@@ -35,6 +53,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9c83d2b2_d40501a6",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 9
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1002605
+      },
+      "writtenOn": "2026-12-15T06:14:15Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "0b05a050_c914b321",
+      "revId": "21e9074b48dc097d819ec0f9c840783df67233f6",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "039b7ac4_fbcefe0a",
@@ -48,6 +84,30 @@
       "writtenOn": "2026-12-11T19:02:21Z",
       "side": 1,
       "message": "Can\u0027t this just be \n```\nASSERT_TRUE(params.has_value());\nEXPECT_TRUE(params-\u003eforceUpdate);\n```\noh well",
+      "range": {
+        "startLine": 41,
+        "startChar": 0,
+        "endLine": 46,
+        "endChar": 41
+      },
+      "revId": "21e9074b48dc097d819ec0f9c840783df67233f6",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0266d340_cf5bf601",
+        "filename": "test/redfish-core/lib/update_service_test.cpp",
+        "patchSetId": 9
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1002605
+      },
+      "writtenOn": "2026-12-15T06:14:15Z",
+      "side": 1,
+      "message": "The extra check is for clang-tidy\u0027s bugprone-unchecked-optional-access. Tidy doesn\u0027t treat ASSERT as ending the test, which is why d547d8d2 (\"Check optionals in tidy\") added this pattern, and the other tests in this file do the same. Kept as is.",
+      "parentUuid": "039b7ac4_fbcefe0a",
       "range": {
         "startLine": 41,
         "startChar": 0,
