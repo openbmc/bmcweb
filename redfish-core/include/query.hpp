@@ -14,6 +14,7 @@
 #include "utils/query_param.hpp"
 
 #include <boost/beast/http/field.hpp>
+#include <boost/beast/http/status.hpp>
 #include <boost/beast/http/verb.hpp>
 #include <boost/url/url_view.hpp>
 
@@ -154,7 +155,11 @@ inline bool handleIfMatch(crow::App& app, const crow::Request& req,
         }
     }
 
-    if (!handleIfMatch(app, req, asyncResp))
+    // redfish405() sets 405 first.  Per RFC 9110 13.2.1, a 405 takes
+    // precedence over preconditions, so skip handleIfMatch().
+    if (asyncResp->res.result() !=
+            boost::beast::http::status::method_not_allowed &&
+        !handleIfMatch(app, req, asyncResp))
     {
         return false;
     }

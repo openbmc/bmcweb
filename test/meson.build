@@ -34,6 +34,7 @@ srcfiles_unittest = files(
     'redfish-core/include/filter_expr_parser_test.cpp',
     'redfish-core/include/journal_read_state_test.cpp',
     'redfish-core/include/privileges_test.cpp',
+    'redfish-core/include/query_test.cpp',
     'redfish-core/include/redfish_aggregator_test.cpp',
     'redfish-core/include/redfish_oem_routing_test.cpp',
     'redfish-core/include/redfish_test.cpp',
