@@ -410,6 +410,7 @@ inline void afterGetPortProperties(
     }
 
     const size_t* width = nullptr;
+    const size_t* activeWidth = nullptr;
     const uint64_t* speed = nullptr;
     const uint64_t* maxSpeed = nullptr;
     const std::string* portType = nullptr;
@@ -418,9 +419,10 @@ inline void afterGetPortProperties(
     const std::string* linkStatus = nullptr;
 
     const bool success = sdbusplus::unpackPropertiesNoThrow(
-        dbus_utils::UnpackErrorPrinter(), properties, "Width", width, "Speed",
-        speed, "MaxSpeed", maxSpeed, "PortType", portType, "PortProtocol",
-        portProtocol, "LinkState", linkState, "LinkStatus", linkStatus);
+        dbus_utils::UnpackErrorPrinter(), properties, "Width", width,
+        "ActiveWidth", activeWidth, "Speed", speed, "MaxSpeed", maxSpeed,
+        "PortType", portType, "PortProtocol", portProtocol, "LinkState",
+        linkState, "LinkStatus", linkStatus);
 
     if (!success)
     {
@@ -432,6 +434,12 @@ inline void afterGetPortProperties(
         *width != std::numeric_limits<size_t>::max())
     {
         asyncResp->res.jsonValue["Width"] = *width;
+    }
+
+    if (activeWidth != nullptr && *activeWidth != 0 &&
+        *activeWidth != std::numeric_limits<size_t>::max())
+    {
+        asyncResp->res.jsonValue["ActiveWidth"] = *activeWidth;
     }
 
     if (speed != nullptr && *speed != 0 &&

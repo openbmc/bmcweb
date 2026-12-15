@@ -230,6 +230,7 @@ TEST(PcieUtil, PortPropertiesValid)
     boost::system::error_code ec;
     dbus::utility::DBusPropertiesMap properties = {
         {"Width", size_t{16}},
+        {"ActiveWidth", size_t{4}},
         {"Speed", uint64_t{25000000000}},
         {"PortType",
          std::string(
@@ -246,6 +247,7 @@ TEST(PcieUtil, PortPropertiesValid)
 
     EXPECT_EQ(resp->res.result(), boost::beast::http::status::ok);
     EXPECT_EQ(resp->res.jsonValue["Width"], 16);
+    EXPECT_EQ(resp->res.jsonValue["ActiveWidth"], 4);
     // D-Bus Speed 25e9 bits/s -> 25 Gbps (decimal).
     EXPECT_EQ(resp->res.jsonValue["CurrentSpeedGbps"], 25.0);
     EXPECT_EQ(resp->res.jsonValue["PortType"], port::PortType::UpstreamPort);
@@ -275,12 +277,14 @@ TEST(PcieUtil, PortPropertiesDefaultsOmitted)
     boost::system::error_code ec;
     dbus::utility::DBusPropertiesMap properties = {
         {"Width", std::numeric_limits<size_t>::max()},
+        {"ActiveWidth", size_t{0}},
         {"Speed", uint64_t{0}},
     };
 
     afterGetPortProperties(resp, ec, properties);
 
     EXPECT_FALSE(resp->res.jsonValue.contains("Width"));
+    EXPECT_FALSE(resp->res.jsonValue.contains("ActiveWidth"));
     EXPECT_FALSE(resp->res.jsonValue.contains("CurrentSpeedGbps"));
 }
 

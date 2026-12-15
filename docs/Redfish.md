@@ -1193,6 +1193,7 @@ functions the same like the default implementation under the System resource.
 
 #### Port
 
+- ActiveWidth
 - CurrentSpeedGbps
 - LinkState
 - LinkStatus
@@ -1438,6 +1439,7 @@ functions the same like the default implementation under the System resource.
 
 - @odata.id
 - @odata.type
+- ActiveWidth
 - CurrentSpeedGbps
 - Id
 - LinkState
