@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2aa79735_3ea8205d",
+        "filename": "redfish-core/lib/systems.hpp",
+        "patchSetId": 6
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1003017
+      },
+      "writtenOn": "2026-12-15T09:20:28Z",
+      "side": 1,
+      "message": "Could we call messages::internalError(asyncResp-\u003eres) before returning here, as we do for CoreCount below?",
+      "range": {
+        "startLine": 104,
+        "startChar": 4,
+        "endLine": 108,
+        "endChar": 0
+      },
+      "revId": "f6081cef69a8eee88db6a997dc416f950dc88c6a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
