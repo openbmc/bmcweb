@@ -22,6 +22,30 @@
       },
       "revId": "f6081cef69a8eee88db6a997dc416f950dc88c6a",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "acb7cde7_a26abe1d",
+        "filename": "redfish-core/lib/systems.hpp",
+        "patchSetId": 6
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1000416
+      },
+      "writtenOn": "2026-12-15T11:53:57Z",
+      "side": 1,
+      "message": "Fixed. Thanks",
+      "parentUuid": "2aa79735_3ea8205d",
+      "range": {
+        "startLine": 104,
+        "startChar": 4,
+        "endLine": 108,
+        "endChar": 0
+      },
+      "revId": "f6081cef69a8eee88db6a997dc416f950dc88c6a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
