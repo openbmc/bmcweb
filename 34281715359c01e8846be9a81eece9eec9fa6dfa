@@ -33,6 +33,24 @@
       "message": "One day, we might do something else with Operator, I don\u0027t know how it would it work with today\u0027s implementation. That said, this reflects what we have today.",
       "revId": "34281715359c01e8846be9a81eece9eec9fa6dfa",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d14c0659_7850018e",
+        "filename": "test/redfish-core/lib/roles_test.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-12-15T05:37:00Z",
+      "side": 1,
+      "message": "Agreed. The test matches today\u0027s mapping, so if Operator changes later, it\u0027ll fail and flag what needs updating.",
+      "parentUuid": "2f3033a7_f8502642",
+      "revId": "34281715359c01e8846be9a81eece9eec9fa6dfa",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
