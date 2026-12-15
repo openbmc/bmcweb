@@ -71,13 +71,13 @@ inline void redfish405(App& app, const crow::Request& req,
 {
     // If we fall to this route, we didn't have a more specific route, so return
     // 405
+    asyncResp->res.result(boost::beast::http::status::method_not_allowed);
     if (!redfish::setUpRedfishRoute(app, req, asyncResp))
     {
         return;
     }
 
     BMCWEB_LOG_WARNING("405 on path {}", path);
-    asyncResp->res.result(boost::beast::http::status::method_not_allowed);
     if (req.method() == boost::beast::http::verb::delete_)
     {
         messages::resourceCannotBeDeleted(asyncResp->res);
