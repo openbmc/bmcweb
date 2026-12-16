@@ -15,6 +15,7 @@
 #include <boost/beast/http/status.hpp>
 #include <boost/beast/http/verb.hpp>
 #include <boost/system/errc.hpp>
+#include <boost/url/url.hpp>
 #include <nlohmann/json.hpp>
 
 #include <functional>
@@ -230,6 +231,52 @@ TEST(HandleChassisPowerState, GenericErrorSetsInternalError)
     boost::system::error_code ec =
         boost::system::errc::make_error_code(boost::system::errc::io_error);
     handleChassisPowerState(response, ec, "");
+    EXPECT_EQ(response->res.result(),
+              boost::beast::http::status::internal_server_error);
+    EXPECT_EQ(response->res.jsonValue, internalErrorJson());
+}
+
+constexpr const char* powerSupply0Path =
+    "/xyz/openbmc_project/inventory/system/powersupply/psu0";
+constexpr const char* powerSupply1Path =
+    "/xyz/openbmc_project/inventory/system/powersupply/psu1";
+
+TEST(AfterGetPowerSupplyUri, SortsLinks)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    afterGetPowerSupplyUri(
+        response,
+        boost::urls::url(
+            "/redfish/v1/Chassis/pdb/PowerSubsystem/PowerSupplies/psu1"));
+    afterGetPowerSupplyUri(
+        response,
+        boost::urls::url(
+            "/redfish/v1/Chassis/pdb/PowerSubsystem/PowerSupplies/psu0"));
+    nlohmann::json& links = response->res.jsonValue["Links"];
+    ASSERT_EQ(links["PowerSupplies"].size(), 2);
+    EXPECT_EQ(links["PowerSupplies"][0]["@odata.id"],
+              "/redfish/v1/Chassis/pdb/PowerSubsystem/PowerSupplies/psu0");
+    EXPECT_EQ(links["PowerSupplies"][1]["@odata.id"],
+              "/redfish/v1/Chassis/pdb/PowerSubsystem/PowerSupplies/psu1");
+    EXPECT_EQ(links["PowerSupplies@odata.count"], 2);
+}
+
+TEST(AfterGetContainedPowerSupplies, LeavesOutContainedPowerSupplies)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    afterGetContainedPowerSupplies(response,
+                                   {powerSupply0Path, powerSupply1Path}, {},
+                                   {powerSupply1Path, powerSupply0Path});
+    EXPECT_FALSE(response->res.jsonValue.contains("Links"));
+    EXPECT_EQ(response->res.result(), boost::beast::http::status::ok);
+}
+
+TEST(AfterGetContainedPowerSupplies, DBusErrorSetsInternalError)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    boost::system::error_code ec =
+        boost::system::errc::make_error_code(boost::system::errc::io_error);
+    afterGetContainedPowerSupplies(response, {powerSupply0Path}, ec, {});
     EXPECT_EQ(response->res.result(),
               boost::beast::http::status::internal_server_error);
     EXPECT_EQ(response->res.jsonValue, internalErrorJson());

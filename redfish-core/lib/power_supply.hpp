@@ -19,6 +19,7 @@
 #include "utils/dbus_utils.hpp"
 #include "utils/json_utils.hpp"
 #include "utils/name_utils.hpp"
+#include "utils/power_supply_utils.hpp"
 #include "utils/resource_utils.hpp"
 #include "utils/time_utils.hpp"
 
@@ -42,9 +43,6 @@
 
 namespace redfish
 {
-
-static constexpr std::array<std::string_view, 1> powerSupplyInterface = {
-    "xyz.openbmc_project.Inventory.Item.PowerSupply"};
 
 // A power supply is contained_by exactly one chassis, but can power several,
 // so only containing gives each power supply one URI.
@@ -448,6 +446,65 @@ inline void getEfficiencyPercent(
         });
 }
 
+inline void afterGetPowerSupplyPowering(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const std::string& chassisId, const boost::system::error_code& ec,
+    const dbus::utility::MapperGetSubTreePathsResponse& poweredChassisPaths)
+{
+    if (ec)
+    {
+        if (ec.value() != EBADR)
+        {
+            BMCWEB_LOG_ERROR("DBUS response error {}", ec);
+            messages::internalError(asyncResp->res);
+        }
+        return;
+    }
+
+    nlohmann::json::array_t poweringChassis;
+    bool poweringOtherChassis = false;
+    for (const std::string& poweredChassisPath : poweredChassisPaths)
+    {
+        std::string poweredChassisId =
+            sdbusplus::object_path(poweredChassisPath).filename();
+        if (poweredChassisId.empty())
+        {
+            BMCWEB_LOG_WARNING("Malformed powered Chassis path {}",
+                               poweredChassisPath);
+            continue;
+        }
+        if (poweredChassisId != chassisId)
+        {
+            poweringOtherChassis = true;
+        }
+        nlohmann::json::object_t link;
+        link["@odata.id"] =
+            boost::urls::format("/redfish/v1/Chassis/{}", poweredChassisId);
+        poweringChassis.emplace_back(std::move(link));
+    }
+    // PoweringChassis shall not be present if the power supply powers only
+    // its containing parent chassis, the one in the power supply URI
+    if (!poweringOtherChassis)
+    {
+        return;
+    }
+    asyncResp->res.jsonValue["Links"]["PoweringChassis@odata.count"] =
+        poweringChassis.size();
+    asyncResp->res.jsonValue["Links"]["PoweringChassis"] =
+        std::move(poweringChassis);
+}
+
+inline void getPowerSupplyPoweringChassis(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const std::string& chassisId, const std::string& powerSupplyPath)
+{
+    dbus::utility::getAssociatedSubTreePaths(
+        powerSupplyPath + "/powering",
+        sdbusplus::object_path("/xyz/openbmc_project/inventory"), 0,
+        chassisInterfaces,
+        std::bind_front(afterGetPowerSupplyPowering, asyncResp, chassisId));
+}
+
 inline void doPowerSupplyGet(
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
     const std::string& chassisId, const std::string& powerSupplyId,
@@ -482,6 +539,7 @@ inline void doPowerSupplyGet(
     getPowerSupplyCapacity(asyncResp, service, powerSupplyPath);
     getEfficiencyPercent(asyncResp);
     getLocationIndicatorActive(asyncResp, powerSupplyPath);
+    getPowerSupplyPoweringChassis(asyncResp, chassisId, powerSupplyPath);
 }
 
 inline void doPowerSupplyHead(
