@@ -7,7 +7,6 @@
 #include "authentication.hpp"
 #include "complete_response_fields.hpp"
 #include "forward_unauthorized.hpp"
-#include "http2_connection.hpp"
 #include "http_body.hpp"
 #include "http_connect_types.hpp"
 #include "http_request.hpp"
@@ -19,6 +18,10 @@
 #include "sessions.hpp"
 #include "str_utility.hpp"
 #include "utility.hpp"
+
+#ifdef HAVE_NGHTTP2
+#include "http2_connection.hpp"
+#endif
 
 #include <boost/asio/error.hpp>
 #include <boost/asio/ip/tcp.hpp>
@@ -298,6 +301,7 @@ class Connection :
 
     void upgradeToHttp2()
     {
+#ifdef HAVE_NGHTTP2
         auto http2 = std::make_shared<HTTP2Connection<Adaptor, Handler>>(
             std::move(adaptor), handler, getCachedDateStr, httpType,
             mtlsSession, ip);
@@ -309,6 +313,10 @@ class Connection :
         {
             http2->startFromSettings(http2settings);
         }
+#else
+        BMCWEB_LOG_ERROR("{} HTTP/2 upgrade requested but HTTP/2 is disabled",
+                         logPtr(this));
+#endif
     }
 
     // returns whether connection was upgraded

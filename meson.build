@@ -274,20 +274,23 @@ if get_option('http-zstd').allowed()
     endif
 endif
 
-nghttp2 = dependency('libnghttp2', version: '>=1.66.0', required: false)
-if not nghttp2.found()
-    cmake = import('cmake')
-    opt_var = cmake.subproject_options()
-    opt_var.add_cmake_defines(
-        {
-            'ENABLE_LIB_ONLY': true,
-            'BUILD_STATIC_LIBS': true,
-        },
-    )
-    nghttp2_ex = cmake.subproject('nghttp2', options: opt_var)
-    nghttp2 = nghttp2_ex.dependency('nghttp2_static')
+if get_option('http2').allowed()
+    nghttp2 = dependency('libnghttp2', version: '>=1.66.0', required: false)
+    if not nghttp2.found()
+        cmake = import('cmake')
+        opt_var = cmake.subproject_options()
+        opt_var.add_cmake_defines(
+            {
+                'ENABLE_LIB_ONLY': true,
+                'BUILD_STATIC_LIBS': true,
+            },
+        )
+        nghttp2_ex = cmake.subproject('nghttp2', options: opt_var)
+        nghttp2 = nghttp2_ex.dependency('nghttp2_static')
+    endif
+    add_project_arguments('-DHAVE_NGHTTP2', language: 'cpp')
+    bmcweb_dependencies += nghttp2
 endif
-bmcweb_dependencies += nghttp2
 
 sdbusplus = dependency('sdbusplus')
 bmcweb_dependencies += sdbusplus
@@ -445,6 +448,10 @@ srcfiles_bmcweb = files(
     'src/webserver_cli.cpp',
     'src/webserver_run.cpp',
 )
+
+if get_option('http2').allowed()
+    srcfiles_bmcweb += files('src/ssl_http2_alpn.cpp')
+endif
 
 bmcweblib = static_library(
     'bmcweblib',
