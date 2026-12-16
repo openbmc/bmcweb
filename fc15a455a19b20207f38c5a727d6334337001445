@@ -16,6 +16,24 @@
       "message": "Is this a real problem ? Why do we want to omit it ?",
       "revId": "fc15a455a19b20207f38c5a727d6334337001445",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d8604316_f30f09c6",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1003017
+      },
+      "writtenOn": "2026-12-16T06:26:06Z",
+      "side": 1,
+      "message": "CableType is optional in the Redfish schema, I think we can omit it when no meaningful cable type information is available instead of exposing an empty string.\n\nRef:\n1, https://github.com/openbmc/bmcweb/blob/881d756d8403d0c0f0e028e980949ccc35043a4e/redfish-core/schema/dmtf/json-schema/Cable.v1_3_0.json#L285-L290\n\n2,\nhttps://github.com/openbmc/phosphor-dbus-interfaces/blob/b9ce233718a2326a6046b5e9272fcdd93e1ef9cf/yaml/xyz/openbmc_project/Inventory/Item/Cable.interface.yaml#L11-L19\n\n3, Similar to:\nhttps://github.com/openbmc/bmcweb/blob/881d756d8403d0c0f0e028e980949ccc35043a4e/redfish-core/lib/pcie.hpp#L589-L594",
+      "parentUuid": "02b7f55e_18281179",
+      "revId": "fc15a455a19b20207f38c5a727d6334337001445",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
