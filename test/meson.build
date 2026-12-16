@@ -1,7 +1,6 @@
 
 srcfiles_unittest = files(
     'http/crow_getroutes_test.cpp',
-    'http/http2_connection_test.cpp',
     'http/http_body_test.cpp',
     'http/http_connection_test.cpp',
     'http/http_response_test.cpp',
@@ -87,6 +86,10 @@ srcfiles_unittest = files(
     'redfish-core/lib/trigger_test.cpp',
     'redfish-core/lib/update_service_test.cpp',
 ) + test_sources
+
+if get_option('http2').allowed()
+    srcfiles_unittest += files('http/http2_connection_test.cpp')
+endif
 
 if (get_option('tests').allowed())
     gtest = dependency(

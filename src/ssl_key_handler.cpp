@@ -10,6 +10,7 @@
 #include "ossl_random.hpp"
 #include "ossl_wrappers.hpp"
 #include "sessions.hpp"
+#include "ssl_http2_alpn.hpp"
 
 #include <boost/asio/buffer.hpp>
 #include <boost/asio/ssl/context.hpp>
@@ -26,16 +27,13 @@
 
 extern "C"
 {
-#include <nghttp2/nghttp2.h>
 #include <openssl/obj_mac.h>
 #include <openssl/ssl.h>
-#include <openssl/tls1.h>
 #include <openssl/types.h>
 #include <openssl/x509.h>
 #include <openssl/x509_vfy.h>
 }
 
-#include <bit>
 #include <cstddef>
 #include <filesystem>
 #include <functional>
@@ -384,32 +382,6 @@ static std::string ensureCertificate()
     return ensuressl::ensureOpensslKeyPresentAndValid(sslPemFile);
 }
 
-static int nextProtoCallback(SSL* /*unused*/, const unsigned char** data,
-                             unsigned int* len, void* /*unused*/)
-{
-    // First byte is the length.
-    constexpr std::string_view h2 = "\x02h2";
-    *data = std::bit_cast<const unsigned char*>(h2.data());
-    *len = static_cast<unsigned int>(h2.size());
-    return SSL_TLSEXT_ERR_OK;
-}
-
-static int alpnSelectProtoCallback(
-    SSL* /*unused*/, const unsigned char** out, unsigned char* outlen,
-    const unsigned char* in, unsigned int inlen, void* /*unused*/)
-{
-    int rv = nghttp2_select_alpn(out, outlen, in, inlen);
-    if (rv == -1)
-    {
-        return SSL_TLSEXT_ERR_NOACK;
-    }
-    if (rv == 1)
-    {
-        BMCWEB_LOG_DEBUG("Selected HTTP2");
-    }
-    return SSL_TLSEXT_ERR_OK;
-}
-
 static bool setCiphers(boost::asio::ssl::context& mSslContext)
 {
     OpenSSLSSLCtx sslCtx(mSslContext.native_handle());
@@ -546,11 +518,7 @@ std::shared_ptr<boost::asio::ssl::context> getSslServerContext()
 
     if constexpr (BMCWEB_HTTP2)
     {
-        SSL_CTX_set_next_protos_advertised_cb(sslCtx.native_handle(),
-                                              nextProtoCallback, nullptr);
-
-        SSL_CTX_set_alpn_select_cb(sslCtx.native_handle(),
-                                   alpnSelectProtoCallback, nullptr);
+        enableHttp2Negotiation(sslCtx.native_handle());
     }
 
     // Enable server-side in memory session caching, so they can be looked up
