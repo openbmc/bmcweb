@@ -39,6 +39,24 @@
       "message": "Please test more than a HostName-only PATCH:\n\n- Only a DHCP sub-field (e.g. {\"DHCPv4\": {\"UseDNSServers\": false}}) with DHCPv4 on: gateway should stay\n- DHCP -\u003e static and static -\u003e DHCP: check Gateway in the .network file\n- Disable DHCPv4 + IPv4StaticAddresses with the same gateway as DHCP: the gateway is cleared here, then not re-set because ethData.defaultGateway still holds the old value (pre-existing issue)",
       "revId": "85a05598fe157c163cf0782f80022b41dd95a2e3",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0f11216b_3c9c98ac",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 1003183
+      },
+      "writtenOn": "2026-12-16T09:56:53Z",
+      "side": 1,
+      "message": "Tested all the scenarios mentioned.\n\n1. DHCP sub-field-only PATCH\nwith DHCPv4 enabled: Gateway stays unchanged, as expected.\n\n2. DHCP → Static and Static → DHCP: Gateway in the .network file is\ncorrectly written on DHCP → Static, and correctly restored by DHCP on\nStatic → DHCP. No regressions from this patch.\n\n3. Disable DHCPv4 + IPv4StaticAddresses with the same gateway as DHCP:\nConfirmed, the gateway gets cleared and is not re-applied. As you\nnoted, this is a pre-existing issue independent of this change —\nhandleIPv4StaticPatch() compares the new gateway against a stale\nethData.defaultGateway taken before the request was processed,\nso a value matching that stale is wrongly treated as unchanged\nand never written. Already fixed separately in\nhttps://gerrit.openbmc.org/c/openbmc/bmcweb/+/98205.",
+      "parentUuid": "5777cb9b_c05e9c1d",
+      "revId": "85a05598fe157c163cf0782f80022b41dd95a2e3",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
