@@ -236,6 +236,7 @@ Fields common to all schemas
 - HotPluggable
 - Links/ComputerSystems
 - Links/ManagedBy
+- Links/PowerSupplies (with the redfish-power-supply-containment option)
 - Links/Processors
 - Location/PartLocation/ServiceLabel
 - LocationIndicatorActive
@@ -485,6 +486,7 @@ Fields common to all schemas
 - EfficiencyRatings
   - EfficiencyPercent
 - FirmwareVersion
+- Links/PoweringChassis
 - Location
 - LocationIndicatorActive
 - Manufacturer

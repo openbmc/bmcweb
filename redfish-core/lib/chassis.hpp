@@ -24,6 +24,7 @@
 #include "utils/dbus_utils.hpp"
 #include "utils/json_utils.hpp"
 #include "utils/name_utils.hpp"
+#include "utils/power_supply_utils.hpp"
 #include "utils/processor_utils.hpp"
 
 #include <asm-generic/errno.h>
@@ -366,6 +367,77 @@ inline void getChassisContains(
     asyncResp->res.jsonValue["Links"]["Contains@odata.count"] = jValue.size();
 }
 
+inline void afterGetPowerSupplyUri(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const boost::urls::url& powerSupplyUri)
+{
+    nlohmann::json& jValue = asyncResp->res.jsonValue["Links"]["PowerSupplies"];
+    nlohmann::json::array_t* powerSupplies =
+        jValue.get_ptr<nlohmann::json::array_t*>();
+    if (powerSupplies == nullptr)
+    {
+        jValue = nlohmann::json::array_t();
+        powerSupplies = jValue.get_ptr<nlohmann::json::array_t*>();
+    }
+    nlohmann::json::object_t link;
+    link["@odata.id"] = powerSupplyUri;
+    powerSupplies->emplace_back(std::move(link));
+    asyncResp->res.jsonValue["Links"]["PowerSupplies@odata.count"] =
+        powerSupplies->size();
+    // The power supply URIs arrive in any order
+    json_util::sortJsonArrayByOData(*powerSupplies);
+}
+
+inline void afterGetContainedPowerSupplies(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const dbus::utility::MapperGetSubTreePathsResponse& powerSupplyPaths,
+    const boost::system::error_code& ec,
+    const dbus::utility::MapperGetSubTreePathsResponse&
+        containedPowerSupplyPaths)
+{
+    if (ec)
+    {
+        BMCWEB_LOG_ERROR("DBUS response error {}", ec);
+        messages::internalError(asyncResp->res);
+        return;
+    }
+    for (const std::string& powerSupplyPath : powerSupplyPaths)
+    {
+        // PowerSupplies leaves out the power supplies that the PowerSubsystem
+        // of this chassis lists
+        if (std::ranges::contains(containedPowerSupplyPaths, powerSupplyPath))
+        {
+            continue;
+        }
+        power_supply_utils::getPowerSupplyUri(
+            asyncResp, powerSupplyPath,
+            std::bind_front(afterGetPowerSupplyUri, asyncResp));
+    }
+}
+
+inline void afterGetChassisPoweredBy(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const std::string& chassisPath, const boost::system::error_code& ec,
+    const dbus::utility::MapperGetSubTreePathsResponse& powerSupplyPaths)
+{
+    if (ec)
+    {
+        BMCWEB_LOG_ERROR("DBUS response error {}", ec);
+        messages::internalError(asyncResp->res);
+        return;
+    }
+    if (powerSupplyPaths.empty())
+    {
+        return;
+    }
+    dbus::utility::getAssociatedSubTreePaths(
+        chassisPath + "/containing",
+        sdbusplus::object_path("/xyz/openbmc_project/inventory"), 0,
+        powerSupplyInterface,
+        std::bind_front(afterGetContainedPowerSupplies, asyncResp,
+                        powerSupplyPaths));
+}
+
 inline void getChassisConnectivity(
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
     const std::string& chassisId, const std::string& chassisPath)
@@ -383,6 +455,16 @@ inline void getChassisConnectivity(
         sdbusplus::object_path("/xyz/openbmc_project/inventory"), 0,
         chassisInterfaces,
         std::bind_front(getChassisContains, asyncResp, chassisId));
+
+    if constexpr (BMCWEB_REDFISH_NEW_POWERSUBSYSTEM_THERMALSUBSYSTEM &&
+                  BMCWEB_REDFISH_POWER_SUPPLY_CONTAINMENT)
+    {
+        dbus::utility::getAssociatedSubTreePaths(
+            chassisPath + "/powered_by",
+            sdbusplus::object_path("/xyz/openbmc_project/inventory"), 0,
+            powerSupplyInterface,
+            std::bind_front(afterGetChassisPoweredBy, asyncResp, chassisPath));
+    }
 }
 
 inline void afterGetChassisProcessorLinks(
