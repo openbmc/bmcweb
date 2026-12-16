@@ -429,6 +429,9 @@ class ConfigFile
             subscription["MetricReportDefinitions"] =
                 subValue.metricReportDefinitions;
             subscription["VerifyCertificate"] = subValue.verifyCertificate;
+            subscription["DeliveryAttempted"] = subValue.deliveryAttempted;
+            subscription["EverDelivered"] = subValue.everDelivered;
+            subscription["DeliverySuspended"] = subValue.deliverySuspended;
 
             subscriptions.emplace_back(std::move(subscription));
         }

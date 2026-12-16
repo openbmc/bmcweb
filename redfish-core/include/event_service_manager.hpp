@@ -26,6 +26,7 @@
 #include <boost/url/url_view_base.hpp>
 
 #include <algorithm>
+#include <chrono>
 #include <cstdint>
 #include <cstdlib>
 #include <memory>
@@ -45,9 +46,15 @@ static constexpr const char* metricReportFormatType = "MetricReport";
 class EventServiceManager
 {
   private:
+    static constexpr std::chrono::seconds pushAttemptTimeout{60};
+
     bool serviceEnabled = false;
     uint32_t retryAttempts = 0;
     uint32_t retryTimeoutInterval = 0;
+
+    std::shared_ptr<crow::RequestByteQuota> pushRequestQuota =
+        std::make_shared<crow::RequestByteQuota>(
+            crow::defaultMaxTotalRequestBytes);
 
     size_t noOfEventLogSubscribers{0};
     size_t noOfMetricReportSubscribers{0};
@@ -97,11 +104,30 @@ class EventServiceManager
         retryAttempts = eventServiceConfig.retryAttempts;
         retryTimeoutInterval = eventServiceConfig.retryTimeoutInterval;
 
-        for (const auto& it : persistent_data::EventServiceStore::getInstance()
-                                  .subscriptionsConfigMap)
+        auto& store = persistent_data::EventServiceStore::getInstance();
+        bool prunedSubscriptions = false;
+        for (auto it = store.subscriptionsConfigMap.begin();
+             it != store.subscriptionsConfigMap.end();)
         {
             std::shared_ptr<persistent_data::UserSubscription> newSub =
-                it.second;
+                it->second;
+            if (newSub == nullptr)
+            {
+                ++it;
+                continue;
+            }
+            // Preserve quiet destinations and explicit non-terminating
+            // policies. Never replay request bodies across a restart.
+            if (newSub->deliveryAttempted && !newSub->everDelivered &&
+                newSub->retryPolicy == "TerminateAfterRetries")
+            {
+                BMCWEB_LOG_WARNING(
+                    "Not restoring subscription {} because it never completed a delivery",
+                    newSub->id);
+                it = store.subscriptionsConfigMap.erase(it);
+                prunedSubscriptions = true;
+                continue;
+            }
 
             boost::system::result<boost::urls::url> url =
                 boost::urls::parse_absolute_uri(newSub->destinationUrl);
@@ -110,10 +136,12 @@ class EventServiceManager
             {
                 BMCWEB_LOG_ERROR(
                     "Failed to validate and split destination url");
+                ++it;
                 continue;
             }
             std::shared_ptr<Subscription> subValue =
                 std::make_shared<Subscription>(newSub, *url, getIoContext());
+            configurePushSubscription(subValue);
             std::string id = subValue->userSub->id;
             subValue->deleter = [id]() {
                 EventServiceManager::getInstance().deleteSubscription(id);
@@ -131,7 +159,24 @@ class EventServiceManager
             {
                 subValue->scheduleNextHeartbeatEvent();
             }
+            ++it;
         }
+        if (prunedSubscriptions)
+        {
+            updateSubscriptionData();
+        }
+    }
+
+    void configurePushSubscription(
+        const std::shared_ptr<Subscription>& subValue)
+    {
+        if (!subValue)
+        {
+            return;
+        }
+        subValue->setRequestByteLimits(crow::defaultMaxRequestBytesPerPool,
+                                       pushRequestQuota);
+        subValue->setAttemptTimeout(pushAttemptTimeout);
     }
 
     void updateSubscriptionData() const
@@ -398,6 +443,7 @@ class EventServiceManager
     std::string addPushSubscription(
         const std::shared_ptr<Subscription>& subValue)
     {
+        configurePushSubscription(subValue);
         std::string id = addSubscriptionInternal(subValue);
         subValue->deleter = [id]() {
             EventServiceManager::getInstance().deleteSubscription(id);
@@ -419,6 +465,10 @@ class EventServiceManager
         {
             BMCWEB_LOG_WARNING("Could not find subscription with id {}", id);
             return false;
+        }
+        if (obj->second)
+        {
+            obj->second->shutdown();
         }
         subscriptionsMap.erase(obj);
         auto& event = persistent_data::EventServiceStore::getInstance();

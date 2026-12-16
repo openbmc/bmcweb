@@ -13,6 +13,7 @@
 #include "http_client.hpp"
 #include "http_response.hpp"
 #include "logging.hpp"
+#include "persistent_data.hpp"
 #include "server_sent_event.hpp"
 #include "ssl_key_handler.hpp"
 #include "telemetry_readings.hpp"
@@ -52,6 +53,10 @@ Subscription::Subscription(
     client.emplace(ioc, policy);
     // Subscription constructor
     policy->invalidResp = retryRespHandler;
+    if (!userSub->retryPolicy.empty())
+    {
+        policy->retryPolicyAction = userSub->retryPolicy;
+    }
 }
 
 Subscription::Subscription(crow::sse_socket::Connection& connIn) :
@@ -59,30 +64,82 @@ Subscription::Subscription(crow::sse_socket::Connection& connIn) :
     sseConn(&connIn), hbTimer(crow::connections::systemBus->get_io_context())
 {}
 
-// callback for subscription sendData
-void Subscription::resHandler(const std::shared_ptr<Subscription>& /*self*/,
-                              const crow::Response& res)
+void Subscription::setRequestByteLimits(
+    size_t maxBytes, std::shared_ptr<crow::RequestByteQuota> quota)
 {
-    BMCWEB_LOG_DEBUG("Response handled with return code: {}", res.resultInt());
+    if (policy == nullptr)
+    {
+        return;
+    }
+    policy->maxRequestQueueBytes = maxBytes;
+    policy->requestByteQuota = std::move(quota);
+}
 
+void Subscription::setAttemptTimeout(std::chrono::milliseconds timeout)
+{
+    if (policy)
+    {
+        policy->attemptTimeout = timeout;
+    }
+}
+
+void Subscription::setRetryPolicy(const std::string& action)
+{
+    userSub->retryPolicy = action;
+    if (policy)
+    {
+        policy->retryPolicyAction = action;
+    }
+    // An explicit policy update re-enables a suspended destination.
+    if (userSub->deliverySuspended)
+    {
+        userSub->deliverySuspended = false;
+        heartbeatParametersChanged();
+    }
+}
+
+void Subscription::shutdown()
+{
+    hbTimer.cancel();
+    if (client)
+    {
+        client->shutdown();
+        client.reset();
+    }
+}
+
+void Subscription::resHandler(const crow::Response& res)
+{
     if (!client)
     {
-        BMCWEB_LOG_ERROR(
-            "Http client wasn't filled but http client callback was called.");
         return;
     }
-
-    if (userSub->retryPolicy != "TerminateAfterRetries")
+    const unsigned int status = res.resultInt();
+    if (status >= 200 && status < 300 && !userSub->everDelivered)
+    {
+        userSub->everDelivered = true;
+        persistent_data::getConfig().writeData();
+    }
+    // Only the client's exhausted retry path reports 502. Local admission
+    // failures (429) must not affect delivery state or retry policy.
+    if (status != 502)
     {
         return;
     }
-    if (client->isTerminated())
+    if (userSub->retryPolicy == "SuspendRetries")
     {
         hbTimer.cancel();
+        client->shutdown();
+        userSub->deliverySuspended = true;
+        persistent_data::getConfig().writeData();
+        return;
+    }
+    if (userSub->retryPolicy == "TerminateAfterRetries" &&
+        client->isTerminated())
+    {
+        shutdown();
         if (deleter)
         {
-            BMCWEB_LOG_INFO("Subscription {} is deleted after MaxRetryAttempts",
-                            userSub->id);
             deleter();
         }
     }
@@ -116,9 +173,13 @@ void Subscription::sendHeartbeatEvent()
 
 void Subscription::scheduleNextHeartbeatEvent()
 {
+    if (userSub->deliverySuspended)
+    {
+        return;
+    }
     hbTimer.expires_after(std::chrono::minutes(userSub->hbIntervalMinutes));
     hbTimer.async_wait(
-        std::bind_front(&Subscription::onHbTimeout, this, weak_from_this()));
+        std::bind_front(&Subscription::onHbTimeout, weak_from_this()));
 }
 
 void Subscription::heartbeatParametersChanged()
@@ -157,11 +218,13 @@ void Subscription::onHbTimeout(const std::weak_ptr<Subscription>& weakSelf,
         return;
     }
 
-    // Timer expired.
-    sendHeartbeatEvent();
-
-    // reschedule heartbeat timer
-    scheduleNextHeartbeatEvent();
+    if (!self->userSub->sendHeartbeat || self->userSub->deliverySuspended ||
+        (!self->client && self->sseConn == nullptr))
+    {
+        return;
+    }
+    self->sendHeartbeatEvent();
+    self->scheduleNextHeartbeatEvent();
 }
 
 bool Subscription::sendEventToSubscriber(uint64_t eventId, std::string&& msg)
@@ -176,16 +239,29 @@ bool Subscription::sendEventToSubscriber(uint64_t eventId, std::string&& msg)
 
     if (client)
     {
+        if (userSub->deliverySuspended)
+        {
+            return true;
+        }
         boost::beast::http::fields httpHeadersCopy(userSub->httpHeaders);
         httpHeadersCopy.set(boost::beast::http::field::content_type,
                             "application/json");
-        client->sendDataWithCallback(
+        const bool admitted = client->sendDataWithCallback(
             std::move(msg), userSub->destinationUrl,
             static_cast<ensuressl::VerifyCertificate>(
                 userSub->verifyCertificate),
             httpHeadersCopy, boost::beast::http::verb::post,
-            std::bind_front(&Subscription::resHandler, this,
-                            shared_from_this()));
+            [weak = weak_from_this()](const crow::Response& res) {
+                if (auto self = weak.lock())
+                {
+                    self->resHandler(res);
+                }
+            });
+        if (admitted && !userSub->deliveryAttempted && !userSub->everDelivered)
+        {
+            userSub->deliveryAttempted = true;
+            persistent_data::getConfig().writeData();
+        }
         return true;
     }
 

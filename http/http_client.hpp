@@ -41,6 +41,7 @@
 #include <boost/url/url.hpp>
 #include <boost/url/url_view_base.hpp>
 
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
@@ -61,8 +62,50 @@ namespace crow
 // instance of BMCWeb which can handle 100 simultaneous connections.
 constexpr size_t maxPoolSize = 20;
 constexpr size_t maxRequestQueueSize = 500;
+constexpr size_t defaultMaxRequestBytesPerPool = 4 * 1024 * 1024;
+constexpr size_t defaultMaxTotalRequestBytes = 16 * 1024 * 1024;
 constexpr unsigned int httpReadBodyLimit = 131072;
 constexpr unsigned int httpReadBufferSize = 4096;
+
+class RequestByteQuota
+{
+  private:
+    size_t maxBytes = 0;
+    size_t usedBytes = 0;
+
+  public:
+    explicit RequestByteQuota(size_t maxBytesIn) : maxBytes(maxBytesIn) {}
+
+    bool tryAcquire(size_t bytes)
+    {
+        if (bytes > maxBytes || usedBytes > maxBytes - bytes)
+        {
+            return false;
+        }
+        usedBytes += bytes;
+        return true;
+    }
+
+    void release(size_t bytes)
+    {
+        if (bytes > usedBytes)
+        {
+            usedBytes = 0;
+            return;
+        }
+        usedBytes -= bytes;
+    }
+
+    size_t getUsed() const
+    {
+        return usedBytes;
+    }
+
+    size_t getLimit() const
+    {
+        return maxBytes;
+    }
+};
 
 enum class ConnState
 {
@@ -112,6 +155,16 @@ struct ConnectionPolicy
 
     size_t maxConnections = 1;
 
+    // Maximum wire bytes (queued and in-flight) owned by one
+    // ConnectionPool. 0 disables the limit.
+    size_t maxRequestQueueBytes = defaultMaxRequestBytesPerPool;
+
+    // Optional shared byte budget enforcing a total limit across pools.
+    std::shared_ptr<RequestByteQuota> requestByteQuota;
+
+    // Optional deadline for one attempt. Retry backoff is outside this window.
+    std::chrono::milliseconds attemptTimeout{0};
+
     std::string retryPolicyAction = "TerminateAfterRetries";
 
     std::chrono::seconds retryIntervalSecs = std::chrono::seconds(0);
@@ -119,14 +172,28 @@ struct ConnectionPolicy
         invalidResp = defaultRetryHandler;
 };
 
+inline size_t requestWireBytes(
+    const boost::beast::http::request<bmcweb::HttpBody>& req)
+{
+    size_t bytes = req.method_string().size() + req.target().size() +
+                   12; // spaces, HTTP/1.1, CRLF
+    for (const auto& field : req.base())
+    {
+        bytes += field.name_string().size() + field.value().size() + 4;
+    }
+    return bytes + 2 + req.body().str().size(); // header terminator
+}
+
 struct PendingRequest
 {
     boost::beast::http::request<bmcweb::HttpBody> req;
     std::function<void(bool, uint32_t, Response&)> callback;
+    size_t byteSize = 0;
     PendingRequest(
         boost::beast::http::request<bmcweb::HttpBody>&& reqIn,
-        const std::function<void(bool, uint32_t, Response&)>& callbackIn) :
-        req(std::move(reqIn)), callback(callbackIn)
+        const std::function<void(bool, uint32_t, Response&)>& callbackIn,
+        size_t byteSizeIn = 0) :
+        req(std::move(reqIn)), callback(callbackIn), byteSize(byteSizeIn)
     {}
 };
 
@@ -141,6 +208,8 @@ class ConnectionInfo : public std::enable_shared_from_this<ConnectionInfo>
     boost::urls::url host;
     ensuressl::VerifyCertificate verifyCert;
     uint32_t connId;
+    size_t reqBytes = 0;
+    bool stopped = false;
     // Data buffers
     http::request<bmcweb::HttpBody> req;
     using parser_type = http::response_parser<bmcweb::HttpBody>;
@@ -163,20 +232,48 @@ class ConnectionInfo : public std::enable_shared_from_this<ConnectionInfo>
         sslConn;
 
     boost::asio::steady_timer timer;
+    using Clock = std::chrono::steady_clock;
+    Clock::time_point deadline = Clock::time_point::max();
+    uint64_t timerGeneration = 0;
 
     friend class ConnectionPool;
 
+    void beginAttempt()
+    {
+        if (connPolicy->attemptTimeout.count() > 0)
+        {
+            deadline = Clock::now() + connPolicy->attemptTimeout;
+        }
+    }
+
+    void armTimer()
+    {
+        timer.expires_at(
+            std::min(deadline, Clock::now() + std::chrono::seconds(30)));
+        timer.async_wait(
+            std::bind_front(onTimeout, weak_from_this(), ++timerGeneration));
+    }
+
     void doResolve()
     {
+        beginAttempt();
         state = ConnState::resolveInProgress;
         BMCWEB_LOG_DEBUG("Trying to resolve: {}, id: {}", host, connId);
         boost::urls::host_type hostType = host.host_type();
         if (hostType == boost::urls::host_type::name)
         {
+            armTimer();
             resolver.async_resolve(
                 host.encoded_host_address(), host.port(),
-                std::bind_front(&ConnectionInfo::afterResolve, this,
-                                shared_from_this()));
+                [weak = weak_from_this(), generation = timerGeneration](
+                    const boost::system::error_code& ec,
+                    const Resolver::results_type& endpoints) {
+                    auto self = weak.lock();
+                    if (self && self->timerGeneration == generation)
+                    {
+                        self->afterResolve(self, ec, endpoints);
+                    }
+                });
 
             return;
         }
@@ -202,6 +299,11 @@ class ConnectionInfo : public std::enable_shared_from_this<ConnectionInfo>
                       const boost::system::error_code& ec,
                       const Resolver::results_type& endpointList)
     {
+        if (stopped)
+        {
+            return;
+        }
+        timer.cancel();
         if (ec || (endpointList.empty()))
         {
             BMCWEB_LOG_ERROR("Resolve failed: {} {}", ec.message(), host);
@@ -214,8 +316,7 @@ class ConnectionInfo : public std::enable_shared_from_this<ConnectionInfo>
 
         BMCWEB_LOG_DEBUG("Trying to connect to: {}, id: {}", host, connId);
 
-        timer.expires_after(std::chrono::seconds(30));
-        timer.async_wait(std::bind_front(onTimeout, weak_from_this()));
+        armTimer();
 
         boost::asio::async_connect(
             conn, endpointList,
@@ -227,9 +328,7 @@ class ConnectionInfo : public std::enable_shared_from_this<ConnectionInfo>
                       const boost::beast::error_code& ec,
                       const boost::asio::ip::tcp::endpoint& endpoint)
     {
-        // The operation already timed out.  We don't want do continue down
-        // this branch
-        if (ec && ec == boost::asio::error::operation_aborted)
+        if (stopped)
         {
             return;
         }
@@ -264,8 +363,7 @@ class ConnectionInfo : public std::enable_shared_from_this<ConnectionInfo>
         }
         auto& ssl = *sslConn;
         state = ConnState::handshakeInProgress;
-        timer.expires_after(std::chrono::seconds(30));
-        timer.async_wait(std::bind_front(onTimeout, weak_from_this()));
+        armTimer();
         ssl.async_handshake(boost::asio::ssl::stream_base::client,
                             std::bind_front(&ConnectionInfo::afterSslHandshake,
                                             this, shared_from_this()));
@@ -274,9 +372,7 @@ class ConnectionInfo : public std::enable_shared_from_this<ConnectionInfo>
     void afterSslHandshake(const std::shared_ptr<ConnectionInfo>& /*self*/,
                            const boost::beast::error_code& ec)
     {
-        // The operation already timed out.  We don't want do continue down
-        // this branch
-        if (ec && ec == boost::asio::error::operation_aborted)
+        if (stopped)
         {
             return;
         }
@@ -297,11 +393,18 @@ class ConnectionInfo : public std::enable_shared_from_this<ConnectionInfo>
 
     void sendMessage()
     {
+        if (stopped)
+        {
+            return;
+        }
+        if (state == ConnState::idle)
+        {
+            beginAttempt();
+        }
         state = ConnState::sendInProgress;
 
         // Set a timeout on the operation
-        timer.expires_after(std::chrono::seconds(30));
-        timer.async_wait(std::bind_front(onTimeout, weak_from_this()));
+        armTimer();
         // Send the HTTP request to the remote host
         if (sslConn)
         {
@@ -322,9 +425,7 @@ class ConnectionInfo : public std::enable_shared_from_this<ConnectionInfo>
     void afterWrite(const std::shared_ptr<ConnectionInfo>& /*self*/,
                     const boost::beast::error_code& ec, size_t bytesTransferred)
     {
-        // The operation already timed out.  We don't want do continue down
-        // this branch
-        if (ec && ec == boost::asio::error::operation_aborted)
+        if (stopped)
         {
             return;
         }
@@ -351,8 +452,7 @@ class ConnectionInfo : public std::enable_shared_from_this<ConnectionInfo>
 
         thisParser.body_limit(connPolicy->requestByteLimit);
 
-        timer.expires_after(std::chrono::seconds(30));
-        timer.async_wait(std::bind_front(onTimeout, weak_from_this()));
+        armTimer();
 
         // Receive the HTTP response
         if (sslConn)
@@ -375,14 +475,13 @@ class ConnectionInfo : public std::enable_shared_from_this<ConnectionInfo>
                    const boost::beast::error_code& ec,
                    const std::size_t bytesTransferred)
     {
-        // The operation already timed out.  We don't want do continue down
-        // this branch
-        if (ec && ec == boost::asio::error::operation_aborted)
+        if (stopped)
         {
             return;
         }
 
         timer.cancel();
+        ++timerGeneration;
         if (ec && ec != boost::asio::ssl::error::stream_truncated)
         {
             BMCWEB_LOG_ERROR("recvMessage() failed: {} from {}", ec.message(),
@@ -437,14 +536,15 @@ class ConnectionInfo : public std::enable_shared_from_this<ConnectionInfo>
         // Copy the response into a Response object so that it can be
         // processed by the callback function.
         res.response = parser->release();
-        if (callback)
+        if (auto complete = std::move(callback))
         {
-            callback(parser->keep_alive(), connId, res);
+            complete(parser->keep_alive(), connId, res);
         }
         res.clear();
     }
 
     static void onTimeout(const std::weak_ptr<ConnectionInfo>& weakSelf,
+                          uint64_t generation,
                           const boost::system::error_code& ec)
     {
         if (ec == boost::asio::error::operation_aborted)
@@ -460,24 +560,39 @@ class ConnectionInfo : public std::enable_shared_from_this<ConnectionInfo>
             // as if it expired.
         }
         std::shared_ptr<ConnectionInfo> self = weakSelf.lock();
-        if (self == nullptr)
+        if (!self || self->stopped || self->timerGeneration != generation)
         {
             return;
         }
-        self->waitAndRetry();
+        if (self->state == ConnState::resolveInProgress)
+        {
+            // A late resolver result belongs to the expired attempt.
+            self->waitAndRetry();
+            return;
+        }
+        // Let the outstanding operation complete before touching its buffers
+        // or starting a retry. Its completion handler owns the error path.
+        boost::system::error_code closeEc;
+        self->conn.close(closeEc);
     }
 
     void waitAndRetry()
     {
-        if ((retryCount >= connPolicy->maxRetryAttempts) ||
-            (state == ConnState::sslInitFailed))
+        if (stopped)
+        {
+            return;
+        }
+        ++timerGeneration;
+        timer.cancel();
+        if (connPolicy->retryPolicyAction != "RetryForever" &&
+            (retryCount >= connPolicy->maxRetryAttempts ||
+             state == ConnState::sslInitFailed))
         {
             BMCWEB_LOG_ERROR("Maximum number of retries reached. {}", host);
             BMCWEB_LOG_DEBUG("Retry policy: {}", connPolicy->retryPolicyAction);
 
             if (connPolicy->retryPolicyAction == "TerminateAfterRetries")
             {
-                // TODO: delete subscription
                 state = ConnState::terminated;
             }
             if (connPolicy->retryPolicyAction == "SuspendRetries")
@@ -488,9 +603,9 @@ class ConnectionInfo : public std::enable_shared_from_this<ConnectionInfo>
             // We want to return a 502 to indicate there was an error with
             // the external server
             res.result(boost::beast::http::status::bad_gateway);
-            if (callback)
+            if (auto complete = std::move(callback))
             {
-                callback(false, connId, res);
+                complete(false, connId, res);
             }
             res.clear();
 
@@ -500,7 +615,10 @@ class ConnectionInfo : public std::enable_shared_from_this<ConnectionInfo>
             return;
         }
 
-        retryCount++;
+        if (retryCount < connPolicy->maxRetryAttempts)
+        {
+            ++retryCount;
+        }
 
         BMCWEB_LOG_DEBUG("Attempt retry after {} seconds. RetryCount = {}",
                          connPolicy->retryIntervalSecs.count(), retryCount);
@@ -512,11 +630,16 @@ class ConnectionInfo : public std::enable_shared_from_this<ConnectionInfo>
     void onTimerDone(const std::shared_ptr<ConnectionInfo>& /*self*/,
                      const boost::system::error_code& ec)
     {
+        if (stopped)
+        {
+            return;
+        }
         if (ec == boost::asio::error::operation_aborted)
         {
             BMCWEB_LOG_DEBUG(
                 "async_wait failed since the operation is aborted{}",
                 ec.message());
+            return;
         }
         else if (ec)
         {
@@ -531,27 +654,33 @@ class ConnectionInfo : public std::enable_shared_from_this<ConnectionInfo>
 
     void restartConnection()
     {
+        if (stopped)
+        {
+            return;
+        }
         BMCWEB_LOG_DEBUG("{}, id: {}  restartConnection", host,
                          std::to_string(connId));
+        state = ConnState::initialized;
         initializeConnection(host.scheme() == "https");
-        doResolve();
+        if (state == ConnState::initialized)
+        {
+            doResolve();
+        }
     }
 
     void shutdownConn(bool retry)
     {
-        boost::beast::error_code ec;
-        conn.shutdown(boost::asio::ip::tcp::socket::shutdown_both, ec);
-        conn.close();
-
-        // not_connected happens sometimes so don't bother reporting it.
-        if (ec && ec != boost::beast::errc::not_connected)
+        // A timed-out operation has already closed its socket.
+        if (conn.is_open())
         {
-            BMCWEB_LOG_ERROR("{}, id: {} shutdown failed: {}", host, connId,
-                             ec.message());
-        }
-        else
-        {
-            BMCWEB_LOG_DEBUG("{}, id: {} closed gracefully", host, connId);
+            boost::beast::error_code ec;
+            conn.shutdown(boost::asio::ip::tcp::socket::shutdown_both, ec);
+            if (ec && ec != boost::beast::errc::not_connected)
+            {
+                BMCWEB_LOG_ERROR("{}, id: {} shutdown failed: {}", host, connId,
+                                 ec.message());
+            }
+            conn.close(ec);
         }
 
         if (retry)
@@ -582,6 +711,10 @@ class ConnectionInfo : public std::enable_shared_from_this<ConnectionInfo>
     void afterSslShutdown(const std::shared_ptr<ConnectionInfo>& /*self*/,
                           bool retry, const boost::system::error_code& ec)
     {
+        if (stopped)
+        {
+            return;
+        }
         if (ec)
         {
             BMCWEB_LOG_ERROR("{}, id: {} shutdown failed: {}", host, connId,
@@ -669,7 +802,32 @@ class ConnectionInfo : public std::enable_shared_from_this<ConnectionInfo>
         }
     }
 
+    size_t stop()
+    {
+        stopped = true;
+        timer.cancel();
+        boost::system::error_code ec;
+        conn.close(ec);
+        // Beast borrows the request until the write handler runs. That
+        // handler holds this connection alive even after the pool is gone.
+        if (state != ConnState::sendInProgress)
+        {
+            req = {};
+            reqBytes = 0;
+        }
+        state = ConnState::terminated;
+        return reqBytes;
+    }
+
   public:
+    ~ConnectionInfo()
+    {
+        if (stopped && reqBytes != 0 && connPolicy->requestByteQuota)
+        {
+            connPolicy->requestByteQuota->release(reqBytes);
+        }
+    }
+
     explicit ConnectionInfo(
         boost::asio::io_context& iocIn, const std::string& idIn,
         const std::shared_ptr<ConnectionPolicy>& connPolicyIn,
@@ -678,9 +836,7 @@ class ConnectionInfo : public std::enable_shared_from_this<ConnectionInfo>
         subId(idIn), connPolicy(connPolicyIn), host(hostIn),
         verifyCert(verifyCertIn), connId(connIdIn), ioc(iocIn), resolver(iocIn),
         conn(iocIn), timer(iocIn)
-    {
-        initializeConnection(host.scheme() == "https");
-    }
+    {}
 };
 
 class ConnectionPool : public std::enable_shared_from_this<ConnectionPool>
@@ -693,8 +849,58 @@ class ConnectionPool : public std::enable_shared_from_this<ConnectionPool>
     std::vector<std::shared_ptr<ConnectionInfo>> connections;
     boost::container::devector<PendingRequest> requestQueue;
     ensuressl::VerifyCertificate verifyCert;
+    size_t ownedBytes = 0;
+    bool stopped = false;
 
     friend class HttpClient;
+
+    bool reserveRequestBytes(size_t bytes)
+    {
+        if (connPolicy != nullptr)
+        {
+            size_t maxBytes = connPolicy->maxRequestQueueBytes;
+            if (maxBytes != 0 &&
+                (bytes > maxBytes || ownedBytes > maxBytes - bytes))
+            {
+                return false;
+            }
+            std::shared_ptr<RequestByteQuota> quota =
+                connPolicy->requestByteQuota;
+            if (quota && !quota->tryAcquire(bytes))
+            {
+                return false;
+            }
+        }
+        ownedBytes += bytes;
+        return true;
+    }
+
+    void releaseRequestBytes(size_t bytes)
+    {
+        if (bytes == 0)
+        {
+            return;
+        }
+        if (bytes > ownedBytes)
+        {
+            ownedBytes = 0;
+        }
+        else
+        {
+            ownedBytes -= bytes;
+        }
+        if (connPolicy != nullptr && connPolicy->requestByteQuota)
+        {
+            connPolicy->requestByteQuota->release(bytes);
+        }
+    }
+
+    void rejectRequest(const std::function<void(Response&)>& resHandler)
+    {
+        Response dummyRes;
+        dummyRes.result(boost::beast::http::status::too_many_requests);
+        resHandler(dummyRes);
+    }
 
     // Configure a connections's request, callback, and retry info in
     // preparation to begin sending the request
@@ -710,6 +916,7 @@ class ConnectionPool : public std::enable_shared_from_this<ConnectionPool>
         PendingRequest& nextReq = requestQueue.front();
         conn.req = std::move(nextReq.req);
         conn.callback = std::move(nextReq.callback);
+        conn.reqBytes = nextReq.byteSize;
 
         BMCWEB_LOG_DEBUG("Setting properties for connection {}, id: {}",
                          conn.host, conn.connId);
@@ -723,6 +930,10 @@ class ConnectionPool : public std::enable_shared_from_this<ConnectionPool>
     // Otherwise closes the connection if it is not a keep-alive
     void sendNext(bool keepAlive, uint32_t connId)
     {
+        if (stopped)
+        {
+            return;
+        }
         if (connId >= connections.size())
         {
             BMCWEB_LOG_ERROR("Invalid connId: {} (size: {})", connId,
@@ -736,11 +947,12 @@ class ConnectionPool : public std::enable_shared_from_this<ConnectionPool>
             BMCWEB_LOG_ERROR("Connection at index {} is null", connId);
             return;
         }
-
-        // Allow the connection's handler to be deleted
-        // This is needed because of Redfish Aggregation passing an
-        // AsyncResponse shared_ptr to this callback
-        conn->callback = nullptr;
+        if (conn->reqBytes > 0)
+        {
+            releaseRequestBytes(conn->reqBytes);
+            conn->reqBytes = 0;
+        }
+        conn->req = {};
 
         // Reuse the connection to send the next request in the queue
         if (!requestQueue.empty())
@@ -753,14 +965,14 @@ class ConnectionPool : public std::enable_shared_from_this<ConnectionPool>
 
             if (keepAlive)
             {
+                conn->state = ConnState::idle;
                 conn->sendMessage();
             }
             else
             {
                 // Server is not keep-alive enabled so we need to close the
                 // connection and then start over from resolve
-                conn->doClose();
-                conn->restartConnection();
+                conn->doClose(true);
             }
             return;
         }
@@ -778,7 +990,7 @@ class ConnectionPool : public std::enable_shared_from_this<ConnectionPool>
         }
     }
 
-    void sendData(std::string&& data, const boost::urls::url_view_base& destUri,
+    bool sendData(std::string&& data, const boost::urls::url_view_base& destUri,
                   const boost::beast::http::fields& httpHeader,
                   const boost::beast::http::verb verb,
                   const std::function<void(Response&)>& resHandler)
@@ -791,6 +1003,24 @@ class ConnectionPool : public std::enable_shared_from_this<ConnectionPool>
         thisReq.keep_alive(true);
         thisReq.body().str() = std::move(data);
         thisReq.prepare_payload();
+
+        if (stopped)
+        {
+            BMCWEB_LOG_DEBUG("Connection pool {} is stopped. Dropping request.",
+                             id);
+            rejectRequest(resHandler);
+            return false;
+        }
+
+        const size_t reqBytes = requestWireBytes(thisReq);
+        if (!reserveRequestBytes(reqBytes))
+        {
+            BMCWEB_LOG_ERROR(
+                "{} request queue byte limit reached. Dropping request.", id);
+            rejectRequest(resHandler);
+            return false;
+        }
+
         auto cb = std::bind_front(&ConnectionPool::afterSendData,
                                   weak_from_this(), resHandler);
         // Reuse an existing connection if one is available
@@ -802,6 +1032,7 @@ class ConnectionPool : public std::enable_shared_from_this<ConnectionPool>
                 (conn->state == ConnState::closed))
             {
                 conn->req = std::move(thisReq);
+                conn->reqBytes = reqBytes;
                 conn->callback = std::move(cb);
                 std::string commonMsg = std::format("{} from pool {}", i, id);
 
@@ -816,7 +1047,7 @@ class ConnectionPool : public std::enable_shared_from_this<ConnectionPool>
                                      commonMsg);
                     conn->restartConnection();
                 }
-                return;
+                return true;
             }
         }
 
@@ -827,24 +1058,27 @@ class ConnectionPool : public std::enable_shared_from_this<ConnectionPool>
             BMCWEB_LOG_DEBUG("Adding new connection to pool {}", id);
             auto conn = addConnection();
             conn->req = std::move(thisReq);
+            conn->reqBytes = reqBytes;
             conn->callback = std::move(cb);
-            conn->doResolve();
+            conn->restartConnection();
         }
         else if (requestQueue.size() < maxRequestQueueSize)
         {
             BMCWEB_LOG_DEBUG("Max pool size reached. Adding data to queue {}",
                              id);
-            requestQueue.emplace_back(std::move(thisReq), std::move(cb));
+            requestQueue.emplace_back(std::move(thisReq), std::move(cb),
+                                      reqBytes);
         }
         else
         {
             // If we can't buffer the request then we should let the
             // callback handle a 429 Too Many Requests dummy response
             BMCWEB_LOG_ERROR("{} request queue full.  Dropping request.", id);
-            Response dummyRes;
-            dummyRes.result(boost::beast::http::status::too_many_requests);
-            resHandler(dummyRes);
+            releaseRequestBytes(reqBytes);
+            rejectRequest(resHandler);
+            return false;
         }
+        return true;
     }
 
     // Callback to be called once the request has been sent
@@ -895,6 +1129,34 @@ class ConnectionPool : public std::enable_shared_from_this<ConnectionPool>
 
         // Initialize the pool with a single connection
         addConnection();
+    }
+
+    void shutdown()
+    {
+        if (stopped)
+        {
+            return;
+        }
+        stopped = true;
+        for (auto& conn : connections)
+        {
+            if (conn)
+            {
+                ownedBytes -= conn->stop();
+            }
+        }
+        connections.clear();
+        requestQueue.clear();
+        if (ownedBytes > 0)
+        {
+            releaseRequestBytes(ownedBytes);
+            ownedBytes = 0;
+        }
+    }
+
+    ~ConnectionPool()
+    {
+        shutdown();
     }
 
     // Check whether all connections are terminated
@@ -964,7 +1226,7 @@ class HttpClient
 
     // Send request to destIP and use the provided callback to
     // handle the response
-    void sendDataWithCallback(std::string&& data,
+    bool sendDataWithCallback(std::string&& data,
                               const boost::urls::url_view_base& destUrl,
                               ensuressl::VerifyCertificate verifyCert,
                               const boost::beast::http::fields& httpHeader,
@@ -987,8 +1249,21 @@ class HttpClient
         }
         // Send the data using either the existing connection pool or the
         // newly created connection pool
-        pool.first->second->sendData(std::move(data), destUrl, httpHeader, verb,
-                                     resHandler);
+        return pool.first->second->sendData(std::move(data), destUrl,
+                                            httpHeader, verb, resHandler);
+    }
+
+    // Stop all connections and release queued/in-flight request buffers.
+    void shutdown()
+    {
+        for (auto& pool : connectionPools)
+        {
+            if (pool.second != nullptr)
+            {
+                pool.second->shutdown();
+            }
+        }
+        connectionPools.clear();
     }
 
     // Test whether all connections are terminated (after MaxRetryAttempts)

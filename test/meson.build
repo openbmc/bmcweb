@@ -30,6 +30,7 @@ srcfiles_unittest = files(
     'redfish-core/include/dbus_log_watcher_test.cpp',
     'redfish-core/include/event_log_test.cpp',
     'redfish-core/include/event_matches_filter_test.cpp',
+    'redfish-core/include/event_push_test.cpp',
     'redfish-core/include/filter_expr_executor_test.cpp',
     'redfish-core/include/filter_expr_parser_test.cpp',
     'redfish-core/include/journal_read_state_test.cpp',

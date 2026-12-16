@@ -409,6 +409,9 @@ inline crow::ConnectionPolicy getAggregationPolicy()
     return {.maxRetryAttempts = 0,
             .requestByteLimit = aggregatorReadBodyLimit,
             .maxConnections = 20,
+            .maxRequestQueueBytes = 0,
+            .requestByteQuota = nullptr,
+            .attemptTimeout = std::chrono::milliseconds(0),
             .retryPolicyAction = "TerminateAfterRetries",
             .retryIntervalSecs = std::chrono::seconds(0),
             .invalidResp = aggregationRetryHandler};

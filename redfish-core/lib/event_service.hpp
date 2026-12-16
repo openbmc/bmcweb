@@ -428,12 +428,12 @@ inline void handleEventServiceSubscriptionsPost(
                                              "DeliveryRetryPolicy");
             return;
         }
-        subValue->userSub->retryPolicy = *retryPolicy;
+        subValue->setRetryPolicy(*retryPolicy);
     }
     else
     {
         // Default "TerminateAfterRetries"
-        subValue->userSub->retryPolicy = "TerminateAfterRetries";
+        subValue->setRetryPolicy("TerminateAfterRetries");
     }
     if (sendHeartbeat)
     {
@@ -914,7 +914,7 @@ inline void requestRoutesEventDestination(App& app)
                                                          "DeliveryRetryPolicy");
                         return;
                     }
-                    subValue->userSub->retryPolicy = *retryPolicy;
+                    subValue->setRetryPolicy(*retryPolicy);
                 }
 
                 if (sendHeartbeat)

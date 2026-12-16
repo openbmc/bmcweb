@@ -36,6 +36,10 @@ struct UserSubscription
     std::string customText;
     std::string eventFormatType;
     std::string subscriptionType;
+    // A quiet subscription has not yet had a chance to deliver anything.
+    bool deliveryAttempted = false;
+    bool everDelivered = false;
+    bool deliverySuspended = false;
     std::vector<std::string> registryMsgIds;
     std::vector<std::string> registryPrefixes;
     std::vector<std::string> resourceTypes;
@@ -47,6 +51,9 @@ struct UserSubscription
         const nlohmann::json::object_t& j, const bool loadFromOldConfig = false)
     {
         UserSubscription subvalue;
+        // Older persistent stores did not record delivery state. Assume those
+        // subscriptions were valid rather than dropping them on upgrade.
+        subvalue.everDelivered = true;
         for (const auto& element : j)
         {
             if (element.first == "Id")
@@ -93,6 +100,28 @@ struct UserSubscription
                     continue;
                 }
                 subvalue.verifyCertificate = *value;
+            }
+            else if (element.first == "EverDelivered" ||
+                     element.first == "DeliveryAttempted" ||
+                     element.first == "DeliverySuspended")
+            {
+                const bool* value = element.second.get_ptr<const bool*>();
+                if (value == nullptr)
+                {
+                    return std::nullopt;
+                }
+                if (element.first == "DeliveryAttempted")
+                {
+                    subvalue.deliveryAttempted = *value;
+                }
+                else if (element.first == "DeliverySuspended")
+                {
+                    subvalue.deliverySuspended = *value;
+                }
+                else
+                {
+                    subvalue.everDelivered = *value;
+                }
             }
             else if (element.first == "DeliveryRetryPolicy")
             {

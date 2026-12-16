@@ -15,6 +15,8 @@
 #include <boost/asio/steady_timer.hpp>
 #include <boost/url/url_view_base.hpp>
 
+#include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -57,15 +59,11 @@ class Subscription : public std::enable_shared_from_this<Subscription>
 
     ~Subscription() = default;
 
-    // callback for subscription sendData
-    void resHandler(const std::shared_ptr<Subscription>& /*self*/,
-                    const crow::Response& res);
-
     void sendHeartbeatEvent();
     void scheduleNextHeartbeatEvent();
     void heartbeatParametersChanged();
-    void onHbTimeout(const std::weak_ptr<Subscription>& weakSelf,
-                     const boost::system::error_code& ec);
+    static void onHbTimeout(const std::weak_ptr<Subscription>& weakSelf,
+                            const boost::system::error_code& ec);
 
     bool sendEventToSubscriber(uint64_t eventId, std::string&& msg);
 
@@ -78,6 +76,12 @@ class Subscription : public std::enable_shared_from_this<Subscription>
     void updateRetryConfig(uint32_t retryAttempts,
                            uint32_t retryTimeoutInterval);
 
+    void setRequestByteLimits(size_t maxBytes,
+                              std::shared_ptr<crow::RequestByteQuota> quota);
+    void setAttemptTimeout(std::chrono::milliseconds timeout);
+    void setRetryPolicy(const std::string& action);
+    void shutdown();
+
     bool matchSseId(const crow::sse_socket::Connection& thisConn);
 
     // Check used to indicate what response codes are valid as part of our retry
@@ -88,6 +92,8 @@ class Subscription : public std::enable_shared_from_this<Subscription>
     std::function<void()> deleter;
 
   private:
+    void resHandler(const crow::Response& res);
+
     boost::urls::url host;
     std::shared_ptr<crow::ConnectionPolicy> policy;
     crow::sse_socket::Connection* sseConn = nullptr;
