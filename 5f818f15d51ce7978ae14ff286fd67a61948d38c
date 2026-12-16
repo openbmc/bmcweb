@@ -16,6 +16,24 @@
       "message": "nit: The // SensorCollection doesn\u0027t contain the Redundancy property comment now sits above a block that also sets Id, so it reads as if it explains the whole if. Could you move it to the line just above jsonValue[\"Redundancy\"] \u003d nlohmann::json::array();?",
       "revId": "5f818f15d51ce7978ae14ff286fd67a61948d38c",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "37c5b213_529363e7",
+        "filename": "redfish-core/lib/sensors.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 427,
+      "author": {
+        "id": 1003010
+      },
+      "writtenOn": "2026-12-16T02:31:36Z",
+      "side": 1,
+      "message": "Done, moved the comment to just above the Redundancy line in PS3.",
+      "parentUuid": "e7ea0b65_575caf2d",
+      "revId": "5f818f15d51ce7978ae14ff286fd67a61948d38c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
