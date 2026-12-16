@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c0a7daf8_e0c0585d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 20
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1002065
+      },
+      "writtenOn": "2026-12-16T23:24:21Z",
+      "side": 1,
+      "message": "You should remove this sentence. This patch has nothing to do with returning empty collections or collections at all. It just enables a redfish link by default. The handling of the collection via dbus is done in the follow-up patch which you may point out instead.",
+      "range": {
+        "startLine": 9,
+        "startChar": 45,
+        "endLine": 10,
+        "endChar": 29
+      },
+      "revId": "c07b5cb9f4d789472411ef99231bee27edff81ab",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
