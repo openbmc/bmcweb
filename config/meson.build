@@ -34,6 +34,7 @@ feature_options = [
     'redfish-host-logger',
     'redfish-new-powersubsystem-thermalsubsystem',
     'redfish-oem-manager-fan-data',
+    'redfish-power-supply-containment',
     'redfish-provisioning-feature',
     'redfish-updateservice-use-dbus',
     'redfish-use-hardcoded-system-location-indicator',

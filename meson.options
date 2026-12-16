@@ -361,6 +361,20 @@ option(
                     option will be removed by June 2027.''',
 )
 
+# BMCWEB_REDFISH_POWER_SUPPLY_CONTAINMENT
+option(
+    'redfish-power-supply-containment',
+    type: 'feature',
+    value: 'disabled',
+    description: '''Enable/disable listing each power supply under the
+                    chassis that contains it, through the `containing`
+                    association, instead of under every chassis it powers,
+                    through the `powered_by` association. A power supply is
+                    `contained_by` exactly one chassis, so it has one URI.
+                    This option is temporary, to stage the move to
+                    `containing`.''',
+)
+
 # BMCWEB_REDFISH_OEM_MANAGER_FAN_DATA
 option(
     'redfish-oem-manager-fan-data',

@@ -2,6 +2,8 @@
 // SPDX-FileCopyrightText: Copyright OpenBMC Authors
 #pragma once
 
+#include "bmcweb_config.h"
+
 #include "app.hpp"
 #include "async_resp.hpp"
 #include "dbus_utility.hpp"
@@ -43,6 +45,11 @@ namespace redfish
 
 static constexpr std::array<std::string_view, 1> powerSupplyInterface = {
     "xyz.openbmc_project.Inventory.Item.PowerSupply"};
+
+// A power supply is contained_by exactly one chassis, but can power several,
+// so only containing gives each power supply one URI.
+static constexpr std::string_view powerSupplyAssociation =
+    BMCWEB_REDFISH_POWER_SUPPLY_CONTAINMENT ? "containing" : "powered_by";
 
 inline void updatePowerSupplyList(
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
@@ -149,7 +156,7 @@ inline void handlePowerSupplyCollectionGet(
     const std::string reqpath = "/xyz/openbmc_project/inventory";
 
     dbus::utility::getAssociatedSubTreePathsById(
-        chassisId, reqpath, chassisInterfaces, "powered_by",
+        chassisId, reqpath, chassisInterfaces, powerSupplyAssociation,
         powerSupplyInterface,
         [asyncResp, chassisId](
             const boost::system::error_code& ec,
@@ -218,7 +225,7 @@ inline void getValidPowerSupplyPath(
     const std::string reqpath = "/xyz/openbmc_project/inventory";
 
     dbus::utility::getAssociatedSubTreeById(
-        chassisId, reqpath, chassisInterfaces, "powered_by",
+        chassisId, reqpath, chassisInterfaces, powerSupplyAssociation,
         powerSupplyInterface,
         [asyncResp, chassisId, powerSupplyId, callback{std::move(callback)}](
             const boost::system::error_code& ec,
