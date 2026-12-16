@@ -555,6 +555,32 @@ inline void getTimeZoneName(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp)
         });
 }
 
+inline void afterSetTimeZoneName(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const std::string& timeZoneName, const boost::system::error_code& ec,
+    const sdbusplus::message_t& msg)
+{
+    if (ec)
+    {
+        BMCWEB_LOG_DEBUG("Failed to set time zone. DBUS response error: {}",
+                         ec);
+        const sd_bus_error* dbusError = msg.get_error();
+        if (dbusError != nullptr)
+        {
+            std::string_view errorName(dbusError->name);
+            if (errorName == "org.freedesktop.DBus.Error.InvalidArgs")
+            {
+                messages::propertyValueNotInList(asyncResp->res, timeZoneName,
+                                                 "TimeZoneName");
+                return;
+            }
+        }
+        messages::internalError(asyncResp->res);
+        return;
+    }
+    asyncResp->res.result(boost::beast::http::status::no_content);
+}
+
 inline void setTimeZoneName(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
                             const std::string& timeZoneName)
 {
@@ -562,15 +588,9 @@ inline void setTimeZoneName(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
 
     bool interactive = false;
     crow::connections::systemBus->async_method_call(
-        [asyncResp](const boost::system::error_code& ec) {
-            if (ec)
-            {
-                BMCWEB_LOG_DEBUG(
-                    "Failed to set time zone. DBUS response error: {}", ec);
-                messages::internalError(asyncResp->res);
-                return;
-            }
-            asyncResp->res.result(boost::beast::http::status::no_content);
+        [asyncResp, timeZoneName](const boost::system::error_code& ec,
+                                  const sdbusplus::message_t& msg) {
+            afterSetTimeZoneName(asyncResp, timeZoneName, ec, msg);
         },
         "org.freedesktop.timedate1", "/org/freedesktop/timedate1",
         "org.freedesktop.timedate1", "SetTimezone", timeZoneName, interactive);
