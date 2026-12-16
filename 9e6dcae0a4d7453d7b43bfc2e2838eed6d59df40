@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b3489f5f_9afd0964",
+        "filename": "test/redfish-core/lib/storage_chassis_test.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 1003010
+      },
+      "writtenOn": "2026-12-16T02:31:58Z",
+      "side": 1,
+      "message": "Done, added the blank line in PS4.",
+      "parentUuid": "a3b3b741_9fe73502",
+      "revId": "9e6dcae0a4d7453d7b43bfc2e2838eed6d59df40",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "11f5e52c_f9cc881f",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-14T12:14:50Z",
       "side": 1,
       "message": "Normally have a new line here.",
+      "revId": "9e6dcae0a4d7453d7b43bfc2e2838eed6d59df40",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "72f71e5b_cafc24ed",
+        "filename": "test/redfish-core/lib/storage_controller_test.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 1003010
+      },
+      "writtenOn": "2026-12-16T02:31:58Z",
+      "side": 1,
+      "message": "Done, added the blank line in PS4.",
+      "parentUuid": "11f5e52c_f9cc881f",
       "revId": "9e6dcae0a4d7453d7b43bfc2e2838eed6d59df40",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
