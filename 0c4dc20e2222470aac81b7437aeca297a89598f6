@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5957cabf_051c44ef",
+        "filename": "redfish-core/lib/power_subsystem.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 220,
+      "author": {
+        "id": 1001621
+      },
+      "writtenOn": "2026-12-17T20:24:16Z",
+      "side": 1,
+      "message": "What if powerCap itself if maxint or nullptr? Should the AllocatedWatts reflect the MaxPowerCapValue if it is initialized?\n\n(I.e Should this if also be checking that powerCap is initialized?)",
+      "range": {
+        "startLine": 220,
+        "startChar": 0,
+        "endLine": 220,
+        "endChar": 2
+      },
+      "revId": "0c4dc20e2222470aac81b7437aeca297a89598f6",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6f7afa6c_de28e614",
+        "filename": "redfish-core/lib/power_subsystem.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 267,
+      "author": {
+        "id": 1001621
+      },
+      "writtenOn": "2026-12-17T20:24:16Z",
+      "side": 1,
+      "message": "nit: Since this function is just a wrapper, I suggest collapsing it so that the callback is named getPowerSubsystemAllocation instead of afterGetAllocationPowerCapObject for clarity.\n\n(So, below instead of calling getPowerSubsystemAllocation() put the direct call to power_utils::getPowerCapObject)",
+      "range": {
+        "startLine": 265,
+        "startChar": 4,
+        "endLine": 267,
+        "endChar": 70
+      },
+      "revId": "0c4dc20e2222470aac81b7437aeca297a89598f6",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c5ecea70_3ca482b5",
+        "filename": "test/redfish-core/lib/power_subsystem_test.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 131,
+      "author": {
+        "id": 1001621
+      },
+      "writtenOn": "2026-12-17T20:24:16Z",
+      "side": 1,
+      "message": "Should this be 2800 instead?",
+      "range": {
+        "startLine": 129,
+        "startChar": 4,
+        "endLine": 131,
+        "endChar": 1
+      },
+      "revId": "0c4dc20e2222470aac81b7437aeca297a89598f6",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
