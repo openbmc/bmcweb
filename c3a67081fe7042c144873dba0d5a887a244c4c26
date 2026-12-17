@@ -56,6 +56,30 @@
       },
       "revId": "c3a67081fe7042c144873dba0d5a887a244c4c26",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1550bec7_2ba97d0c",
+        "filename": "redfish-core/lib/network_protocol.hpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 228,
+      "author": {
+        "id": 1003010
+      },
+      "writtenOn": "2026-12-17T03:12:49Z",
+      "side": 1,
+      "message": "Done.  \nRemoved the comment to match the PATCH path, which handles the same failed read without one.",
+      "parentUuid": "a480b452_593bf925",
+      "range": {
+        "startLine": 228,
+        "startChar": 12,
+        "endLine": 228,
+        "endChar": 71
+      },
+      "revId": "c3a67081fe7042c144873dba0d5a887a244c4c26",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
