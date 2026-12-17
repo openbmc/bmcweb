@@ -34,6 +34,24 @@
       "parentUuid": "98babc68_b2ef8523",
       "revId": "56ab95cd14298d72d6e3d23e0d6abd374f566aaf",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1a55b975_3056f5dc",
+        "filename": "test/redfish-core/include/query_test.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1003215
+      },
+      "writtenOn": "2026-12-17T11:31:34Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3a7f96be_7b5483c8",
+      "revId": "56ab95cd14298d72d6e3d23e0d6abd374f566aaf",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
