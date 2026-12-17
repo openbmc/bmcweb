@@ -42,6 +42,7 @@
 #include <boost/beast/http/verb.hpp>
 #include <boost/none.hpp>
 #include <boost/optional/optional.hpp>
+#include <boost/url/parse.hpp>
 #include <boost/url/url_view.hpp>
 
 #include <bit>
@@ -642,6 +643,19 @@ class Connection :
         }
         auto& parse = *parser;
         const auto& value = parser->get();
+
+        // Reject an invalid request target before authentication, reading
+        // a body or sending 100-continue.
+        if (!boost::urls::parse_relative_ref(value.target()))
+        {
+            BMCWEB_LOG_DEBUG("{} Invalid request target", logPtr(this));
+            cancelDeadlineTimer();
+            res.result(boost::beast::http::status::bad_request);
+            keepAlive = false;
+            res.keepAlive(keepAlive);
+            doWrite();
+            return;
+        }
 
         if (authenticationEnabled)
         {
