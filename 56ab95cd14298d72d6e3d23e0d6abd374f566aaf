@@ -16,6 +16,24 @@
       "message": "Could we call redfish405() and assert the resulting 405? This test sets 405 itself, so it wouldn’t catch the assignment moving back below route setup, right?",
       "revId": "56ab95cd14298d72d6e3d23e0d6abd374f566aaf",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3a7f96be_7b5483c8",
+        "filename": "test/redfish-core/include/query_test.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1003215
+      },
+      "writtenOn": "2026-12-17T11:11:35Z",
+      "side": 1,
+      "message": "Good catch. You are right: the test set the 405 itself, so moving the\nassignment below setUpRedfishRoute() in redfish405() would not have\nfailed it.\n\nNow calls redfish405() directly and checks that the response is 405.\nI confirmed it fails in both cases:\n- result(405) moved after setUpRedfishRoute(): gets 412\n- the 405 check in setUpRedfishRouteWithDelegation() removed: gets 412\n\nThe production code is unchanged.",
+      "parentUuid": "98babc68_b2ef8523",
+      "revId": "56ab95cd14298d72d6e3d23e0d6abd374f566aaf",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
