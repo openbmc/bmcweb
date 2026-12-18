@@ -16,6 +16,24 @@
       "message": "Could we also add a test with an existing RelatedItem and multiple associated items? That would verify that the new items are appended without replacing the existing one and that RelatedItem@odata.count reflects the total.",
       "revId": "4b365ab1f953bc13a652d61904653907ed7b410a",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "de68990b_41f63228",
+        "filename": "test/redfish-core/lib/update_service_test.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 328,
+      "author": {
+        "id": 1001712
+      },
+      "writtenOn": "2026-12-18T09:52:22Z",
+      "side": 1,
+      "message": "@gunnar@gmills.xyz would you like to see these additional tests as well?\n\nThis change is already +110 lines so i wanted to confirm before adding even more.\n\nAnd if yes, should they be part of this change or a follow-up?",
+      "parentUuid": "f9ed2b85_0c470430",
+      "revId": "4b365ab1f953bc13a652d61904653907ed7b410a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
