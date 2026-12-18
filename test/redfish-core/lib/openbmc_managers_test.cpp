@@ -15,6 +15,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -24,6 +25,166 @@ namespace redfish
 {
 namespace
 {
+
+void expectFanError(const nlohmann::json& body, std::string_view messageId,
+                    const nlohmann::json& args)
+{
+    const nlohmann::json::json_pointer info("/error/@Message.ExtendedInfo");
+    ASSERT_TRUE(body.contains(info));
+    const nlohmann::json& errors = body.at(info);
+    ASSERT_TRUE(errors.is_array());
+    ASSERT_EQ(errors.size(), 1U);
+    const nlohmann::json& message = errors.front();
+    ASSERT_TRUE(message.contains("MessageId"));
+    const auto* id = message.at("MessageId").get_ptr<const std::string*>();
+    ASSERT_NE(id, nullptr);
+    EXPECT_TRUE(id->ends_with(messageId)) << *id;
+    ASSERT_TRUE(message.contains("MessageArgs"));
+    EXPECT_EQ(message.at("MessageArgs"), args);
+}
+
+void expectMissingField(std::string_view type, const nlohmann::json& value,
+                        const std::string& field)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    ASSERT_FALSE(checkFanCreate(response->res, type, "New", value)) << field;
+    EXPECT_EQ(response->res.result(), boost::beast::http::status::bad_request);
+    expectFanError(response->res.jsonValue, ".PropertyMissing",
+                   {"Oem/OpenBmc/Fan/" + std::string(type) + "/New/" + field});
+}
+
+void expectTypeError(std::string_view type, const nlohmann::json& value,
+                     const std::string& field, std::string_view invalidValue)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    ASSERT_FALSE(checkFanCreate(response->res, type, "New", value));
+    EXPECT_EQ(response->res.result(), boost::beast::http::status::bad_request);
+    expectFanError(response->res.jsonValue, ".PropertyValueTypeError",
+                   {invalidValue,
+                    "Oem/OpenBmc/Fan/" + std::string(type) + "/New/" + field});
+}
+
+void checkRequiredFields(std::string_view type, const nlohmann::json& value)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    ASSERT_TRUE(checkFanCreate(response->res, type, "New", value));
+    for (auto it = value.begin(); it != value.end(); ++it)
+    {
+        auto incomplete = value;
+        incomplete.erase(it.key());
+        expectMissingField(type, incomplete, it.key());
+    }
+}
+
+TEST(FanCreate, ZoneAcceptsZeroAndNeedsChassisLink)
+{
+    nlohmann::json zone = {
+        {"Chassis", {{"@odata.id", "/redfish/v1/Chassis/B"}}},
+        {"FailSafePercent", 0},
+        {"MinThermalOutput", 0}};
+    checkRequiredFields("FanZones", zone);
+    zone["Chassis"].erase("@odata.id");
+    expectMissingField("FanZones", zone, "Chassis/@odata.id");
+    zone["Chassis"] = nullptr;
+    expectTypeError("FanZones", zone, "Chassis", "null");
+}
+
+TEST(FanCreate, RequiresPidFieldsAndAllZoneLinks)
+{
+    nlohmann::json pid = {
+        {"Zones",
+         {{{"@odata.id",
+            "/redfish/v1/Managers/bmc/Oem/OpenBmc/Fan/FanZones/Left"}},
+          {{"@odata.id",
+            "/redfish/v1/Managers/bmc/Oem/OpenBmc/Fan/FanZones/Right"}}}},
+        {"Inputs", {"CPU"}},
+        {"PCoefficient", 1},
+        {"ICoefficient", 0},
+        {"FFGainCoefficient", 0},
+        {"FFOffCoefficient", 0},
+        {"ILimitMin", 0},
+        {"ILimitMax", 100},
+        {"OutLimitMin", 0},
+        {"OutLimitMax", 100},
+        {"SlewNeg", 0},
+        {"SlewPos", 0}};
+    checkRequiredFields("PidControllers", pid);
+    pid["Zones"][1].erase("@odata.id");
+    expectMissingField("PidControllers", pid, "Zones/1/@odata.id");
+
+    pid["Zones"][1] = "Right";
+    expectTypeError("PidControllers", pid, "Zones/1", R"("Right")");
+    pid["Zones"] = "Left";
+    expectTypeError("FanControllers", pid, "Zones", R"("Left")");
+}
+
+TEST(FanCreate, RequiresStepwiseFieldsAndAllStepValues)
+{
+    nlohmann::json stepwise = {
+        {"Zones",
+         {{{"@odata.id",
+            "/redfish/v1/Managers/bmc/Oem/OpenBmc/Fan/FanZones/Left"}}}},
+        {"Inputs", {"CPU"}},
+        {"Direction", "Ceiling"},
+        {"NegativeHysteresis", 1},
+        {"PositiveHysteresis", 1},
+        {"Steps",
+         {{{"Output", 50}, {"Target", 60}}, {{"Output", 80}, {"Target", 70}}}}};
+    checkRequiredFields("StepwiseControllers", stepwise);
+    for (const std::string field : {"Output", "Target"})
+    {
+        auto incomplete = stepwise;
+        incomplete["Steps"][1].erase(field);
+        expectMissingField("StepwiseControllers", incomplete,
+                           "Steps/1/" + field);
+    }
+    stepwise["Steps"][1] = 80;
+    expectTypeError("StepwiseControllers", stepwise, "Steps/1", "80");
+}
+
+TEST(FanCreate, AllowsPartialUpdatesAndChecksTheWholeRequest)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    std::optional<std::string> profile;
+    SetPIDValues request(response, {}, profile);
+    dbus::utility::DBusInterfacesMap interfaces;
+    interfaces.emplace_back(pidZoneConfigurationIface,
+                            dbus::utility::DBusPropertiesMap{});
+    request.managedObj.emplace_back(
+        sdbusplus::object_path("/xyz/board/B/Deleted"), interfaces);
+    request.managedObj.emplace_back(
+        sdbusplus::object_path("/xyz/board/B/Zone_0"), std::move(interfaces));
+    nlohmann::json::object_t values;
+    values["Zone 0"] = {{"MinThermalOutput", 30}};
+    values["Deleted"] = nullptr;
+    request.configuration.emplace_back("FanZones", std::move(values));
+    std::vector<SetPIDValues::FanPatch> patches;
+    EXPECT_TRUE(request.prepareFanPatches(patches));
+    EXPECT_EQ(patches.size(), 2U);
+    patches.clear();
+    request.configuration.emplace_back(
+        "PidControllers",
+        nlohmann::json::object_t{{"New", {{"Inputs", {"CPU"}}}}});
+    EXPECT_FALSE(request.prepareFanPatches(patches));
+    // Avoid dispatching writes from the destructor if the check regresses.
+    request.configuration.clear();
+    EXPECT_EQ(response->res.result(), boost::beast::http::status::bad_request);
+}
+
+TEST(FanCreate, RejectsIncompleteZoneBeforeDispatch)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    {
+        std::optional<std::string> profile;
+        SetPIDValues request(response, {}, profile);
+        request.configuration.emplace_back(
+            "FanZones",
+            nlohmann::json::object_t{{"Z", {{"FailSafePercent", 70}}}});
+    }
+    EXPECT_EQ(response->res.result(), boost::beast::http::status::bad_request);
+    expectFanError(response->res.jsonValue, ".PropertyMissing",
+                   {"Oem/OpenBmc/Fan/FanZones/Z/Chassis"});
+}
 
 // PID and fan controllers share an interface, so the class selects the target.
 TEST(FindFanObject, DistinguishesControllerClassAcrossBoards)
@@ -78,20 +239,8 @@ TEST(SetPIDValues, RejectsWrongClassBeforeProfileChange)
         }
         EXPECT_EQ(response->res.result(),
                   boost::beast::http::status::bad_request);
-        const nlohmann::json& body = response->res.jsonValue;
-        const nlohmann::json::json_pointer info("/error/@Message.ExtendedInfo");
-        ASSERT_TRUE(body.contains(info));
-        const nlohmann::json& errors = body.at(info);
-        ASSERT_TRUE(errors.is_array());
-        ASSERT_EQ(errors.size(), 1U);
-        const nlohmann::json& message = errors.front();
-        ASSERT_TRUE(message.contains("MessageId"));
-        const auto* id = message.at("MessageId").get_ptr<const std::string*>();
-        ASSERT_NE(id, nullptr);
-        EXPECT_TRUE(id->ends_with(".PropertyValueNotInList")) << *id;
-        ASSERT_TRUE(message.contains("MessageArgs"));
-        EXPECT_EQ(message.at("MessageArgs"),
-                  nlohmann::json::array({R"("All_Fan")", "FanControllers"}));
+        expectFanError(response->res.jsonValue, ".PropertyValueNotInList",
+                       {R"("All_Fan")", "FanControllers"});
     }
 }
 
