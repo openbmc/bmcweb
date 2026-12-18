@@ -29,7 +29,9 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <format>
 #include <functional>
+#include <initializer_list>
 #include <map>
 #include <memory>
 #include <optional>
@@ -1227,6 +1229,81 @@ struct GetPIDValues : std::enable_shared_from_this<GetPIDValues>
     CompletionValues complete;
 };
 
+inline bool checkFanFields(crow::Response& res, const nlohmann::json& value,
+                           std::string_view path,
+                           std::initializer_list<std::string_view> fields)
+{
+    if (!value.is_object())
+    {
+        messages::propertyValueTypeError(res, value, path);
+        return false;
+    }
+    for (std::string_view field : fields)
+    {
+        if (!value.contains(field))
+        {
+            messages::propertyMissing(res, std::format("{}/{}", path, field));
+            return false;
+        }
+    }
+    return true;
+}
+
+inline bool checkFanItems(crow::Response& res, const nlohmann::json& items,
+                          std::string_view path,
+                          std::initializer_list<std::string_view> fields)
+{
+    if (!items.is_array())
+    {
+        messages::propertyValueTypeError(res, items, path);
+        return false;
+    }
+    for (size_t i = 0; i < items.size(); ++i)
+    {
+        if (!checkFanFields(res, items[i], std::format("{}/{}", path, i),
+                            fields))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+inline bool checkFanCreate(crow::Response& res, std::string_view type,
+                           std::string_view name, const nlohmann::json& value)
+{
+    std::string path = std::format("Oem/OpenBmc/Fan/{}/{}", type, name);
+    if (type == "FanZones")
+    {
+        return checkFanFields(res, value, path,
+                              {"Chassis", "FailSafePercent",
+                               "MinThermalOutput"}) &&
+               checkFanFields(res, value.at("Chassis"), path + "/Chassis",
+                              {"@odata.id"});
+    }
+    if (type == "StepwiseControllers")
+    {
+        if (!checkFanFields(res, value, path,
+                            {"Zones", "Inputs", "Direction", "Steps",
+                             "NegativeHysteresis", "PositiveHysteresis"}) ||
+            !checkFanItems(res, value.at("Steps"), path + "/Steps",
+                           {"Output", "Target"}))
+        {
+            return false;
+        }
+    }
+    else if (!checkFanFields(res, value, path,
+                             {"Zones", "Inputs", "PCoefficient", "ICoefficient",
+                              "FFGainCoefficient", "FFOffCoefficient",
+                              "ILimitMin", "ILimitMax", "OutLimitMin",
+                              "OutLimitMax", "SlewNeg", "SlewPos"}))
+    {
+        return false;
+    }
+    return checkFanItems(res, value.at("Zones"), path + "/Zones",
+                         {"@odata.id"});
+}
+
 struct SetPIDValues : std::enable_shared_from_this<SetPIDValues>
 {
     SetPIDValues(
@@ -1389,6 +1466,13 @@ struct SetPIDValues : std::enable_shared_from_this<SetPIDValues>
                 {
                     messages::propertyValueNotInList(asyncResp->res, name,
                                                      type);
+                    return false;
+                }
+                // Check new records up front to avoid partial writes on missing
+                // fields.
+                if (existing == nullptr &&
+                    !checkFanCreate(asyncResp->res, type, name, value))
+                {
                     return false;
                 }
                 patches.push_back({type, name, value, existing});
