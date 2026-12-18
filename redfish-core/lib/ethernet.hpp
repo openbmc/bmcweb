@@ -1702,7 +1702,7 @@ inline void handleIPv4StaticPatch(
     const std::string& ifaceId,
     std::vector<std::variant<nlohmann::json::object_t, std::nullptr_t>>& input,
     const EthernetInterfaceData& ethData,
-    const std::vector<IPv4AddressData>& ipv4Data,
+    const std::vector<IPv4AddressData>& ipv4Data, bool nextv4DHCPState,
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp)
 {
     std::vector<AddressPatch> addresses;
@@ -1712,9 +1712,11 @@ inline void handleIPv4StaticPatch(
         return;
     }
 
-    // If we're setting the gateway to something new, delete the
-    // existing so we won't conflict
-    if (!ethData.defaultGateway.empty() && ethData.defaultGateway != gatewayOut)
+    // If we're setting the gateway to something new in static mode, delete the
+    // existing so we won't conflict. When DHCPv4 remains enabled, leave the
+    // DHCP-learned default gateway untouched.
+    if (!nextv4DHCPState && !ethData.defaultGateway.empty() &&
+        ethData.defaultGateway != gatewayOut)
     {
         updateIPv4DefaultGateway(ifaceId, "", asyncResp);
     }
@@ -1763,9 +1765,10 @@ inline void handleIPv4StaticPatch(
         }
     }
 
-    // now update to the new gateway.
-    // Default gateway is already empty, so no need to update if we're clearing
-    if (!gatewayOut.empty() && ethData.defaultGateway != gatewayOut)
+    // now update to the new gateway in static mode.
+    // Default gateway is already empty, so no need to update if we're clearing.
+    if (!nextv4DHCPState && !gatewayOut.empty() &&
+        ethData.defaultGateway != gatewayOut)
     {
         updateIPv4DefaultGateway(ifaceId, gatewayOut, asyncResp);
     }
@@ -2470,8 +2473,13 @@ inline void requestEthernetInterfacesRoutes(App& app)
 
                         if (ipv4StaticAddresses)
                         {
+                            bool ipv4Active = translateDhcpEnabledToBool(
+                                ethData.dhcpEnabled, true);
+                            bool nextv4DHCPState =
+                                v4dhcpParms.dhcpv4Enabled.value_or(ipv4Active);
                             handleIPv4StaticPatch(ifaceId, *ipv4StaticAddresses,
-                                                  ethData, ipv4Data, asyncResp);
+                                                  ethData, ipv4Data,
+                                                  nextv4DHCPState, asyncResp);
                         }
 
                         if (staticNameServers)
