@@ -13,6 +13,7 @@
 
 #include <array>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -23,6 +24,111 @@ namespace redfish
 {
 namespace
 {
+
+// PID and fan controllers share an interface, so the class selects the target.
+TEST(FindFanObject, DistinguishesControllerClassAcrossBoards)
+{
+    dbus::utility::ManagedObjectType managed;
+    dbus::utility::DBusInterfacesMap pid = {
+        {pidConfigurationIface, {{"Class", std::string("temp")}}}};
+    dbus::utility::DBusInterfacesMap fan = {
+        {pidConfigurationIface, {{"Class", std::string("fan")}}}};
+    managed.emplace_back(sdbusplus::object_path("/xyz/board/A/All_Fan"), pid);
+
+    const dbus::utility::ManagedObjectType::value_type* entry = nullptr;
+    EXPECT_FALSE(findFanObject(managed, "FanControllers", "All_Fan", entry));
+    EXPECT_TRUE(findFanObject(managed, "FanControllers", "New", entry));
+    EXPECT_EQ(entry, nullptr);
+
+    managed.emplace_back(sdbusplus::object_path("/xyz/board/B/All_Fan"), fan);
+    EXPECT_TRUE(findFanObject(managed, "FanControllers", "All_Fan", entry));
+    EXPECT_EQ(entry, &managed[1]);
+    EXPECT_TRUE(findFanObject(managed, "PidControllers", "All_Fan", entry));
+    EXPECT_EQ(entry, managed.data());
+    std::swap(managed[0], managed[1]);
+    EXPECT_TRUE(findFanObject(managed, "FanControllers", "All_Fan", entry));
+    EXPECT_EQ(entry, managed.data());
+    EXPECT_TRUE(findFanObject(managed, "PidControllers", "All_Fan", entry));
+    EXPECT_EQ(entry, &managed[1]);
+
+    managed.emplace_back(sdbusplus::object_path("/xyz/board/C/All_Fan"), fan);
+    EXPECT_FALSE(findFanObject(managed, "FanControllers", "All_Fan", entry));
+    managed.back().second.front().second.clear();
+    EXPECT_FALSE(findFanObject(managed, "FanControllers", "All_Fan", entry));
+    managed.back().second.front().second.emplace_back("Class", true);
+    EXPECT_FALSE(findFanObject(managed, "FanControllers", "All_Fan", entry));
+}
+
+// Check the target before the profile to avoid a partial update on a bad match.
+TEST(SetPIDValues, RejectsWrongClassBeforeProfileChange)
+{
+    for (const nlohmann::json& value :
+         {nlohmann::json(nullptr), nlohmann::json{{"PCoefficient", 2}}})
+    {
+        auto response = std::make_shared<bmcweb::AsyncResp>();
+        {
+            std::optional<std::string> profile = "Performance";
+            SetPIDValues request(response, {}, profile);
+            request.configuration.emplace_back(
+                "FanControllers", nlohmann::json::object_t{{"All_Fan", value}});
+            dbus::utility::DBusInterfacesMap pid = {
+                {pidConfigurationIface, {{"Class", std::string("temp")}}}};
+            request.managedObj.emplace_back(
+                sdbusplus::object_path("/xyz/board/A/All_Fan"), std::move(pid));
+        }
+        EXPECT_EQ(response->res.result(),
+                  boost::beast::http::status::bad_request);
+        const nlohmann::json& body = response->res.jsonValue;
+        const nlohmann::json::json_pointer info("/error/@Message.ExtendedInfo");
+        ASSERT_TRUE(body.contains(info));
+        const nlohmann::json& errors = body.at(info);
+        ASSERT_TRUE(errors.is_array());
+        ASSERT_EQ(errors.size(), 1U);
+        const nlohmann::json& message = errors.front();
+        ASSERT_TRUE(message.contains("MessageId"));
+        const auto* id = message.at("MessageId").get_ptr<const std::string*>();
+        ASSERT_NE(id, nullptr);
+        EXPECT_TRUE(id->ends_with(".PropertyValueNotInList")) << *id;
+        ASSERT_TRUE(message.contains("MessageArgs"));
+        EXPECT_EQ(message.at("MessageArgs"),
+                  nlohmann::json::array({R"("All_Fan")", "FanControllers"}));
+    }
+}
+
+TEST(FindZoneChassis, AControllerCannotStandInForAZone)
+{
+    dbus::utility::ManagedObjectType managed;
+    dbus::utility::DBusInterfacesMap interfaces;
+    interfaces.emplace_back(pidConfigurationIface,
+                            dbus::utility::DBusPropertiesMap{});
+    managed.emplace_back(sdbusplus::object_path("/xyz/board/Chassis0/CPU"),
+                         std::move(interfaces));
+
+    std::string chassis;
+    EXPECT_FALSE(findZoneChassis(managed, "CPU", chassis));
+    EXPECT_TRUE(chassis.empty());
+}
+
+TEST(FindZoneChassis, ControllerUsesBoardExposingTheZone)
+{
+    dbus::utility::ManagedObjectType managed;
+    dbus::utility::DBusInterfacesMap interfaces;
+    interfaces.emplace_back(pidZoneConfigurationIface,
+                            dbus::utility::DBusPropertiesMap{});
+    managed.emplace_back(sdbusplus::object_path("/xyz/board/Chassis0/Zone_0"),
+                         std::move(interfaces));
+
+    std::string chassis;
+    ASSERT_TRUE(findZoneChassis(managed, "Zone 0", chassis));
+    EXPECT_EQ(chassis, "/xyz/board/Chassis0");
+
+    dbus::utility::DBusInterfacesMap duplicate;
+    duplicate.emplace_back(pidZoneConfigurationIface,
+                           dbus::utility::DBusPropertiesMap{});
+    managed.emplace_back(sdbusplus::object_path("/xyz/board/Chassis1/Zone_0"),
+                         std::move(duplicate));
+    EXPECT_FALSE(findZoneChassis(managed, "Zone 0", chassis));
+}
 
 TEST(AfterAsyncPopulatePid, ErrorCodeReturnsInternalError)
 {
