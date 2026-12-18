@@ -523,33 +523,54 @@ enum class CreatePIDRet
     patch
 };
 
-inline const dbus::utility::ManagedObjectType::value_type* findChassis(
-    const dbus::utility::ManagedObjectType& managedObj, std::string_view value,
-    std::string& chassis)
+inline const char* getFanConfigInterface(std::string_view type)
 {
-    BMCWEB_LOG_DEBUG("Find Chassis: {}", value);
-
-    std::string escaped(value);
-    std::ranges::replace(escaped, ' ', '_');
-    escaped = "/" + escaped;
-    auto it = std::ranges::find_if(managedObj, [&escaped](const auto& obj) {
-        if (obj.first.str.ends_with(escaped))
-        {
-            BMCWEB_LOG_DEBUG("Matched {}", obj.first.str);
-            return true;
-        }
-        return false;
-    });
-
-    if (it == managedObj.end())
+    if (type == "FanZones")
     {
-        return nullptr;
+        return pidZoneConfigurationIface;
     }
-    // /xyz/openbmc_project/inventory/system/chassis/<chassis-name>
-    sdbusplus::object_path path(it->first.str);
-    chassis = path.filename();
+    if (type == "StepwiseControllers")
+    {
+        return stepwiseConfigurationIface;
+    }
+    return pidConfigurationIface;
+}
 
-    return &(*it);
+inline const dbus::utility::ManagedObjectType::value_type* findFanObject(
+    const dbus::utility::ManagedObjectType& objects, std::string_view type,
+    std::string_view name)
+{
+    std::string escaped(name);
+    std::ranges::replace(escaped, ' ', '_');
+    std::string_view iface = getFanConfigInterface(type);
+    for (const auto& object : objects)
+    {
+        if (object.first.filename() != escaped)
+        {
+            continue;
+        }
+        for (const auto& [interface, properties] : object.second)
+        {
+            if (interface == iface)
+            {
+                return &object;
+            }
+        }
+    }
+    return nullptr;
+}
+
+inline bool findZoneChassis(const dbus::utility::ManagedObjectType& managedObj,
+                            std::string_view zone, std::string& chassis)
+{
+    const auto* entry = findFanObject(managedObj, "FanZones", zone);
+    if (entry == nullptr)
+    {
+        return false;
+    }
+    // Use the parent because the board exposes AddObject for its zones.
+    chassis = entry->first.parent_path().str;
+    return true;
 }
 
 inline bool getZonesFromJsonReq(
@@ -653,7 +674,7 @@ inline CreatePIDRet createPidInterface(
     {
         // if we aren't creating a new object, we should be able to find it on
         // d-bus
-        managedItem = findChassis(managedObj, name, chassis);
+        managedItem = findFanObject(managedObj, type, name);
         if (managedItem == nullptr)
         {
             BMCWEB_LOG_ERROR("Failed to get chassis from config patch");
@@ -775,13 +796,11 @@ inline CreatePIDRet createPidInterface(
                 BMCWEB_LOG_ERROR("Illegal Zones");
                 return CreatePIDRet::fail;
             }
-            if (chassis.empty() &&
-                findChassis(managedObj, zonesStr[0], chassis) == nullptr)
+            if (createNewObject &&
+                !findZoneChassis(managedObj, zonesStr.front(), chassis))
             {
-                BMCWEB_LOG_ERROR("Failed to get chassis from config patch");
-                messages::invalidObject(
-                    response->res,
-                    boost::urls::format("/redfish/v1/Chassis/{}", chassis));
+                messages::propertyValueNotInList(response->res,
+                                                 zonesStr.front(), "Zones");
                 return CreatePIDRet::fail;
             }
             output.emplace_back("Zones", std::move(zonesStr));
@@ -944,13 +963,11 @@ inline CreatePIDRet createPidInterface(
                 BMCWEB_LOG_ERROR("Illegal Zones");
                 return CreatePIDRet::fail;
             }
-            if (chassis.empty() &&
-                findChassis(managedObj, zonesStrs[0], chassis) == nullptr)
+            if (createNewObject &&
+                !findZoneChassis(managedObj, zonesStrs.front(), chassis))
             {
-                BMCWEB_LOG_ERROR("Failed to get chassis from config patch");
-                messages::invalidObject(
-                    response->res,
-                    boost::urls::format("/redfish/v1/Chassis/{}", chassis));
+                messages::propertyValueNotInList(response->res,
+                                                 zonesStrs.front(), "Zones");
                 return CreatePIDRet::fail;
             }
             output.emplace_back("Zones", std::move(zonesStrs));
@@ -1363,65 +1380,10 @@ struct SetPIDValues : std::enable_shared_from_this<SetPIDValues>
 
             for (auto& [name, value] : *container)
             {
-                std::string dbusObjName = name;
-                std::ranges::replace(dbusObjName, ' ', '_');
-                BMCWEB_LOG_DEBUG("looking for {}", name);
-
-                auto pathItr = std::ranges::find_if(
-                    managedObj, [&dbusObjName](const auto& obj) {
-                        return obj.first.filename() == dbusObjName;
-                    });
+                const auto* existing = findFanObject(managedObj, type, name);
+                bool createNewObject = existing == nullptr;
                 dbus::utility::DBusPropertiesMap output;
-
-                output.reserve(16); // The pid interface length
-
-                // determines if we're patching entity-manager or
-                // creating a new object
-                bool createNewObject = (pathItr == managedObj.end());
-                BMCWEB_LOG_DEBUG("Found = {}", !createNewObject);
-
-                std::string iface;
-                if (!createNewObject)
-                {
-                    bool findInterface = false;
-                    for (const auto& interface : pathItr->second)
-                    {
-                        if (interface.first == pidConfigurationIface)
-                        {
-                            if (type == "PidControllers" ||
-                                type == "FanControllers")
-                            {
-                                iface = pidConfigurationIface;
-                                findInterface = true;
-                                break;
-                            }
-                        }
-                        else if (interface.first == pidZoneConfigurationIface)
-                        {
-                            if (type == "FanZones")
-                            {
-                                iface = pidZoneConfigurationIface;
-                                findInterface = true;
-                                break;
-                            }
-                        }
-                        else if (interface.first == stepwiseConfigurationIface)
-                        {
-                            if (type == "StepwiseControllers")
-                            {
-                                iface = stepwiseConfigurationIface;
-                                findInterface = true;
-                                break;
-                            }
-                        }
-                    }
-
-                    // create new object if interface not found
-                    if (!findInterface)
-                    {
-                        createNewObject = true;
-                    }
-                }
+                output.reserve(16);
 
                 if (createNewObject && value == nullptr)
                 {
@@ -1432,9 +1394,9 @@ struct SetPIDValues : std::enable_shared_from_this<SetPIDValues>
                 }
 
                 std::string path;
-                if (pathItr != managedObj.end())
+                if (existing != nullptr)
                 {
-                    path = pathItr->first.str;
+                    path = existing->first.str;
                 }
 
                 BMCWEB_LOG_DEBUG("Create new = {}", createNewObject);
@@ -1483,8 +1445,9 @@ struct SetPIDValues : std::enable_shared_from_this<SetPIDValues>
                                 messages::success(response->res);
                             },
                             "xyz.openbmc_project.EntityManager", path,
-                            "org.freedesktop.DBus.Properties", "Set", iface,
-                            property.first, property.second);
+                            "org.freedesktop.DBus.Properties", "Set",
+                            getFanConfigInterface(type), property.first,
+                            property.second);
                     }
                 }
                 else
@@ -1499,7 +1462,9 @@ struct SetPIDValues : std::enable_shared_from_this<SetPIDValues>
                     bool foundChassis = false;
                     for (const auto& obj : managedObj)
                     {
-                        if (obj.first.filename() == chassis)
+                        if ((type == "FanZones" &&
+                             obj.first.filename() == chassis) ||
+                            obj.first.str == chassis)
                         {
                             chassis = obj.first.str;
                             foundChassis = true;

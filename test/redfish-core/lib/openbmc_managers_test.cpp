@@ -24,6 +24,34 @@ namespace redfish
 namespace
 {
 
+TEST(FindZoneChassis, AControllerCannotStandInForAZone)
+{
+    dbus::utility::ManagedObjectType managed;
+    dbus::utility::DBusInterfacesMap interfaces;
+    interfaces.emplace_back(pidConfigurationIface,
+                            dbus::utility::DBusPropertiesMap{});
+    managed.emplace_back(sdbusplus::object_path("/xyz/board/Chassis0/CPU"),
+                         std::move(interfaces));
+
+    std::string chassis;
+    EXPECT_FALSE(findZoneChassis(managed, "CPU", chassis));
+    EXPECT_TRUE(chassis.empty());
+}
+
+TEST(FindZoneChassis, ControllerUsesBoardExposingTheZone)
+{
+    dbus::utility::ManagedObjectType managed;
+    dbus::utility::DBusInterfacesMap interfaces;
+    interfaces.emplace_back(pidZoneConfigurationIface,
+                            dbus::utility::DBusPropertiesMap{});
+    managed.emplace_back(sdbusplus::object_path("/xyz/board/Chassis0/Zone_0"),
+                         std::move(interfaces));
+
+    std::string chassis;
+    ASSERT_TRUE(findZoneChassis(managed, "Zone 0", chassis));
+    EXPECT_EQ(chassis, "/xyz/board/Chassis0");
+}
+
 TEST(AfterAsyncPopulatePid, ErrorCodeReturnsInternalError)
 {
     auto asyncResp = std::make_shared<bmcweb::AsyncResp>();
