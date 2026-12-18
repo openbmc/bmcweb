@@ -1,0 +1,11 @@
+Code-Review+2: Gunnar Mills <gunnar@gmills.xyz>
+Code-Review+1: Harshit Aghera <haghera@nvidia.com>
+Verified+1: OpenBMC CI <openbmcbump-ci@yahoo.com>
+Code-Review+1: Alexander <alexander.hansen@9elements.com>
+Submitted-by: Jagpal S Gill <paligill@gmail.com>
+Submitted-at: Fri, 18 Dec 2026 22:39:16 +0000
+Reviewed-on: https://gerrit.openbmc.org/c/openbmc/bmcweb/+/97458
+Comments-Total: 6
+Comments-Unresolved: 1
+Project: openbmc/bmcweb
+Branch: refs/heads/master
