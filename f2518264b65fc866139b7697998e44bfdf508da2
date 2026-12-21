@@ -16,6 +16,23 @@
       "message": "Can we stop ignoring EBADR in the four new callbacks? GetAssociatedSubTreePaths already returns an empty list when the association is absent.\nEBADR can indicate a mapper failure such as UnknownMethod or UnknownObject, ignoring it can make a failed lookup look like a successful GET with no power links.\n\nCan we add two tests for afterGetChassisPoweredBy(): an empty mapper result returns 200 with no power links, and EBADR returns 500 instead of 200?\n\nI think that breaks this impl.",
       "revId": "f2518264b65fc866139b7697998e44bfdf508da2",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "047463d0_12a9bb41",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1002885
+      },
+      "writtenOn": "2026-12-21T07:45:58Z",
+      "side": 1,
+      "message": "Q: Shall we also update `docs/Redfish.md`?",
+      "revId": "f2518264b65fc866139b7697998e44bfdf508da2",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
