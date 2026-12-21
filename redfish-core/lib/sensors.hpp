@@ -540,6 +540,165 @@ inline void objectInterfacesToJson(
     BMCWEB_LOG_DEBUG("Added sensor {}", sensorName);
 }
 
+inline void afterGetFanRedundancyProperties(
+    const std::string& path,
+    const std::shared_ptr<SensorsAsyncResp>& sensorsAsyncResp,
+    const boost::system::error_code& ec,
+    const dbus::utility::DBusPropertiesMap& ret)
+{
+    if (ec)
+    {
+        return; // don't have to have this interface
+    }
+
+    const uint8_t* allowedFailures = nullptr;
+    const std::vector<std::string>* collection = nullptr;
+    const std::string* status = nullptr;
+
+    const bool success = sdbusplus::unpackPropertiesNoThrow(
+        dbus_utils::UnpackErrorPrinter(), ret, "AllowedFailures",
+        allowedFailures, "Collection", collection, "Status", status);
+
+    if (!success)
+    {
+        messages::internalError(sensorsAsyncResp->asyncResp->res);
+        return;
+    }
+
+    if (allowedFailures == nullptr || collection == nullptr ||
+        status == nullptr)
+    {
+        BMCWEB_LOG_ERROR("Invalid redundancy interface");
+        messages::internalError(sensorsAsyncResp->asyncResp->res);
+        return;
+    }
+
+    sdbusplus::object_path objectPath(path);
+    std::string name = objectPath.filename();
+    if (name.empty())
+    {
+        // this should be impossible
+        messages::internalError(sensorsAsyncResp->asyncResp->res);
+        return;
+    }
+    std::ranges::replace(name, '_', ' ');
+
+    resource::Health health = resource::Health::Critical;
+
+    if (status->ends_with("Full"))
+    {
+        health = resource::Health::OK;
+    }
+    else if (status->ends_with("Degraded"))
+    {
+        health = resource::Health::Warning;
+    }
+    nlohmann::json::array_t redfishCollection;
+    const auto& fanRedfish = sensorsAsyncResp->asyncResp->res.jsonValue["Fans"];
+    for (const std::string& item : *collection)
+    {
+        sdbusplus::object_path itemPath(item);
+        std::string itemName = itemPath.filename();
+        if (itemName.empty())
+        {
+            continue;
+        }
+        /*
+        todo(ed): merge patch that fixes the names
+        std::replace(itemName.begin(), itemName.end(), '_', ' ');*/
+        auto schemaItem = std::ranges::find_if(
+            fanRedfish, [itemName](const nlohmann::json& fan) {
+                return fan["Name"] == itemName;
+            });
+        if (schemaItem != fanRedfish.end())
+        {
+            nlohmann::json::object_t collectionId;
+            collectionId["@odata.id"] = (*schemaItem)["@odata.id"];
+            redfishCollection.emplace_back(std::move(collectionId));
+        }
+        else
+        {
+            BMCWEB_LOG_ERROR("failed to find fan in schema");
+            messages::internalError(sensorsAsyncResp->asyncResp->res);
+            return;
+        }
+    }
+
+    size_t minNumNeeded =
+        collection->empty() ? 0 : collection->size() - *allowedFailures;
+    nlohmann::json& jResp =
+        sensorsAsyncResp->asyncResp->res.jsonValue["Redundancy"];
+
+    nlohmann::json::object_t redundancy;
+    boost::urls::url url = boost::urls::format(
+        "/redfish/v1/Chassis/{}/{}", sensorsAsyncResp->chassisId,
+        sensorsAsyncResp->chassisSubNode);
+    url.set_fragment(("/Redundancy"_json_pointer / jResp.size()).to_string());
+    redundancy["@odata.id"] = std::move(url);
+    redundancy["@odata.type"] = "#Redundancy.v1_3_2.Redundancy";
+    redundancy["MinNumNeeded"] = minNumNeeded;
+    redundancy["Mode"] = redundancy::RedundancyType::NPlusM;
+    redundancy["Name"] = name;
+    redundancy["RedundancySet"] = redfishCollection;
+    redundancy["Status"]["Health"] = health;
+    redundancy["Status"]["State"] = resource::State::Enabled;
+
+    jResp.emplace_back(std::move(redundancy));
+}
+
+inline void afterGetFanRedundancyAssociation(
+    const std::string& path, const std::string& owner,
+    const std::shared_ptr<SensorsAsyncResp>& sensorsAsyncResp,
+    const boost::system::error_code& ec,
+    const dbus::utility::MapperEndPoints& endpoints)
+{
+    if (ec)
+    {
+        return; // can't identify the chassis without the association
+    }
+
+    auto found = std::ranges::find_if(
+        endpoints, [sensorsAsyncResp](const std::string& entry) {
+            return entry.contains(sensorsAsyncResp->chassisId);
+        });
+
+    if (found == endpoints.end())
+    {
+        return;
+    }
+    dbus::utility::getAllProperties(
+        *crow::connections::systemBus, owner, path,
+        "xyz.openbmc_project.Control.FanRedundancy",
+        std::bind_front(afterGetFanRedundancyProperties, path,
+                        sensorsAsyncResp));
+}
+
+inline void afterGetFanRedundancySubTree(
+    const std::shared_ptr<SensorsAsyncResp>& sensorsAsyncResp,
+    const boost::system::error_code& ec,
+    const dbus::utility::MapperGetSubTreeResponse& resp)
+{
+    if (ec)
+    {
+        return; // don't have to have this interface
+    }
+    for (const std::pair<std::string, dbus::utility::MapperServiceMap>&
+             pathPair : resp)
+    {
+        const std::string& path = pathPair.first;
+        const dbus::utility::MapperServiceMap& objDict = pathPair.second;
+        if (objDict.empty())
+        {
+            continue; // this should be impossible
+        }
+
+        const std::string& owner = objDict.begin()->first;
+        dbus::utility::getAssociationEndPoints(
+            path + "/chassis", std::bind_front(afterGetFanRedundancyAssociation,
+                                               path, owner, sensorsAsyncResp));
+    }
+}
+
 inline void populateFanRedundancy(
     const std::shared_ptr<SensorsAsyncResp>& sensorsAsyncResp)
 {
@@ -547,184 +706,7 @@ inline void populateFanRedundancy(
         "xyz.openbmc_project.Control.FanRedundancy"};
     dbus::utility::getSubTree(
         "/xyz/openbmc_project/control", 2, interfaces,
-        // ast-grep-ignore: long-lambda
-        [sensorsAsyncResp](
-            const boost::system::error_code& ec,
-            const dbus::utility::MapperGetSubTreeResponse& resp) {
-            if (ec)
-            {
-                return; // don't have to have this interface
-            }
-            for (const std::pair<std::string, dbus::utility::MapperServiceMap>&
-                     pathPair : resp)
-            {
-                const std::string& path = pathPair.first;
-                const dbus::utility::MapperServiceMap& objDict =
-                    pathPair.second;
-                if (objDict.empty())
-                {
-                    continue; // this should be impossible
-                }
-
-                const std::string& owner = objDict.begin()->first;
-                dbus::utility::getAssociationEndPoints(
-                    path + "/chassis",
-                    // ast-grep-ignore: long-lambda
-                    [path, owner, sensorsAsyncResp](
-                        const boost::system::error_code& ec2,
-                        const dbus::utility::MapperEndPoints& endpoints) {
-                        if (ec2)
-                        {
-                            return; // if they don't have an association we
-                                    // can't tell what chassis is
-                        }
-                        auto found = std::ranges::find_if(
-                            endpoints,
-                            [sensorsAsyncResp](const std::string& entry) {
-                                return entry.contains(
-                                    sensorsAsyncResp->chassisId);
-                            });
-
-                        if (found == endpoints.end())
-                        {
-                            return;
-                        }
-                        dbus::utility::getAllProperties(
-                            *crow::connections::systemBus, owner, path,
-                            "xyz.openbmc_project.Control.FanRedundancy",
-                            // ast-grep-ignore: long-lambda
-                            [path, sensorsAsyncResp](
-                                const boost::system::error_code& ec3,
-                                const dbus::utility::DBusPropertiesMap& ret) {
-                                if (ec3)
-                                {
-                                    return; // don't have to have this
-                                            // interface
-                                }
-
-                                const uint8_t* allowedFailures = nullptr;
-                                const std::vector<std::string>* collection =
-                                    nullptr;
-                                const std::string* status = nullptr;
-
-                                const bool success =
-                                    sdbusplus::unpackPropertiesNoThrow(
-                                        dbus_utils::UnpackErrorPrinter(), ret,
-                                        "AllowedFailures", allowedFailures,
-                                        "Collection", collection, "Status",
-                                        status);
-
-                                if (!success)
-                                {
-                                    messages::internalError(
-                                        sensorsAsyncResp->asyncResp->res);
-                                    return;
-                                }
-
-                                if (allowedFailures == nullptr ||
-                                    collection == nullptr || status == nullptr)
-                                {
-                                    BMCWEB_LOG_ERROR(
-                                        "Invalid redundancy interface");
-                                    messages::internalError(
-                                        sensorsAsyncResp->asyncResp->res);
-                                    return;
-                                }
-
-                                sdbusplus::object_path objectPath(path);
-                                std::string name = objectPath.filename();
-                                if (name.empty())
-                                {
-                                    // this should be impossible
-                                    messages::internalError(
-                                        sensorsAsyncResp->asyncResp->res);
-                                    return;
-                                }
-                                std::ranges::replace(name, '_', ' ');
-
-                                resource::Health health =
-                                    resource::Health::Critical;
-
-                                if (status->ends_with("Full"))
-                                {
-                                    health = resource::Health::OK;
-                                }
-                                else if (status->ends_with("Degraded"))
-                                {
-                                    health = resource::Health::Warning;
-                                }
-                                nlohmann::json::array_t redfishCollection;
-                                const auto& fanRedfish =
-                                    sensorsAsyncResp->asyncResp->res
-                                        .jsonValue["Fans"];
-                                for (const std::string& item : *collection)
-                                {
-                                    sdbusplus::object_path itemPath(item);
-                                    std::string itemName = itemPath.filename();
-                                    if (itemName.empty())
-                                    {
-                                        continue;
-                                    }
-                                    /*
-                                    todo(ed): merge patch that fixes the names
-                                    std::replace(itemName.begin(),
-                                                 itemName.end(), '_', ' ');*/
-                                    auto schemaItem = std::ranges::find_if(
-                                        fanRedfish,
-                                        [itemName](const nlohmann::json& fan) {
-                                            return fan["Name"] == itemName;
-                                        });
-                                    if (schemaItem != fanRedfish.end())
-                                    {
-                                        nlohmann::json::object_t collectionId;
-                                        collectionId["@odata.id"] =
-                                            (*schemaItem)["@odata.id"];
-                                        redfishCollection.emplace_back(
-                                            std::move(collectionId));
-                                    }
-                                    else
-                                    {
-                                        BMCWEB_LOG_ERROR(
-                                            "failed to find fan in schema");
-                                        messages::internalError(
-                                            sensorsAsyncResp->asyncResp->res);
-                                        return;
-                                    }
-                                }
-
-                                size_t minNumNeeded =
-                                    collection->empty()
-                                        ? 0
-                                        : collection->size() - *allowedFailures;
-                                nlohmann::json& jResp =
-                                    sensorsAsyncResp->asyncResp->res
-                                        .jsonValue["Redundancy"];
-
-                                nlohmann::json::object_t redundancy;
-                                boost::urls::url url = boost::urls::format(
-                                    "/redfish/v1/Chassis/{}/{}",
-                                    sensorsAsyncResp->chassisId,
-                                    sensorsAsyncResp->chassisSubNode);
-                                url.set_fragment(
-                                    ("/Redundancy"_json_pointer / jResp.size())
-                                        .to_string());
-                                redundancy["@odata.id"] = std::move(url);
-                                redundancy["@odata.type"] =
-                                    "#Redundancy.v1_3_2.Redundancy";
-                                redundancy["MinNumNeeded"] = minNumNeeded;
-                                redundancy["Mode"] =
-                                    redundancy::RedundancyType::NPlusM;
-                                redundancy["Name"] = name;
-                                redundancy["RedundancySet"] = redfishCollection;
-                                redundancy["Status"]["Health"] = health;
-                                redundancy["Status"]["State"] =
-                                    resource::State::Enabled;
-
-                                jResp.emplace_back(std::move(redundancy));
-                            });
-                    });
-            }
-        });
+        std::bind_front(afterGetFanRedundancySubTree, sensorsAsyncResp));
 }
 
 inline void sortJSONResponse(
