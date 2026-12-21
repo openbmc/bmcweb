@@ -117,6 +117,7 @@ struct EthernetInterfaceData
     bool dnsv4Enabled;
     bool dnsv6Enabled;
     bool domainv4Enabled;
+    bool gatewayv4Enabled = true;
     bool domainv6Enabled;
     bool ntpv4Enabled;
     bool ntpv6Enabled;
@@ -144,6 +145,7 @@ struct DHCPParameters
     std::optional<bool> useDnsServers;
     std::optional<bool> useNtpServers;
     std::optional<bool> useDomainName;
+    std::optional<bool> useGateway;
     std::optional<std::string> dhcpv6OperatingMode;
 };
 
@@ -442,6 +444,15 @@ inline bool extractEthernetInterfaceData(
                             if (domainEnabled != nullptr)
                             {
                                 ethData.domainv4Enabled = *domainEnabled;
+                            }
+                        }
+                        else if (propertyPair.first == "GatewayEnabled")
+                        {
+                            const bool* gatewayEnabled =
+                                std::get_if<bool>(&propertyPair.second);
+                            if (gatewayEnabled != nullptr)
+                            {
+                                ethData.gatewayv4Enabled = *gatewayEnabled;
                             }
                         }
                         else if (propertyPair.first == "NTPEnabled")
@@ -1484,6 +1495,12 @@ inline void handleDHCPPatch(
     BMCWEB_LOG_DEBUG("set DomainEnabled...");
     setDHCPConfig("DomainEnabled", nextUsev4Domain, asyncResp, ifaceId,
                   NetworkType::dhcp4);
+    if (v4dhcpParms.useGateway)
+    {
+        BMCWEB_LOG_DEBUG("set GatewayEnabled...");
+        setDHCPConfig("GatewayEnabled", *v4dhcpParms.useGateway, asyncResp,
+                      ifaceId, NetworkType::dhcp4);
+    }
     BMCWEB_LOG_DEBUG("set DNSEnabled for dhcp6...");
     setDHCPConfig("DNSEnabled", nextDNSv6, asyncResp, ifaceId,
                   NetworkType::dhcp6);
@@ -1924,6 +1941,7 @@ inline void parseInterfaceData(
     jsonResponse["DHCPv4"]["UseNTPServers"] = ethData.ntpv4Enabled;
     jsonResponse["DHCPv4"]["UseDNSServers"] = ethData.dnsv4Enabled;
     jsonResponse["DHCPv4"]["UseDomainName"] = ethData.domainv4Enabled;
+    jsonResponse["DHCPv4"]["UseGateway"] = ethData.gatewayv4Enabled;
     jsonResponse["DHCPv6"]["OperatingMode"] =
         translateDhcpEnabledToBool(ethData.dhcpEnabled, false)
             ? "Enabled"
@@ -2381,6 +2399,7 @@ inline void requestEthernetInterfacesRoutes(App& app)
                         "DHCPv4/DHCPEnabled", v4dhcpParms.dhcpv4Enabled,   //
                         "DHCPv4/UseDNSServers", v4dhcpParms.useDnsServers, //
                         "DHCPv4/UseDomainName", v4dhcpParms.useDomainName, //
+                        "DHCPv4/UseGateway", v4dhcpParms.useGateway,       //
                         "DHCPv4/UseNTPServers", v4dhcpParms.useNtpServers, //
                         "DHCPv6/OperatingMode",
                         v6dhcpParms.dhcpv6OperatingMode,                   //
