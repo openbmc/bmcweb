@@ -16,6 +16,29 @@
       "message": "CLGTM.",
       "revId": "d502e66f277e2e9ee287c7ffa6e819425ff0a08c",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8587a93f_d510b433",
+        "filename": "redfish-core/include/utils/power_utils.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1002885
+      },
+      "writtenOn": "2026-12-21T07:10:37Z",
+      "side": 1,
+      "message": "Q: Should we also validate `serviceMap.size() \u003d\u003d 1` before accessing the first service?",
+      "range": {
+        "startLine": 44,
+        "startChar": 4,
+        "endLine": 46,
+        "endChar": 1
+      },
+      "revId": "d502e66f277e2e9ee287c7ffa6e819425ff0a08c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
