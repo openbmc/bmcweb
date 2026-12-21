@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "972932e8_81cf9102",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003017
+      },
+      "writtenOn": "2026-12-21T13:15:41Z",
+      "side": 1,
+      "message": "CI failed due to infrastructure issues.",
+      "revId": "ee3f9d1dbcc8cfd488af64c987cc56927fa33550",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
