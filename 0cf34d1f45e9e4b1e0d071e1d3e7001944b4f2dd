@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "30eebbeb_bb7b7bde",
+        "filename": "redfish-core/lib/power_subsystem.hpp",
+        "patchSetId": 5
+      },
+      "lineNbr": 153,
+      "author": {
+        "id": 1002885
+      },
+      "writtenOn": "2026-12-21T07:58:04Z",
+      "side": 1,
+      "message": "Is it guaranteed that the service implementing `Inventory.Item.PowerSupply` also implements both `Inventory.Item` and `Inventory.Decorator.PowerAttributes`?\n\nWhat happens if these interfaces are provided by different services on the same object path?\n\nThere are proposal for such a design.\n\nref:\nhttps://gerrit.openbmc.org/c/openbmc/docs/+/96526",
+      "range": {
+        "startLine": 153,
+        "startChar": 8,
+        "endLine": 153,
+        "endChar": 63
+      },
+      "revId": "0cf34d1f45e9e4b1e0d071e1d3e7001944b4f2dd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
