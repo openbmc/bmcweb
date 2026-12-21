@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0071e019_08bc7418",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003271
+      },
+      "writtenOn": "2026-12-21T12:52:34Z",
+      "side": 1,
+      "message": "\"CI failed due to infrastructure issue (Could not resolve host: gerrit.openbmc.org). Patch verified locally with run-ci (Exit code: 0). Please retrigger CI.\"",
+      "revId": "64501227d33f6be6772df6ed044684314361b165",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
