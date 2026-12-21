@@ -610,6 +610,20 @@ static constexpr std::array registry =
             "None.",
         }},
     MessageEntry{
+        "HpmNotSupported",
+        {
+            "HPM not supported or invalid HPM configuration",
+            "Not supported HPM (%1) or invalid HPM "
+            "configuration (%2) detected",
+            "Critical",
+            2,
+            {
+                "string",
+                "string",
+            },
+            "None.",
+        }},
+    MessageEntry{
         "IPMIWatchdog",
         {
             "Indicates that there is a host watchdog event.",
@@ -2551,6 +2565,7 @@ enum class Index
     systemPowerOffFailed = 189,
     systemPowerOnFailed = 190,
     voltageRegulatorOverheated = 191,
+    hpmNotSupported = 192,
 };
 }; // struct openbmc
 
