@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d74727e1_c2640e4a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1002885
+      },
+      "writtenOn": "2026-12-21T08:13:38Z",
+      "side": 1,
+      "message": "Can we also validate that a D-Bus error other than `InvalidArgs` still returns HTTP 500 with `InternalError`?",
+      "range": {
+        "startLine": 19,
+        "startChar": 0,
+        "endLine": 30,
+        "endChar": 62
+      },
+      "revId": "8d56e12de433843bcf14cf769b1d2826dfe4da9c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
