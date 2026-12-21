@@ -10,7 +10,12 @@
             "Message": "ADDDC Correctable Error.Socket=%1 Channel=%2 DIMM=%3 Rank=%4.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 4,
-            "ParamTypes": ["number", "string", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "string",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -19,7 +24,9 @@
             "Message": "At-Scale Debug service is now connected %1",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -108,7 +115,9 @@
             "Message": "BIOS firmware panic occurred due to %1.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -117,7 +126,9 @@
             "Message": "BIOS firmware recovery occurred due to %1.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -126,7 +137,9 @@
             "Message": "BIOS firmware resiliency error. Error reason: %1.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -135,7 +148,11 @@
             "Message": "Boot Count: %1; Time Stamp Offset: %2 seconds; POST Code: %3",
             "MessageSeverity": "OK",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -144,7 +161,9 @@
             "Message": "BIOS POST Error. Error Code=%1",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["number"],
+            "ParamTypes": [
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -169,7 +188,10 @@
             "Message": "BMC firmware version %1 booted due to %2.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 2,
-            "ParamTypes": ["string", "string"],
+            "ParamTypes": [
+                "string",
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -178,7 +200,9 @@
             "Message": "BMC firmware panic occurred due to %1.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -187,7 +211,9 @@
             "Message": "BMC firmware recovery occurred due to %1.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -196,7 +222,9 @@
             "Message": "BMC firmware resiliency error. Error reason: %1.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -213,7 +241,9 @@
             "Message": "CPLD firmware panic occurred due to %1.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -222,7 +252,9 @@
             "Message": "CPLD firmware recovery occurred due to %1.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -231,7 +263,9 @@
             "Message": "CPLD firmware resiliency error. Error reason: %1.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -240,7 +274,9 @@
             "Message": "CPU Error Occurred: %1.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -249,7 +285,9 @@
             "Message": "CPU %1 Mismatch.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["number"],
+            "ParamTypes": [
+                "number"
+            ],
             "Resolution": "Install the supported CPU.",
             "Severity": "Critical"
         },
@@ -258,7 +296,9 @@
             "Message": "CPU %1 Thermal Trip.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["number"],
+            "ParamTypes": [
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -283,7 +323,9 @@
             "Message": "%1 over temperature and being throttled.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -308,7 +350,9 @@
             "Message": "Drive Error Occurred: %1.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -325,7 +369,9 @@
             "Message": "%1 inserted.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -358,7 +404,9 @@
             "Message": "%1 firmware activation completed successfully.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -367,7 +415,10 @@
             "Message": "%1 firmware activation failed: %2.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 2,
-            "ParamTypes": ["string", "string"],
+            "ParamTypes": [
+                "string",
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -376,7 +427,9 @@
             "Message": "%1 firmware activation started.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -385,7 +438,9 @@
             "Message": "Firmware resiliency error. Error reason: %1.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -394,7 +449,10 @@
             "Message": "%1 firmware update to version %2 completed successfully.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 2,
-            "ParamTypes": ["string", "string"],
+            "ParamTypes": [
+                "string",
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -403,7 +461,11 @@
             "Message": "%1 firmware update to version %2 failed: %3.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 3,
-            "ParamTypes": ["string", "string", "string"],
+            "ParamTypes": [
+                "string",
+                "string",
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -412,7 +474,10 @@
             "Message": "%1 firmware update to version %2 staged successfully.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 2,
-            "ParamTypes": ["string", "string"],
+            "ParamTypes": [
+                "string",
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -421,7 +486,10 @@
             "Message": "%1 firmware update to version %2 started.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 2,
-            "ParamTypes": ["string", "string"],
+            "ParamTypes": [
+                "string",
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -430,7 +498,21 @@
             "Message": "Firmware security violation: %1.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
+            "Resolution": "None.",
+            "Severity": "Critical"
+        },
+        "HpmNotSupported": {
+            "Description": "Indicates that HPM is not supported or invalid HPM configuration detected.",
+            "Message": "Not supported HPM (%1) or invalid HPM configuration (%2) detected",
+            "MessageSeverity": "Critical",
+            "NumberOfArgs": 2,
+            "ParamTypes": [
+                "string",
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -439,7 +521,9 @@
             "Message": "Host Watchdog Event: %1",
             "MessageSeverity": "OK",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -448,7 +532,9 @@
             "Message": "Intel UPI link width reduced to half. Node=%1.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["number"],
+            "ParamTypes": [
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -457,7 +543,9 @@
             "Message": "Intel UPI link width reduced to quarter. Node=%1.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["number"],
+            "ParamTypes": [
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -466,7 +554,9 @@
             "Message": "Invalid username or password attempted on %1.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -475,7 +565,10 @@
             "Message": "Invalid file uploaded to %1: %2.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 2,
-            "ParamTypes": ["string", "string"],
+            "ParamTypes": [
+                "string",
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -484,7 +577,11 @@
             "Message": "%1 %2 with serial number %3 was installed.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 3,
-            "ParamTypes": ["string", "string", "string"],
+            "ParamTypes": [
+                "string",
+                "string",
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -493,7 +590,11 @@
             "Message": "%1 %2 with serial number %3 was removed.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 3,
-            "ParamTypes": ["string", "string", "string"],
+            "ParamTypes": [
+                "string",
+                "string",
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -502,7 +603,9 @@
             "Message": "%1 LAN leash lost.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -511,7 +614,9 @@
             "Message": "%1 LAN leash regained.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -520,7 +625,11 @@
             "Message": "Legacy PCI PERR. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -529,7 +638,11 @@
             "Message": "Legacy PCI SERR. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -538,7 +651,9 @@
             "Message": "Intel ME power sensor auto-configuration failed. Power monitoring, limiting and HW protection features might be unavailable. Failure reason: %1",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "Ensure that Intel ME configuration for power sources is correct.",
             "Severity": "Critical"
         },
@@ -547,7 +662,12 @@
             "Message": "Intel ME power sensor auto-configuration succeeded. Determined sources for domain readings are: DC Power: %1 ; Chassis Power: %2 ; PSU Efficiency: %3 ; Unamanaged power: %4",
             "MessageSeverity": "OK",
             "NumberOfArgs": 4,
-            "ParamTypes": ["string", "string", "string", "string"],
+            "ParamTypes": [
+                "string",
+                "string",
+                "string",
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -556,7 +676,9 @@
             "Message": "Intel ME has detected following issue with Intel Boot Guard: %1",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -589,7 +711,9 @@
             "Message": "Intel ME has performed automatic reset to factory presets due to following reason: %1",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "If error is persistent the Flash device must be replaced.",
             "Severity": "Critical"
         },
@@ -598,7 +722,9 @@
             "Message": "Intel ME has performed automatic reset to factory presets due to following reason: %1",
             "MessageSeverity": "OK",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "If error is persistent the Flash device must be replaced.",
             "Severity": "OK"
         },
@@ -607,7 +733,9 @@
             "Message": "Intel ME has encountered firmware exception. Error code = %1",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "Restore factory presets using Force ME Recovery IPMI command or by doing AC power cycle with Recovery jumper asserted. If this does not clear the issue, reflash the SPI flash. If the issue persists, provide the content of error code to Intel support team for interpretation. (Error codes are not documented because they only provide clues that must be interpreted individually..",
             "Severity": "Warning"
         },
@@ -616,7 +744,9 @@
             "Message": "ME firmware panic occurred due to %1.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -625,7 +755,9 @@
             "Message": "ME firmware recovery occurred due to %1.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -634,7 +766,9 @@
             "Message": "ME firmware resiliency error. Error reason: %1.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -651,7 +785,9 @@
             "Message": "Intel ME has encountered problem during IO to flash device. Reason: %1",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "If flash wear-out protection occurred wait until it expires. Otherwise - flash device must be replaced.",
             "Severity": "Critical"
         },
@@ -660,7 +796,9 @@
             "Message": "Intel ME has encountered problem during IO to flash device. Reason: %1",
             "MessageSeverity": "OK",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "If flash wear-out protection occurred wait until it expires. Otherwise - flash device must be replaced.",
             "Severity": "OK"
         },
@@ -669,7 +807,9 @@
             "Message": "Intel ME has detected invalid flash descriptor region. Following error is detected: %1",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "Flash Descriptor Region must be created correctly.",
             "Severity": "Critical"
         },
@@ -678,7 +818,9 @@
             "Message": "Warning threshold for number of flash operations has been exceeded. Current percentage of write operations capacity: %1",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["number"],
+            "ParamTypes": [
+                "number"
+            ],
             "Resolution": "No immediate repair action needed.",
             "Severity": "Warning"
         },
@@ -703,7 +845,9 @@
             "Message": "Wrong manufacturing configuration detected by Intel ME Firmware. Unable to start operational mode. Reason: %1",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": " If error is persistent the Flash device must be replaced or FW configuration must be updated. Trace logs might be gathered for detailed information.",
             "Severity": "Critical"
         },
@@ -712,7 +856,9 @@
             "Message": "Intel ME has detected MCTP interface failure and it is not functional any more. It may indicate the situation when MCTP was not configured by BIOS or a defect which may need a Host reset to recover from. Details: %1",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "Recovery via CPU Host reset or platform reset. If error is persistent, deep-dive platform-level debugging is required.",
             "Severity": "Critical"
         },
@@ -721,7 +867,9 @@
             "Message": "Intel ME error in Multi-PCH mode: %1",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -730,7 +878,9 @@
             "Message": "Intel ME has detected  PECI over DMI interface failure and it is not functional any more. It may indicate the situation when PECI over DMI was not configured by BIOS or a defect which may require a CPU Host reset to recover from. Details: %1",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "Recovery via CPU Host reset or platform reset. If error is persistent, deep-dive platform-level debugging is required.",
             "Severity": "Critical"
         },
@@ -739,7 +889,9 @@
             "Message": "Intel ME has detected following issue with Intel PTT: %1",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -756,7 +908,9 @@
             "Message": "Intel ME restricted mode information: %1",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -765,7 +919,10 @@
             "Message": "Intel ME has detected SMBus link error. Sensor Bus: %1 , MUX Address: %2 ",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 2,
-            "ParamTypes": ["string", "string"],
+            "ParamTypes": [
+                "string",
+                "string"
+            ],
             "Resolution": "Devices connected to given SMLINK might cause communication corruption. See error code and refer to Intel ME External Interfaces Specification for details.",
             "Severity": "Critical"
         },
@@ -774,7 +931,9 @@
             "Message": "Intel ME has encountered UMA operation error. Details: %1",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "Platform reset when UMA not configured correctly, or when error occurred during normal operation on correctly configured UMA multiple times leading to Intel ME entering Recovery or restricted operational mode.",
             "Severity": "Critical"
         },
@@ -783,7 +942,9 @@
             "Message": "Feature not supported in current segment detected by Intel ME Firmware. Details: %1",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "Proper FW configuration must be updated or use the Flash device with proper FW configuration",
             "Severity": "Critical"
         },
@@ -808,7 +969,12 @@
             "Message": "Memory ECC correctable error. Socket=%1 Channel=%2 DIMM=%3 Rank=%4.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 4,
-            "ParamTypes": ["number", "string", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "string",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -817,7 +983,12 @@
             "Message": "Memory ECC uncorrectable error. Socket=%1 Channel=%2 DIMM=%3 Rank=%4.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 4,
-            "ParamTypes": ["number", "string", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "string",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -826,7 +997,13 @@
             "Message": "Command and Address parity error. Socket=%1 Channel=%2 DIMM=%3 ChannelValid=%4 DIMMValid=%5.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 5,
-            "ParamTypes": ["number", "string", "number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "string",
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -835,7 +1012,13 @@
             "Message": "Memory parity error. Socket=%1 Channel=%2 DIMM=%3 ChannelValid=%4 DIMMValid=%5.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 5,
-            "ParamTypes": ["number", "string", "number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "string",
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -844,7 +1027,10 @@
             "Message": "Memory RAS Configuration Disabled. Error=%1 Mode=%2.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 2,
-            "ParamTypes": ["string", "string"],
+            "ParamTypes": [
+                "string",
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -853,7 +1039,10 @@
             "Message": "Memory RAS Configuration Enabled. Error=%1 Mode=%2.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 2,
-            "ParamTypes": ["string", "string"],
+            "ParamTypes": [
+                "string",
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -862,7 +1051,10 @@
             "Message": "Memory RAS Mode Select Disabled. Prior Mode=%1 Selected Mode=%2.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 2,
-            "ParamTypes": ["string", "string"],
+            "ParamTypes": [
+                "string",
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -871,7 +1063,10 @@
             "Message": "Memory RAS Mode Select Enabled. Prior Mode=%1 Selected Mode=%2.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 2,
-            "ParamTypes": ["string", "string"],
+            "ParamTypes": [
+                "string",
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -880,7 +1075,9 @@
             "Message": "Memory ThermTrip asserted: %1.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -889,7 +1086,13 @@
             "Message": "Mirroring redundancy state degraded. Socket=%1 Channel=%2 DIMM=%3 Pair=%4 Rank=%5.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 5,
-            "ParamTypes": ["number", "string", "number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "string",
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -898,7 +1101,13 @@
             "Message": "Mirroring redundancy state fully redundant. Socket=%1 Channel=%2 DIMM=%3 Pair=%4 Rank=%5.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 5,
-            "ParamTypes": ["number", "string", "number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "string",
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -923,7 +1132,11 @@
             "Message": "PCIe Correctable Advisory Non-fatal Error. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -932,7 +1145,11 @@
             "Message": "PCIe Correctable Bad DLLP. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -941,7 +1158,11 @@
             "Message": "PCIe Correctable Bad TLP. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -950,7 +1171,11 @@
             "Message": "PCIe Correctable Header Log Overflow. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -959,7 +1184,11 @@
             "Message": "PCIe Correctable Internal Error. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -968,7 +1197,11 @@
             "Message": "PCIe Correctable Link BW Changed. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -977,7 +1210,11 @@
             "Message": "PCIe Correctable Receiver Error. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -986,7 +1223,11 @@
             "Message": "PCIe Correctable Replay Num Rollover. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -995,7 +1236,11 @@
             "Message": "PCIe Correctable Replay Timer Timeout. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -1004,7 +1249,11 @@
             "Message": "PCIe Correctable Unspecified AER Error. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -1013,7 +1262,11 @@
             "Message": "PCIe Fatal ACS Violation. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -1022,7 +1275,11 @@
             "Message": "PCIe Fatal Atomic Egress Blocked. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -1031,7 +1288,11 @@
             "Message": "PCIe Fatal Completer Abort. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -1040,7 +1301,11 @@
             "Message": "PCIe Fatal Completion Timeout. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -1049,7 +1314,11 @@
             "Message": "PCIe Fatal Data Link Layer Protocol Error. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -1058,7 +1327,11 @@
             "Message": "PCIe Fatal ECRC Error. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -1067,7 +1340,11 @@
             "Message": "PCIe Fatal Flow Control Protocol Error. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -1076,7 +1353,11 @@
             "Message": "PCIe Fatal MC Blocked TLP Error. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -1085,7 +1366,11 @@
             "Message": "PCIe Fatal Malformed TLP Error. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -1094,7 +1379,11 @@
             "Message": "PCIe Fatal Poisoned TLP Error. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -1103,7 +1392,11 @@
             "Message": "PCIe Fatal Received ERR_NONFATAL Message. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -1112,7 +1405,11 @@
             "Message": "PCIe Fatal Received Fatal Message From Downstream. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -1121,7 +1418,11 @@
             "Message": "PCIe Fatal Receiver Buffer Overflow. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -1130,7 +1431,11 @@
             "Message": "PCIe Fatal Surprise Link Down Error. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -1139,7 +1444,11 @@
             "Message": "PCIe Fatal TLP Prefix Blocked Error. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -1148,7 +1457,11 @@
             "Message": "PCIe Fatal Uncorrectable Internal Error. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -1157,7 +1470,11 @@
             "Message": "PCIe Fatal Unexpected Completion. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -1166,7 +1483,11 @@
             "Message": "PCIe Fatal Unspecified Non-AER Fatal Error. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -1175,21 +1496,25 @@
             "Message": "PCIe Fatal Unsupported Request. Bus=%1 Device=%2 Function=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["number", "number", "number"],
+            "ParamTypes": [
+                "number",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
-        "PowerButtonPressed": {
-            "Description": "Indicates that the power button was pressed.",
-            "Message": "Power Button Pressed.",
+        "PowerButtonLongPressed": {
+            "Description": "Indicates that the power button was long pressed.",
+            "Message": "Power Button Long Pressed.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 0,
             "Resolution": "None.",
             "Severity": "OK"
         },
-        "PowerButtonLongPressed": {
-            "Description": "Indicates that the power button was long pressed.",
-            "Message": "Power Button Long Pressed.",
+        "PowerButtonPressed": {
+            "Description": "Indicates that the power button was pressed.",
+            "Message": "Power Button Pressed.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 0,
             "Resolution": "None.",
@@ -1208,7 +1533,9 @@
             "Message": "Power supply %1 configuration error.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -1217,7 +1544,9 @@
             "Message": "Power supply %1 configuration error recovered.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -1226,7 +1555,9 @@
             "Message": "Power supply %1 failed.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -1235,7 +1566,9 @@
             "Message": "Power supply %1 failure predicted.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -1244,7 +1577,10 @@
             "Message": "Power supply %1 fan %2 failed.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 2,
-            "ParamTypes": ["string", "string"],
+            "ParamTypes": [
+                "string",
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -1253,7 +1589,10 @@
             "Message": "Power supply %1 fan %2 recovered.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 2,
-            "ParamTypes": ["string", "string"],
+            "ParamTypes": [
+                "string",
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -1262,7 +1601,9 @@
             "Message": "Power supply %1 inserted.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -1271,7 +1612,9 @@
             "Message": "Power supply power good failed to assert within %1 milliseconds.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["number"],
+            "ParamTypes": [
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -1280,7 +1623,9 @@
             "Message": "Power supply %1 power lost.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -1289,7 +1634,9 @@
             "Message": "Power supply %1 power restored.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -1298,7 +1645,9 @@
             "Message": "Power supply %1 predicted failure recovered.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -1307,7 +1656,9 @@
             "Message": "Power supply %1 recovered.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -1316,7 +1667,9 @@
             "Message": "Power supply %1 removed.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -1397,7 +1750,9 @@
             "Message": "SEL Entry Added: %1",
             "MessageSeverity": "OK",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -1494,7 +1849,11 @@
             "Message": "%1 sensor crossed a critical high threshold going high. Reading=%2 Threshold=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["string", "number", "number"],
+            "ParamTypes": [
+                "string",
+                "number",
+                "number"
+            ],
             "Resolution": "Check the sensor or subsystem for errors.",
             "Severity": "Critical"
         },
@@ -1503,7 +1862,11 @@
             "Message": "%1 sensor crossed a critical high threshold going low. Reading=%2 Threshold=%3.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 3,
-            "ParamTypes": ["string", "number", "number"],
+            "ParamTypes": [
+                "string",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -1512,7 +1875,11 @@
             "Message": "%1 sensor crossed a critical low threshold going high. Reading=%2 Threshold=%3.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 3,
-            "ParamTypes": ["string", "number", "number"],
+            "ParamTypes": [
+                "string",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -1521,7 +1888,11 @@
             "Message": "%1 sensor crossed a critical low threshold going low. Reading=%2 Threshold=%3.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 3,
-            "ParamTypes": ["string", "number", "number"],
+            "ParamTypes": [
+                "string",
+                "number",
+                "number"
+            ],
             "Resolution": "Check the sensor or subsystem for errors.",
             "Severity": "Critical"
         },
@@ -1530,7 +1901,11 @@
             "Message": "%1 sensor crossed a warning high threshold going high. Reading=%2 Threshold=%3.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 3,
-            "ParamTypes": ["string", "number", "number"],
+            "ParamTypes": [
+                "string",
+                "number",
+                "number"
+            ],
             "Resolution": "Check the sensor or subsystem for errors.",
             "Severity": "Warning"
         },
@@ -1539,7 +1914,11 @@
             "Message": "%1 sensor crossed a warning high threshold going low. Reading=%2 Threshold=%3.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 3,
-            "ParamTypes": ["string", "number", "number"],
+            "ParamTypes": [
+                "string",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -1548,7 +1927,11 @@
             "Message": "%1 sensor crossed a warning low threshold going high. Reading=%2 Threshold=%3.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 3,
-            "ParamTypes": ["string", "number", "number"],
+            "ParamTypes": [
+                "string",
+                "number",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -1557,7 +1940,11 @@
             "Message": "%1 sensor crossed a warning low threshold going low. Reading=%2 Threshold=%3.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 3,
-            "ParamTypes": ["string", "number", "number"],
+            "ParamTypes": [
+                "string",
+                "number",
+                "number"
+            ],
             "Resolution": "Check the sensor or subsystem for errors.",
             "Severity": "Warning"
         },
@@ -1566,7 +1953,9 @@
             "Message": "Service %1 has exited unsuccessfully.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -1575,7 +1964,9 @@
             "Message": "Service %1 has started successfully.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -1584,7 +1975,13 @@
             "Message": "Sparing redundancy state degraded. Socket=%1 Channel=%2 DIMM=%3 Domain=%4 Rank=%5.",
             "MessageSeverity": "Warning",
             "NumberOfArgs": 5,
-            "ParamTypes": ["number", "string", "number", "string", "number"],
+            "ParamTypes": [
+                "number",
+                "string",
+                "number",
+                "string",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Warning"
         },
@@ -1593,7 +1990,13 @@
             "Message": "Sparing redundancy state fully redundant. Socket=%1 Channel=%2 DIMM=%3 Domain=%4 Rank=%5.",
             "MessageSeverity": "OK",
             "NumberOfArgs": 5,
-            "ParamTypes": ["number", "string", "number", "string", "number"],
+            "ParamTypes": [
+                "number",
+                "string",
+                "number",
+                "string",
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "OK"
         },
@@ -1634,7 +2037,9 @@
             "Message": "System power good failed to assert within %1 milliseconds (VR failure).",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["number"],
+            "ParamTypes": [
+                "number"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         },
@@ -1667,7 +2072,9 @@
             "Message": "%1 Voltage Regulator Overheated.",
             "MessageSeverity": "Critical",
             "NumberOfArgs": 1,
-            "ParamTypes": ["string"],
+            "ParamTypes": [
+                "string"
+            ],
             "Resolution": "None.",
             "Severity": "Critical"
         }
