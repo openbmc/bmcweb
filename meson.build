@@ -53,7 +53,9 @@ endif
 # Disable lto when compiling with no optimization
 if (get_option('optimization') == '0')
     add_project_arguments('-fno-lto', language: 'cpp')
-    message('Disabling lto & its supported features as optimization is disabled')
+    message(
+        'Disabling lto & its supported features as optimization is disabled',
+    )
 endif
 
 # Include Directories
@@ -173,7 +175,10 @@ if (get_option('buildtype') != 'plain')
         )
 
         if cxx.has_link_argument('-Wl,--exclude-libs,ALL')
-            add_project_link_arguments('-Wl,--exclude-libs,ALL', language: 'cpp')
+            add_project_link_arguments(
+                '-Wl,--exclude-libs,ALL',
+                language: 'cpp',
+            )
         endif
     endif
 endif
