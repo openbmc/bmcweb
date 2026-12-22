@@ -14,6 +14,7 @@
 #include "http_response.hpp"
 #include "io_context_singleton.hpp"
 #include "logging.hpp"
+#include "persistent_data.hpp"
 #include "privileges.hpp"
 #include "query.hpp"
 #include "registries/privilege_registry.hpp"
@@ -21,7 +22,9 @@
 #include "utils/dbus_utils.hpp"
 #include "utils/json_utils.hpp"
 #include "utils/time_utils.hpp"
+#include "utils/truststore_utils.hpp"
 
+#include <asm-generic/errno.h>
 #include <systemd/sd-bus.h>
 
 #include <boost/asio/error.hpp>
@@ -29,6 +32,8 @@
 #include <boost/beast/http/field.hpp>
 #include <boost/beast/http/status.hpp>
 #include <boost/beast/http/verb.hpp>
+#include <boost/system/errc.hpp>
+#include <boost/system/error_code.hpp>
 #include <boost/system/result.hpp>
 #include <boost/url/format.hpp>
 #include <boost/url/parse.hpp>
@@ -40,6 +45,7 @@
 #include <sdbusplus/message/native_types.hpp>
 #include <sdbusplus/unpack_properties.hpp>
 
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <cstddef>
@@ -1316,6 +1322,64 @@ inline void handleTrustStoreCertificateGet(
                              certId, certURL, "TrustStore Certificate");
 }
 
+/**
+ * @brief Continue a Truststore CA delete once the CA paths are known.
+ *
+ * Refuses (409) to delete the last CA while mTLS lockdown is on, since that
+ * would lock out every client.
+ */
+inline void afterGetTrustStoreCaPaths(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const std::string& objPath, const boost::system::error_code& ec,
+    const dbus::utility::MapperGetSubTreePathsResponse& caPaths)
+{
+    // No CA objects at all: let the delete report the 404.
+    if (ec.value() == EBADR ||
+        ec == boost::system::errc::no_such_file_or_directory)
+    {
+        deleteCertificate(asyncResp, certs::authorityServiceName, objPath);
+        return;
+    }
+    if (ec)
+    {
+        BMCWEB_LOG_ERROR("Truststore CA query failed: {}", ec);
+        messages::internalError(asyncResp->res);
+        return;
+    }
+
+    // An unknown ID falls through so the delete reports a 404.
+    bool exists = std::ranges::find(caPaths, objPath) != caPaths.end();
+    if (exists &&
+        !truststore_utils::canDeleteTruststoreCa(true, caPaths.size()))
+    {
+        messages::propertyValueExternalConflict(
+            asyncResp->res,
+            "MultiFactorAuth/ClientCertificate/RespondToUnauthenticatedClients",
+            "false");
+        return;
+    }
+    deleteCertificate(asyncResp, certs::authorityServiceName, objPath);
+}
+
+inline void deleteTrustStoreCertificate(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const std::string& objPath)
+{
+    if (!persistent_data::SessionStore::getInstance()
+             .getAuthMethodsConfig()
+             .tlsStrict)
+    {
+        deleteCertificate(asyncResp, certs::authorityServiceName, objPath);
+        return;
+    }
+
+    constexpr std::array<std::string_view, 1> interfaces = {
+        certs::certPropIntf};
+    dbus::utility::getSubTreePaths(
+        certs::authorityObjectPath, 0, interfaces,
+        std::bind_front(afterGetTrustStoreCaPaths, asyncResp, objPath));
+}
+
 inline void handleTrustStoreCertificateDelete(
     App& app, const crow::Request& req,
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
@@ -1336,7 +1400,7 @@ inline void handleTrustStoreCertificateDelete(
     std::string objPath =
         sdbusplus::object_path(certs::authorityObjectPath) / certId;
 
-    deleteCertificate(asyncResp, certs::authorityServiceName, objPath);
+    deleteTrustStoreCertificate(asyncResp, objPath);
 }
 
 inline void requestRoutesTrustStoreCertificate(App& app)
