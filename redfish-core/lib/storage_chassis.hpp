@@ -482,9 +482,6 @@ inline void buildDrive(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
             continue;
         }
 
-        asyncResp->res.jsonValue["@odata.id"] = boost::urls::format(
-            "/redfish/v1/Chassis/{}/Drives/{}", chassisId, driveName);
-
         asyncResp->res.jsonValue["@odata.type"] = "#Drive.v1_7_0.Drive";
         asyncResp->res.jsonValue["Name"] = driveName;
         asyncResp->res.jsonValue["Id"] = driveName;
@@ -515,6 +512,9 @@ inline void afterGetValidPathDriveGet(
         messages::resourceNotFound(asyncResp->res, "Chassis", chassisId);
         return;
     }
+
+    asyncResp->res.jsonValue["@odata.id"] = boost::urls::format(
+        "/redfish/v1/Chassis/{}/Drives/{}", chassisId, driveName);
 
     dbus::utility::getAssociatedSubTreeById(
         chassisId, "/xyz/openbmc_project/inventory", chassisInterfaces,
