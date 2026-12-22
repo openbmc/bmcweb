@@ -33,6 +33,42 @@
       "message": "Q: Shall we also update `docs/Redfish.md`?",
       "revId": "f2518264b65fc866139b7697998e44bfdf508da2",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d4d7617e_8f127a4d",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003010
+      },
+      "writtenOn": "2026-12-22T06:44:39Z",
+      "side": 1,
+      "message": "Done. \nGetAssociatedSubTreePaths returns an empty list for a missing association [1], so EBADR here only means a failed call. \nThe four callbacks now return 500 on any error, and both tests are added.",
+      "parentUuid": "dfadef88_8c49aff2",
+      "revId": "f2518264b65fc866139b7697998e44bfdf508da2",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f3280033_e0140661",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003010
+      },
+      "writtenOn": "2026-12-22T06:44:39Z",
+      "side": 1,
+      "message": "Done, added Links/PowerSupplies and Links/PoweringChassis to docs/Redfish.md.",
+      "parentUuid": "047463d0_12a9bb41",
+      "revId": "f2518264b65fc866139b7697998e44bfdf508da2",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
