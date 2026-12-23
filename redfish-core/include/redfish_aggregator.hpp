@@ -807,7 +807,7 @@ class RedfishAggregator
         url.set_path(path);
         if (targetURI.has_query())
         {
-            url.set_query(targetURI.query());
+            url.set_encoded_query(targetURI.encoded_query());
         }
 
         // Prepare request headers

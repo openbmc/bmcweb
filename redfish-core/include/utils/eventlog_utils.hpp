@@ -27,6 +27,7 @@
 
 #include <boost/beast/http/status.hpp>
 #include <boost/url/format.hpp>
+#include <boost/url/params_view.hpp>
 #include <sdbusplus/message/native_types.hpp>
 
 #include <algorithm>
@@ -621,10 +622,32 @@ inline void fillEventLogLogEntryFromDbusLogEntryView(
     }
 }
 
+inline query_param::QueryCapabilities getDBusEventLogQueryCapabilities(
+    const crow::Request& req)
+{
+    bool canDelegateTopAndSkip = true;
+    for (const boost::urls::params_view::value_type& param : req.url().params())
+    {
+        // Keep $top/$skip undelegated when only or $filter is present:
+        // slicing before processOnly() can falsely redirect, and leaving
+        // them to processAllParams() preserves $filter interaction.
+        if (param.key == "only" || param.key == "$filter")
+        {
+            canDelegateTopAndSkip = false;
+            break;
+        }
+    }
+    return query_param::QueryCapabilities{
+        .canDelegateTop = canDelegateTopAndSkip,
+        .canDelegateSkip = canDelegateTopAndSkip,
+    };
+}
+
 inline void afterLogEntriesGetManagedObjects(
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
     const std::string& collectionStr, const std::string_view memberId,
-    const std::string& logEntryDescriptor, const boost::system::error_code& ec,
+    const std::string& logEntryDescriptor, std::optional<size_t> skip,
+    std::optional<size_t> top, const boost::system::error_code& ec,
     const dbus::utility::ManagedObjectType& resp)
 {
     if (ec)
@@ -685,27 +708,42 @@ inline void afterLogEntriesGetManagedObjects(
         return a.Id < b.Id;
     });
 
-    nlohmann::json::array_t entriesArray;
-    if (!entryViews.empty())
+    const size_t totalCount = entryViews.size();
+    asyncResp->res.jsonValue["Members@odata.count"] = totalCount;
+
+    size_t beginIdx = 0;
+    if (skip)
     {
-        entriesArray.reserve(entryViews.size());
+        beginIdx = std::min(totalCount, *skip);
+    }
+    size_t endIdx = totalCount;
+    if (top)
+    {
+        const size_t remaining = totalCount - beginIdx;
+        endIdx = beginIdx + std::min(remaining, *top);
+    }
+
+    nlohmann::json::array_t entriesArray;
+    if (endIdx > beginIdx)
+    {
+        entriesArray.reserve(endIdx - beginIdx);
         const std::string entryName =
             std::format("{} Event Log Entry", logEntryDescriptor);
         const std::chrono::time_zone* tz = redfish::time_utils::getTimeZone();
-        for (const DbusEventLogEntryView& entry : entryViews)
+        for (size_t i = beginIdx; i < endIdx; ++i)
         {
             fillEventLogLogEntryFromDbusLogEntryView(
-                entry, entriesArray.emplace_back(), collectionStr, memberId,
-                entryName, tz);
+                entryViews[i], entriesArray.emplace_back(), collectionStr,
+                memberId, entryName, tz);
         }
     }
 
-    asyncResp->res.jsonValue["Members@odata.count"] = entriesArray.size();
     asyncResp->res.jsonValue["Members"] = std::move(entriesArray);
 }
 
 inline void dBusEventLogEntryCollection(
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const query_param::Query& delegatedQuery,
     LogServiceParentCollection collection)
 {
     const std::string_view memberId =
@@ -738,11 +776,13 @@ inline void dBusEventLogEntryCollection(
     sdbusplus::object_path path("/xyz/openbmc_project/logging");
     dbus::utility::getManagedObjects(
         "xyz.openbmc_project.Logging", path,
-        [asyncResp, collectionStr, memberId,
-         logEntryDescriptor](const boost::system::error_code& ec,
-                             const dbus::utility::ManagedObjectType& resp) {
+        [asyncResp, collectionStr, memberId, logEntryDescriptor,
+         skip = delegatedQuery.skip, top = delegatedQuery.top](
+            const boost::system::error_code& ec,
+            const dbus::utility::ManagedObjectType& resp) {
             afterLogEntriesGetManagedObjects(asyncResp, collectionStr, memberId,
-                                             logEntryDescriptor, ec, resp);
+                                             logEntryDescriptor, skip, top, ec,
+                                             resp);
         });
 }
 
