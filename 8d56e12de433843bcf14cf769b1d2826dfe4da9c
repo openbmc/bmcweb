@@ -63,6 +63,23 @@
       "message": "Implementation looks good.",
       "revId": "8d56e12de433843bcf14cf769b1d2826dfe4da9c",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9780bb74_37750ed1",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-12-23T09:46:13Z",
+      "side": 1,
+      "message": "LGTM.",
+      "revId": "8d56e12de433843bcf14cf769b1d2826dfe4da9c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
