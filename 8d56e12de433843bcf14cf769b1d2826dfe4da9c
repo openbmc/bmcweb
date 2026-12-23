@@ -82,6 +82,40 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "095547d4_cfa79b6a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-23T18:02:56Z",
+      "side": 1,
+      "message": "Overall in support",
+      "revId": "8d56e12de433843bcf14cf769b1d2826dfe4da9c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7754cd43_01144128",
+        "filename": "redfish-core/lib/managers.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 558,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-23T18:02:56Z",
+      "side": 1,
+      "message": "Not required but Bonus if we add some unit tests here \n\nInvalid Args -\u003e 400 \nOther errors/no dbus error message -\u003e 500 \ngood path -\u003e 204",
+      "revId": "8d56e12de433843bcf14cf769b1d2826dfe4da9c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b04ece6c_0c9a9936",
