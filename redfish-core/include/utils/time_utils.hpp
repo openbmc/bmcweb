@@ -41,12 +41,21 @@ std::optional<std::string> toDurationStringFromUint(uint64_t timeMs);
 std::string getDateTimeUint(uint64_t secondsSinceEpoch,
                             std::string_view timezoneName = "");
 
+// Looks up a time zone once for reuse across repeated formatting calls.
+// An empty timezoneName resolves the current local time zone.
+// Returns nullptr if the time zone cannot be resolved.
+const std::chrono::time_zone* getTimeZone(std::string_view timezoneName = "");
+
 // Returns the tz-aware formatted date time string with millisecond precision
 // Note that the maximum supported date is 9999-12-31T23:59:59+00:00, if
 // the given |secondsSinceEpoch| is too large, we return the maximum supported
 // date.
 std::string getDateTimeUintMs(uint64_t milliSecondsSinceEpoch,
                               std::string_view timezoneName = "");
+
+// Same as above using a pre-resolved time zone pointer (returns "" if null).
+std::string getDateTimeUintMs(uint64_t milliSecondsSinceEpoch,
+                              const std::chrono::time_zone* tz);
 
 // Returns the tz-aware formatted date time string with microsecond precision
 std::string getDateTimeUintUs(uint64_t microSecondsSinceEpoch,
