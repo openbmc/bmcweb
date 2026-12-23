@@ -1978,7 +1978,8 @@ inline void processAfterGetAllGroups(
             {
                 BMCWEB_LOG_ERROR(
                     "Only administrator can get HostConsole access");
-                asyncResp->res.result(boost::beast::http::status::bad_request);
+                messages::propertyValueConflict(asyncResp->res, "AccountTypes",
+                                                "RoleId");
                 return;
             }
             continue;
