@@ -22,6 +22,30 @@
       },
       "revId": "a948285ae2af5b9568c32651b6cb6d6053315073",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2bbd9507_cded5797",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 5
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1003017
+      },
+      "writtenOn": "2026-12-23T13:14:59Z",
+      "side": 1,
+      "message": "Redfish permits an empty CableType, so this is not a schema-compliance issue. The D-Bus contract defines \"\" as the default meaning “no cable type provided” and tells consumers to ignore it. Since CableType is optional, returning \"CableType\": \"\" adds no useful information and could make the default look like an explicitly reported value.",
+      "parentUuid": "8564a878_1766802f",
+      "range": {
+        "startLine": 8,
+        "startChar": 0,
+        "endLine": 11,
+        "endChar": 0
+      },
+      "revId": "a948285ae2af5b9568c32651b6cb6d6053315073",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
