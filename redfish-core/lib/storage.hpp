@@ -359,6 +359,123 @@ inline void handleSystemsStorageDriveGet(
                         driveId));
 }
 
+inline void afterSystemsStorageDriveCollectionGetChassis(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const std::string& systemName, const boost::system::error_code& ec,
+    const dbus::utility::MapperGetSubTreeResponse& subtree)
+{
+    if (ec)
+    {
+        BMCWEB_LOG_ERROR("DBUS response error {}", ec);
+        messages::internalError(asyncResp->res);
+        return;
+    }
+    if (subtree.empty())
+    {
+        BMCWEB_LOG_DEBUG("Chassis not found found");
+        messages::resourceNotFound(asyncResp->res, "Chassis", systemName);
+        return;
+    }
+    if (subtree.size() > 1)
+    {
+        BMCWEB_LOG_DEBUG(
+            "Found more than 1 chassis that contains system board: {}",
+            subtree.size());
+        messages::internalError(asyncResp->res);
+        return;
+    }
+    if ((subtree[0].first.empty()) || (subtree[0].second.size() != 1))
+    {
+        BMCWEB_LOG_DEBUG("Object mapper error!");
+        messages::internalError(asyncResp->res);
+        return;
+    }
+    asyncResp->res.jsonValue["@odata.type"] =
+        "#DriveCollection.DriveCollection";
+    asyncResp->res.jsonValue["@odata.id"] = boost::urls::format(
+        "/redfish/v1/Systems/{}/Storage/1/Drives", systemName);
+    asyncResp->res.jsonValue["Name"] = "Drive Collection";
+
+    dbus::utility::getAssociatedSubTreePaths(
+        subtree[0].first + "/containing",
+        sdbusplus::object_path("/xyz/openbmc_project/inventory"), 0,
+        driveInterface,
+        std::bind_front(
+            handleDriveCollection, asyncResp,
+            boost::urls::format("/redfish/v1/Systems/{}/Storage/1/Drives",
+                                systemName),
+            nlohmann::json::json_pointer("/Members")));
+}
+
+inline void multiHostHandleSystemsStorageDriveCollectionGet(
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const std::string& systemName,
+    const std::optional<std::string>& validSystemPath)
+
+{
+    if (!validSystemPath.has_value())
+    {
+        messages::resourceNotFound(asyncResp->res, "ComputerSystem",
+                                   systemName);
+        return;
+    }
+
+    // assumption: the computer system was modelled as a board in the inventory
+    sdbusplus::object_path boardPath(
+        "/xyz/openbmc_project/inventory/system/board/" + systemName);
+
+    constexpr std::array<std::string_view, 1> chassisinterface = {
+        "xyz.openbmc_project.Inventory.Item.Chassis"};
+
+    dbus::utility::getAssociatedSubTree(
+        boardPath / "contained_by",
+        sdbusplus::object_path("/xyz/openbmc_project/inventory"), 0,
+        chassisinterface,
+        std::bind_front(afterSystemsStorageDriveCollectionGetChassis, asyncResp,
+                        systemName));
+}
+
+inline void handleSystemsStorageDriveCollectionGet(
+    App& app, const crow::Request& req,
+    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    const std::string& systemName)
+{
+    if (!redfish::setUpRedfishRoute(app, req, asyncResp))
+    {
+        return;
+    }
+    if constexpr (BMCWEB_EXPERIMENTAL_REDFISH_MULTI_COMPUTER_SYSTEM)
+    {
+        systems_utils::getValidSystemsPath(
+            asyncResp, systemName,
+            std::bind_front(multiHostHandleSystemsStorageDriveCollectionGet,
+                            asyncResp, systemName));
+        return;
+    }
+
+    if (systemName != BMCWEB_REDFISH_SYSTEM_URI_NAME)
+    {
+        messages::resourceNotFound(asyncResp->res, "ComputerSystem",
+                                   systemName);
+        return;
+    }
+
+    asyncResp->res.jsonValue["@odata.type"] =
+        "#DriveCollection.DriveCollection";
+    asyncResp->res.jsonValue["@odata.id"] = boost::urls::format(
+        "/redfish/v1/Systems/{}/Storage/1/Drives", systemName);
+    asyncResp->res.jsonValue["Name"] = "Drive Collection";
+
+    dbus::utility::getSubTreePaths(
+        sdbusplus::object_path("/xyz/openbmc_project/inventory"), 0,
+        driveInterface,
+        std::bind_front(
+            handleDriveCollection, asyncResp,
+            boost::urls::format("/redfish/v1/Systems/{}/Storage/1/Drives",
+                                systemName),
+            nlohmann::json::json_pointer("/Members")));
+}
+
 inline void requestRoutesStorage(App& app)
 {
     BMCWEB_ROUTE(app, "/redfish/v1/Storage/")
@@ -385,6 +502,11 @@ inline void requestRoutesStorage(App& app)
         .privileges(redfish::privileges::getDrive)
         .methods(boost::beast::http::verb::get)(
             std::bind_front(handleSystemsStorageDriveGet, std::ref(app)));
+
+    BMCWEB_ROUTE(app, "/redfish/v1/Systems/<str>/Storage/1/Drives/")
+        .privileges(redfish::privileges::getDriveCollection)
+        .methods(boost::beast::http::verb::get)(std::bind_front(
+            handleSystemsStorageDriveCollectionGet, std::ref(app)));
 }
 
 } // namespace redfish
