@@ -224,21 +224,18 @@ std::optional<std::string> toDurationStringFromUint(uint64_t timeMs)
     return std::make_optional(duration);
 }
 
-namespace details
-{
-
-static const std::chrono::time_zone* getTimeZone(std::string_view tzName = "")
+const std::chrono::time_zone* getTimeZone(std::string_view timezoneName)
 {
     const std::chrono::time_zone* tz = nullptr;
     try
     {
-        if (tzName.empty())
+        if (timezoneName.empty())
         {
             tz = std::chrono::current_zone();
         }
         else
         {
-            tz = std::chrono::locate_zone(tzName);
+            tz = std::chrono::locate_zone(timezoneName);
         }
     }
     catch (const std::runtime_error& e)
@@ -248,19 +245,21 @@ static const std::chrono::time_zone* getTimeZone(std::string_view tzName = "")
     return tz;
 }
 
+namespace details
+{
+
 template <typename IntType, typename Period>
 std::string toISO8061ExtendedStr(
-    const std::chrono::duration<IntType, Period> dur, std::string_view tzName)
+    const std::chrono::duration<IntType, Period> dur,
+    const std::chrono::time_zone* tz)
 {
     using namespace std::literals::chrono_literals;
     static_assert(sizeof(IntType) <= sizeof(uint64_t),
                   "IntType must be less than or equal to uint64_t");
     using SubType = std::chrono::duration<uint64_t, Period>;
 
-    const std::chrono::time_zone* tz = getTimeZone(tzName);
     if (tz == nullptr)
     {
-        BMCWEB_LOG_ERROR("Cannot find time zone: {}", tzName);
         return "";
     }
 
@@ -312,6 +311,19 @@ std::string toISO8061ExtendedStr(
     return std::format("{:%Y-%m-%dT%H:%M:%S%Ez}", zonedTime);
 }
 
+template <typename IntType, typename Period>
+std::string toISO8061ExtendedStr(
+    const std::chrono::duration<IntType, Period> dur, std::string_view tzName)
+{
+    const std::chrono::time_zone* tz = getTimeZone(tzName);
+    if (tz == nullptr)
+    {
+        BMCWEB_LOG_ERROR("Cannot find time zone: {}", tzName);
+        return "";
+    }
+    return toISO8061ExtendedStr(dur, tz);
+}
+
 } // namespace details
 
 // Returns the formatted date time string.
@@ -336,6 +348,14 @@ std::string getDateTimeUintMs(uint64_t milliSecondsSinceEpoch,
     using DurationType = std::chrono::duration<uint64_t, std::milli>;
     DurationType sinceEpoch(milliSecondsSinceEpoch);
     return details::toISO8061ExtendedStr(sinceEpoch, timezoneName);
+}
+
+std::string getDateTimeUintMs(uint64_t milliSecondsSinceEpoch,
+                              const std::chrono::time_zone* tz)
+{
+    using DurationType = std::chrono::duration<uint64_t, std::milli>;
+    DurationType sinceEpoch(milliSecondsSinceEpoch);
+    return details::toISO8061ExtendedStr(sinceEpoch, tz);
 }
 
 // Returns the formatted date time string with microsecond precision
@@ -368,7 +388,7 @@ std::string getDateTimeStdtime(std::chrono::system_clock::time_point timePoint,
  */
 std::pair<std::string, std::string> getDateTimeOffsetNow()
 {
-    const std::chrono::time_zone* tz = details::getTimeZone();
+    const std::chrono::time_zone* tz = getTimeZone();
     if (tz == nullptr)
     {
         return {"", ""};
