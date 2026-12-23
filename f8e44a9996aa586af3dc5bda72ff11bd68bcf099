@@ -26,6 +26,30 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "7862c878_d4fd3990",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1003017
+      },
+      "writtenOn": "2026-12-23T06:36:16Z",
+      "side": 1,
+      "message": "A password change should invalidate existing sessions to prevent stale or compromised session tokens from bypassing the updated credentials. Otherwise, access can persist even after the password is changed. \nThis is a standard security practice to ensure account security.\nRef: OWASP ASVS v4.0.3, V3.3.3\n\nhttps://github.com/OWASP/ASVS/blob/v4.0.3/4.0/en/0x12-V3-Session-management.md#v33-session-termination",
+      "parentUuid": "a5e69776_b6e535ba",
+      "range": {
+        "startLine": 10,
+        "startChar": 55,
+        "endLine": 13,
+        "endChar": 71
+      },
+      "revId": "f8e44a9996aa586af3dc5bda72ff11bd68bcf099",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "161efb33_7a09895b",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 1
