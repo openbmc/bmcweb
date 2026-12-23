@@ -1,11 +1,16 @@
 #include "account_service.hpp"
+#include "async_resp.hpp"
+#include "error_messages.hpp"
 #include "utils/time_utils.hpp"
 
+#include <boost/beast/http/status.hpp>
 #include <nlohmann/json.hpp>
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -73,6 +78,24 @@ TEST(Conversion, PositiveToJson)
     EXPECT_TRUE(value.is_string());
     EXPECT_EQ(value.get<std::string>(),
               time_utils::getDateTimeUint(1729188724));
+}
+
+TEST(ProcessAfterGetAllGroups, HostConsoleForNonAdminIsConflict)
+{
+    auto asyncResp = std::make_shared<bmcweb::AsyncResp>();
+    UserCreateProperties props;
+    props.roleId = "priv-operator";
+    props.accountTypes = std::vector<std::string>{"HostConsole"};
+
+    processAfterGetAllGroups(asyncResp, "user1", "password", props,
+                             {"hostconsole"});
+
+    EXPECT_EQ(asyncResp->res.result(), boost::beast::http::status::bad_request);
+    const json& extendedInfo =
+        asyncResp->res.jsonValue["error"]["@Message.ExtendedInfo"];
+    ASSERT_EQ(extendedInfo.size(), 1);
+    EXPECT_EQ(extendedInfo[0],
+              messages::propertyValueConflict("AccountTypes", "RoleId"));
 }
 
 } // namespace
