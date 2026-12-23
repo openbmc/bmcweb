@@ -424,5 +424,24 @@ TEST(Utility, GetDateTimeAllFunctionsUseSameTimezone)
     EXPECT_EQ(s4, "2021-11-30T22:41:35+00:00");
 }
 
+TEST(GetDateTimeUintMs, PreResolvedTimeZone)
+{
+    constexpr uint64_t testTimeMs = 1638312095123;
+    const std::chrono::time_zone* utcTz = getTimeZone("UTC");
+    ASSERT_NE(utcTz, nullptr);
+    EXPECT_EQ(getDateTimeUintMs(testTimeMs, utcTz),
+              "2021-11-30T22:41:35.123+00:00");
+    EXPECT_EQ(getDateTimeUintMs(testTimeMs, utcTz),
+              getDateTimeUintMs(testTimeMs, "UTC"));
+
+    const std::chrono::time_zone* localTz = getTimeZone();
+    ASSERT_NE(localTz, nullptr);
+    EXPECT_EQ(getDateTimeUintMs(testTimeMs, localTz),
+              getDateTimeUintMs(testTimeMs, ""));
+
+    EXPECT_EQ(getTimeZone("Invalid/Timezone"), nullptr);
+    EXPECT_EQ(getDateTimeUintMs(testTimeMs, nullptr), "");
+}
+
 } // namespace
 } // namespace redfish::time_utils
