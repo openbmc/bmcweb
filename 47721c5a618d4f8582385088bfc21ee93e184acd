@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a1100d04_ce92c704",
+        "filename": "redfish-core/lib/certificate_service.hpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 1357,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-12-23T08:12:36Z",
+      "side": 1,
+      "message": "nit:The CA count is checked before an async Delete, so two concurrent DELETEs could still remove the last CA. Probably acceptable as a best-effort guard, but worth noting in the commit message.",
+      "revId": "47721c5a618d4f8582385088bfc21ee93e184acd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
