@@ -206,7 +206,7 @@ inline void afterGetValidPowerSupplyPath(
     }
 
     BMCWEB_LOG_WARNING("Power supply not found: {}", powerSupplyId);
-    messages::resourceNotFound(asyncResp->res, "PowerSupplies", powerSupplyId);
+    messages::resourceNotFound(asyncResp->res, "PowerSupply", powerSupplyId);
 }
 
 inline void getValidPowerSupplyPath(

@@ -3342,8 +3342,8 @@ inline void processComputerSystemPatch(
                     const std::optional<std::string>& validSystemsPath) {
                     if (!validSystemsPath)
                     {
-                        messages::resourceNotFound(asyncResp->res, "Systems",
-                                                   systemName);
+                        messages::resourceNotFound(
+                            asyncResp->res, "ComputerSystem", systemName);
                         return;
                     }
                     setLocationIndicatorActive(asyncResp, *validSystemsPath,
