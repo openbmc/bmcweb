@@ -647,7 +647,7 @@ inline void handleHypervisorEthernetInterfaceCollectionGet(
             const dbus::utility::MapperGetSubTreePathsResponse& ifaceList) {
             if (ec)
             {
-                messages::resourceNotFound(asyncResp->res, "System",
+                messages::resourceNotFound(asyncResp->res, "ComputerSystem",
                                            "hypervisor");
                 return;
             }

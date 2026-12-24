@@ -137,8 +137,7 @@ inline void afterSystemsStorageGetSubtree(
     if (ec)
     {
         BMCWEB_LOG_DEBUG("requestRoutesStorage DBUS response error");
-        messages::resourceNotFound(asyncResp->res, "#Storage.v1_13_0.Storage",
-                                   storageId);
+        messages::resourceNotFound(asyncResp->res, "Storage", storageId);
         return;
     }
     auto storage = std::ranges::find_if(
@@ -149,8 +148,7 @@ inline void afterSystemsStorageGetSubtree(
         });
     if (storage == subtree.end())
     {
-        messages::resourceNotFound(asyncResp->res, "#Storage.v1_13_0.Storage",
-                                   storageId);
+        messages::resourceNotFound(asyncResp->res, "Storage", storageId);
         return;
     }
 
@@ -200,8 +198,7 @@ inline void afterSubtree(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
     if (ec)
     {
         BMCWEB_LOG_DEBUG("requestRoutesStorage DBUS response error");
-        messages::resourceNotFound(asyncResp->res, "#Storage.v1_13_0.Storage",
-                                   storageId);
+        messages::resourceNotFound(asyncResp->res, "Storage", storageId);
         return;
     }
     auto storage = std::ranges::find_if(
@@ -212,8 +209,7 @@ inline void afterSubtree(const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
         });
     if (storage == subtree.end())
     {
-        messages::resourceNotFound(asyncResp->res, "#Storage.v1_13_0.Storage",
-                                   storageId);
+        messages::resourceNotFound(asyncResp->res, "Storage", storageId);
         return;
     }
 
