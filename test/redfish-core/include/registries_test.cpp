@@ -63,6 +63,10 @@ TEST(RedfishRegistries, GetMessage)
     EXPECT_NE(msg, nullptr);
 
     msg = redfish::registries::getMessage(
+        "Environmental.1.5.ValveUnableToReachSetPoint");
+    EXPECT_NE(msg, nullptr);
+
+    msg = redfish::registries::getMessage(
         "HeartbeatEvent.1.0.RedfishServiceFunctional");
     EXPECT_NE(msg, nullptr);
 
