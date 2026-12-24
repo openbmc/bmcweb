@@ -708,6 +708,7 @@ def main() -> None:
         "environmental",
         "heartbeat_event",
         "openbmc",
+        "platform",
         "privilege",
         "resource_event",
         "sensor_event",

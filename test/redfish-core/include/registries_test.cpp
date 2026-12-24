@@ -83,6 +83,10 @@ TEST(RedfishRegistries, GetMessage)
 
     msg = redfish::registries::getMessage("Update.1.2.ActivateFailed");
     EXPECT_NE(msg, nullptr);
+
+    msg =
+        redfish::registries::getMessage("Platform.1.0.PlatformErrorAtLocation");
+    EXPECT_NE(msg, nullptr);
 }
 
 TEST(RedfishRegistries, GetMessageComponents)
