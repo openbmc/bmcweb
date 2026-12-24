@@ -34,6 +34,24 @@
       "parentUuid": "fe147b30_239670d7",
       "revId": "c7e518fdfbb7c3cbb49397da200d92cf92314b3d",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9d8e5c9b_53493fdc",
+        "filename": "redfish-core/lib/sensors.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 2247,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-12-24T11:41:55Z",
+      "side": 1,
+      "message": "I think this reply may be meant for a different change. Patch set 4 doesn\u0027t use getValidChassisPath() or any sensor lookup. Still open here: io_error/EBADR handling in afterChassisDriveCollectionSubtreeGet, EBADR in getStorageControllerHandler, and a test for the empty-filename continue path",
+      "parentUuid": "c40ee5f9_e0fee53e",
+      "revId": "c7e518fdfbb7c3cbb49397da200d92cf92314b3d",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
