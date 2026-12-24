@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "adbcebf5_badb97f6",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1003017
+      },
+      "writtenOn": "2026-12-24T13:22:17Z",
+      "side": 1,
+      "message": "Since you have changed the API behavior it is nice to have API tests here.\nRef: https://github.com/openbmc/bmcweb/blob/master/docs/TESTING.md",
+      "revId": "9463f11df462955f69d92594b2e61bba6a151e93",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "48f20198_ff91a192",
