@@ -3,6 +3,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "95c61063_9b17fcf3",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 1003017
+      },
+      "writtenOn": "2026-12-24T06:25:08Z",
+      "side": 1,
+      "message": "Should this be here?",
+      "range": {
+        "startLine": 113,
+        "startChar": 0,
+        "endLine": 113,
+        "endChar": 57
+      },
+      "revId": "6434da0a393305dfe01f85d6dae5a04f8a82fccd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "9e793b0a_2c85535d",
         "filename": "redfish-core/lib/storage_chassis.hpp",
         "patchSetId": 7
