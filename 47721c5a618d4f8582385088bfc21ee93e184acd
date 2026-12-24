@@ -16,6 +16,24 @@
       "message": "nit:The CA count is checked before an async Delete, so two concurrent DELETEs could still remove the last CA. Probably acceptable as a best-effort guard, but worth noting in the commit message.",
       "revId": "47721c5a618d4f8582385088bfc21ee93e184acd",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bf0fc510_687c073b",
+        "filename": "redfish-core/lib/certificate_service.hpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 1357,
+      "author": {
+        "id": 1003017
+      },
+      "writtenOn": "2026-12-24T07:37:37Z",
+      "side": 1,
+      "message": "I think this is an actual regression not a nitpick.\n@Chandramohan.harkude@gmail.com please write a unit test for this something like TEST(TruststoreDeleteCoordinator, ConcurrentDeletesLeaveOneCa).",
+      "parentUuid": "a1100d04_ce92c704",
+      "revId": "47721c5a618d4f8582385088bfc21ee93e184acd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
