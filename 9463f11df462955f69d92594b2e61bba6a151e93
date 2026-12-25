@@ -85,6 +85,23 @@
       "parentUuid": "130d7981_81b36095",
       "revId": "9463f11df462955f69d92594b2e61bba6a151e93",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "358bb5aa_94c802d7",
+        "filename": "test/redfish-core/lib/certificate_service_test.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 61,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-25T15:13:24Z",
+      "side": 1,
+      "message": "I think is wrong based on https://redfish.dmtf.org/schemas/v1/CertificateService.v1_0_0.json\n\nSo at a min, let\u0027s not hard code something wrong \n\n                \"CertificateType\": {\n                    \"$ref\": \"http://redfish.dmtf.org/schemas/v1/Certificate.json#/definitions/CertificateType\",\n                    \"description\": \"The format of the certificate.\",\n                    \"longDescription\": \"The value of this parameter shall contain the format type for the certificate.\",\n                    \"requiredParameter\": true\n                },",
+      "revId": "9463f11df462955f69d92594b2e61bba6a151e93",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
