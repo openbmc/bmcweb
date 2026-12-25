@@ -33,6 +33,40 @@
       "message": "LGTM.",
       "revId": "9463f11df462955f69d92594b2e61bba6a151e93",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "35f2d459_edd1ac2f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-25T15:02:52Z",
+      "side": 1,
+      "message": "c",
+      "revId": "9463f11df462955f69d92594b2e61bba6a151e93",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "130d7981_81b36095",
+        "filename": "redfish-core/lib/certificate_service.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 521,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-25T15:02:52Z",
+      "side": 1,
+      "message": "I wonder if we should leave off cert based on \n\nhttps://redfish.dmtf.org/schemas/v1/CertificateService.v1_0_0.json\n```\n                    \"longDescription\": \"The value of this property shall be the string of the certificate, and the format shall follow the requirements specified by the value of the CertificateType property.  If the certificate contains any private keys, they shall be removed from the string on GET requests.  If the private key for the certificate is not known by the service and is needed to use the certificate, the client shall provide the private key as part of the string in the POST request.\",\n```\n```\n\n+        messages::actionParameterValueError(\n+            asyncResp-\u003eres, \"CertificateString\", \"ReplaceCertificate\");\n```\nmight be better",
+      "revId": "9463f11df462955f69d92594b2e61bba6a151e93",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
