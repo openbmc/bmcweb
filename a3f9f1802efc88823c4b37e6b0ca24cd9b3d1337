@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f4ad86b3_68ceaa6c",
+        "filename": "test/redfish-core/lib/power_supply_test.cpp",
+        "patchSetId": 10
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-25T14:36:25Z",
+      "side": 1,
+      "message": "Typically we have a line above but oh well",
+      "revId": "a3f9f1802efc88823c4b37e6b0ca24cd9b3d1337",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5fbde134_30c81b65",
+        "filename": "test/redfish-core/lib/power_supply_test.cpp",
+        "patchSetId": 10
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-25T14:36:25Z",
+      "side": 1,
+      "message": "Could we do something with the ResourceNotFound like https://gerrit.openbmc.org/c/openbmc/bmcweb/+/96493/1",
+      "revId": "a3f9f1802efc88823c4b37e6b0ca24cd9b3d1337",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
