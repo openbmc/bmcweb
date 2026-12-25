@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bccc1dd6_f99c14f5",
+        "filename": "test/redfish-core/lib/storage_test.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 37,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-25T14:43:28Z",
+      "side": 1,
+      "message": "I don\u0027t love this test because I\u0027m not sure our code is correct, should an io_error really give a Not Found? \n\nCould just remove these ?",
+      "revId": "90f28fc9272835d6d74ce44ae65c64d3f3029b81",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
