@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "12e51f86_7e1d5edb",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-27T15:44:06Z",
+      "side": 1,
+      "message": "This doesn\u0027t feel to match here\n\nhttps://github.com/openbmc/bmcweb/blob/master/redfish-core/lib/systems.hpp#L3104\n```\n        asyncResp-\u003eres.jsonValue[\"Storage\"][\"@odata.id\"] \u003d\n            boost::urls::format(\"/redfish/v1/Systems/{}/Storage\", systemName);\n```",
+      "revId": "c6a8a97de4b0a617571f4c658affa3cb9ffe184d",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "215c7693_b21524a2",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-27T15:44:06Z",
+      "side": 1,
+      "message": "I\u0027m sure you know, but this isn\u0027t allowed for this URI",
+      "revId": "c6a8a97de4b0a617571f4c658affa3cb9ffe184d",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
