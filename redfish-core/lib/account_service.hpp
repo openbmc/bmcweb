@@ -870,7 +870,7 @@ struct AuthMethods
 };
 
 inline void handleAuthMethodsPatch(
-    const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
+    App& app, const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
     const AuthMethods& auth)
 {
     // No auth-method fields were requested in PATCH.
@@ -958,6 +958,9 @@ inline void handleAuthMethodsPatch(
         authMethodsConfig);
     // Save configuration immediately
     persistent_data::getConfig().writeData();
+
+    // Trigger a reload, to apply the new settings to new connections
+    app.loadCertificate();
 
     asyncResp->res.result(boost::beast::http::status::no_content);
 }
@@ -1596,6 +1599,9 @@ inline void handleCertificateMappingAttributePatch(
     persistent_data::AuthConfigMethods& authMethodsConfig =
         persistent_data::SessionStore::getInstance().getAuthMethodsConfig();
     authMethodsConfig.mTLSCommonNameParsingMode = parseMode;
+
+    // Write settings to disk
+    persistent_data::getConfig().writeData();
 }
 
 inline void handleRespondToUnauthenticatedClientsPatch(
@@ -1751,7 +1757,7 @@ inline void handleAccountServicePatch(
                     "ActiveDirectory");
     handleLDAPPatch(std::move(ldapObject), asyncResp, "LDAP");
 
-    handleAuthMethodsPatch(asyncResp, auth);
+    handleAuthMethodsPatch(app, asyncResp, auth);
 
     if (unlockTimeout)
     {
