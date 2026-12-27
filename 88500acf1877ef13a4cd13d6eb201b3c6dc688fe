@@ -16,6 +16,63 @@
       "message": "LGTM",
       "revId": "88500acf1877ef13a4cd13d6eb201b3c6dc688fe",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fe533351_ffbdb030",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-27T22:21:31Z",
+      "side": 1,
+      "message": "Overall in support.. I think it could be a bit tighter (specially the good path test case) with suggestions but up to you",
+      "revId": "88500acf1877ef13a4cd13d6eb201b3c6dc688fe",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cbba17fe_84eb015e",
+        "filename": "test/redfish-core/include/utils/telemetry_utils_test.cpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 130,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-27T22:21:31Z",
+      "side": 1,
+      "message": "I don\u0027t see a good test here.. \n```\nTEST(GetChassisSensorNode, AcceptsSensorsUri)\n{\n    const std::vector\u003cstd::string\u003e uris{\n        \"/redfish/v1/Chassis/chassis1/Sensors/sensor1#/Reading\"};\n    ChassisSensorNodes matched;\n\n    EXPECT_EQ(getChassisSensorNode(uris, matched), std::nullopt);\n\n    ChassisSensorNodes expected;\n    expected.emplace(\"chassis1\", \"Sensors\");\n    EXPECT_EQ(matched, expected);\n}\n```",
+      "revId": "88500acf1877ef13a4cd13d6eb201b3c6dc688fe",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "57bbdc78_f7cf4e86",
+        "filename": "test/redfish-core/include/utils/telemetry_utils_test.cpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 219,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-27T22:21:31Z",
+      "side": 1,
+      "message": "You could do a expectRejected(uri) helper.. Your call",
+      "range": {
+        "startLine": 215,
+        "startChar": 0,
+        "endLine": 219,
+        "endChar": 37
+      },
+      "revId": "88500acf1877ef13a4cd13d6eb201b3c6dc688fe",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
