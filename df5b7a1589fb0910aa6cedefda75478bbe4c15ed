@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dfbca6a7_64566eac",
+        "filename": "redfish-core/lib/storage_chassis.hpp",
+        "patchSetId": 22
+      },
+      "lineNbr": 189,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-27T15:09:30Z",
+      "side": 0,
+      "message": "This got removed removed, 0 is the default so I think we need this\nhttps://github.com/openbmc/phosphor-dbus-interfaces/blob/8d33d83fc3fba5c19ec61a23e8ddbc207a223ab3/yaml/xyz/openbmc_project/Inventory/Item/Drive.interface.yaml#L9",
+      "range": {
+        "startLine": 185,
+        "startChar": 0,
+        "endLine": 189,
+        "endChar": 21
+      },
+      "revId": "df5b7a1589fb0910aa6cedefda75478bbe4c15ed",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
