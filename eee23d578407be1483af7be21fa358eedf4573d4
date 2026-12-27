@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f1532011_35150500",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-27T22:10:43Z",
+      "side": 1,
+      "message": "I don\u0027t understand completely why we need this change? Why doesn\u0027t   crow::connections::systemBus-\u003eget_io_context() work with the unit tests ?\nI think I like the change to getIoContext() but I\u0027m not sure on the why",
+      "range": {
+        "startLine": 15,
+        "startChar": 6,
+        "endLine": 16,
+        "endChar": 64
+      },
+      "revId": "eee23d578407be1483af7be21fa358eedf4573d4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
