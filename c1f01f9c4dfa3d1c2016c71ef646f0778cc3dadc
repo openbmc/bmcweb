@@ -1,0 +1,78 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e5c8c32e_808243c7",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-27T15:32:06Z",
+      "side": 1,
+      "message": "Huh? your odata.id doesn\u0027t match your URI ?",
+      "range": {
+        "startLine": 11,
+        "startChar": 40,
+        "endLine": 16,
+        "endChar": 15
+      },
+      "revId": "c1f01f9c4dfa3d1c2016c71ef646f0778cc3dadc",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "446d5fa6_3269ecf5",
+        "filename": "redfish-core/lib/storage.hpp",
+        "patchSetId": 7
+      },
+      "lineNbr": 273,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-27T15:32:06Z",
+      "side": 1,
+      "message": "resourceNotFound Chassis schema but systemName as the parameter\n?",
+      "revId": "c1f01f9c4dfa3d1c2016c71ef646f0778cc3dadc",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8483044c_de124c65",
+        "filename": "redfish-core/lib/storage.hpp",
+        "patchSetId": 7
+      },
+      "lineNbr": 298,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-27T15:32:06Z",
+      "side": 1,
+      "message": "```\ninline void buildDrive(const std::shared_ptr\u003cbmcweb::AsyncResp\u003e\u0026 asyncResp,\n                       const std::string\u0026 chassisId,\n                       const std::string\u0026 driveName,\n```\nbut you are passing systemName in",
+      "revId": "c1f01f9c4dfa3d1c2016c71ef646f0778cc3dadc",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5f640a1e_29fec5e2",
+        "filename": "redfish-core/lib/storage.hpp",
+        "patchSetId": 7
+      },
+      "lineNbr": 314,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-27T15:32:06Z",
+      "side": 1,
+      "message": "I don\u0027t think we can assume that",
+      "revId": "c1f01f9c4dfa3d1c2016c71ef646f0778cc3dadc",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
