@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "2236fb2f_6c9e6e4f",
+        "filename": "redfish-core/lib/storage_chassis.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-27T02:44:19Z",
+      "side": 1,
+      "message": "This could be a separate commit, up to you",
+      "revId": "90f28fc9272835d6d74ce44ae65c64d3f3029b81",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "bccc1dd6_f99c14f5",
         "filename": "test/redfish-core/lib/storage_test.cpp",
         "patchSetId": 2
