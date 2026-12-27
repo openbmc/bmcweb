@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6b668b4b_0fd290da",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-27T16:15:47Z",
+      "side": 1,
+      "message": "This does add an additional D-Bus call.. \nCan you call that out..",
+      "revId": "8a6f62de5a3e0f5dc8a72eed6e72fc859625ffaa",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0564b7b1_dc2a6714",
+        "filename": "redfish-core/lib/network_adapter.hpp",
+        "patchSetId": 7
+      },
+      "lineNbr": 379,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-27T16:15:47Z",
+      "side": 1,
+      "message": "Why do you need to convert to std::string ?\n\n```\nconst sdbusplus::object_path associationPath \u003d\n    sdbusplus::object_path(*validChassisPath) / \"containing\";\n```",
+      "revId": "8a6f62de5a3e0f5dc8a72eed6e72fc859625ffaa",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
