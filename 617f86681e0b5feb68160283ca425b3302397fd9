@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "655c7e72_555eaf4a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-27T21:54:09Z",
+      "side": 1,
+      "message": "Ideally some more testing.. N \u003d 0 is all entries, N -1 is 1 entry, and this works with an empty journal",
+      "revId": "617f86681e0b5feb68160283ca425b3302397fd9",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "4f222915_b3e6c17f",
@@ -14,6 +31,40 @@
       "writtenOn": "2026-12-10T11:56:03Z",
       "side": 1,
       "message": "LGTM",
+      "revId": "617f86681e0b5feb68160283ca425b3302397fd9",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b32c5045_957562dd",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-27T21:54:09Z",
+      "side": 1,
+      "message": "Overall in support, but would like to see the edges tightened up a bit",
+      "revId": "617f86681e0b5feb68160283ca425b3302397fd9",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b01c391f_121c848c",
+        "filename": "redfish-core/lib/manager_logservices_journal.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 256,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-27T21:54:09Z",
+      "side": 1,
+      "message": "This is better but how does it handle above `std::numeric_limits\u003csize_t\u003e::max()` like 2,147,483,648 or 5,000,000,000",
       "revId": "617f86681e0b5feb68160283ca425b3302397fd9",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
