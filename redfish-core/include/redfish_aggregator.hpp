@@ -786,7 +786,6 @@ class RedfishAggregator
         }
 
         // We need to strip the prefix from the request's path
-        boost::urls::url targetURI(thisReq.target());
         std::string path = thisReq.url().path();
         size_t pos = path.find(prefix + "_");
         if (pos == std::string::npos)
@@ -803,12 +802,8 @@ class RedfishAggregator
             std::bind_front(processResponse, prefix, asyncResp);
 
         std::string data = thisReq.body();
-        boost::urls::url url(sat->second);
-        url.set_path(path);
-        if (targetURI.has_query())
-        {
-            url.set_query(targetURI.query());
-        }
+        boost::urls::url url =
+            makeSatelliteRequestUrl(sat->second, thisReq.url(), path);
 
         // Prepare request headers
         boost::beast::http::fields requestFields =
@@ -830,12 +825,8 @@ class RedfishAggregator
             std::function<void(crow::Response&)> cb = std::bind_front(
                 processCollectionResponse, sat.first, asyncResp);
 
-            boost::urls::url url(sat.second);
-            url.set_path(thisReq.url().path());
-            if (thisReq.url().has_query())
-            {
-                url.set_query(thisReq.url().query());
-            }
+            boost::urls::url url = makeSatelliteRequestUrl(
+                sat.second, thisReq.url(), thisReq.url().path());
             std::string data = thisReq.body();
 
             // Prepare request headers
