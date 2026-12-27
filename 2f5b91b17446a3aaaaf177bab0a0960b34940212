@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "315c0ca8_76bf1fde",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-27T21:30:42Z",
+      "side": 1,
+      "message": "How did you test? Please add a Tested: tag",
+      "revId": "2f5b91b17446a3aaaaf177bab0a0960b34940212",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
