@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3e98c117_d637cd67",
+        "filename": "scripts/parse_registries.py",
+        "patchSetId": 4
+      },
+      "lineNbr": 710,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-27T21:58:27Z",
+      "side": 1,
+      "message": "Didn\u0027t https://github.com/openbmc/bmcweb/commit/e5036a38a1603976173704e4b5014edd3828eede already do this?",
+      "revId": "2f6c07121bb03c96f5265f970043c18060ca0f67",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
