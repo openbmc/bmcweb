@@ -13,6 +13,7 @@
 #include "query.hpp"
 #include "registries/privilege_registry.hpp"
 #include "utils/eventlog_utils.hpp"
+#include "utils/query_param.hpp"
 
 #include <boost/beast/http/status.hpp>
 #include <boost/beast/http/verb.hpp>
@@ -29,7 +30,11 @@ inline void handleSystemsDBusEventLogEntryCollection(
     const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
     const std::string& systemName)
 {
-    if (!redfish::setUpRedfishRoute(app, req, asyncResp))
+    query_param::QueryCapabilities capabilities =
+        eventlog_utils::getDBusEventLogQueryCapabilities(req);
+    query_param::Query delegatedQuery;
+    if (!redfish::setUpRedfishRouteWithDelegation(app, req, asyncResp,
+                                                  delegatedQuery, capabilities))
     {
         return;
     }
@@ -47,7 +52,8 @@ inline void handleSystemsDBusEventLogEntryCollection(
         return;
     }
     eventlog_utils::dBusEventLogEntryCollection(
-        asyncResp, eventlog_utils::LogServiceParentCollection::Systems);
+        asyncResp, delegatedQuery,
+        eventlog_utils::LogServiceParentCollection::Systems);
 }
 
 inline void handleSystemsDBusEventLogEntryGet(
