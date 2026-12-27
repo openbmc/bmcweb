@@ -16,6 +16,24 @@
       "message": "How did you test? Please add a Tested: tag",
       "revId": "2f5b91b17446a3aaaaf177bab0a0960b34940212",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c7d3ad7e_f269c61e",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1002583
+      },
+      "writtenOn": "2026-12-27T22:30:05Z",
+      "side": 1,
+      "message": "updated, added testing steps and in doing so, found a bug where `CertificateMappingAttribute` were only stored in memory and needed a small dance to be persisted.\n\nthe accountservice can be improved a bit further to handle simultaneous PATCHes of all properties and also support spec-compliant mTLS config instead of the OBMC OEM extensions, but I think those can be added in a future change.",
+      "parentUuid": "315c0ca8_76bf1fde",
+      "revId": "2f5b91b17446a3aaaaf177bab0a0960b34940212",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
