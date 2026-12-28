@@ -20,6 +20,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "28b76459_d8a96115",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1001602
+      },
+      "writtenOn": "2026-12-28T03:47:07Z",
+      "side": 1,
+      "message": "Done. Added these to the Tested section: $skip\u003d0 matches no $skip, $skip\u003dN-1 returns exactly the last entry, $skip\u003dN/N+1 return an empty page with the correct count and no nextLink. An empty journal previously failed in getSeqnum() with an internal error; it now returns Members@odata.count 0 with empty Members, tested by mounting an empty read-only tmpfs on /run/log/journal.",
+      "parentUuid": "655c7e72_555eaf4a",
+      "revId": "617f86681e0b5feb68160283ca425b3302397fd9",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "4f222915_b3e6c17f",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 1
@@ -65,6 +83,24 @@
       "writtenOn": "2026-12-27T21:54:09Z",
       "side": 1,
       "message": "This is better but how does it handle above `std::numeric_limits\u003csize_t\u003e::max()` like 2,147,483,648 or 5,000,000,000",
+      "revId": "617f86681e0b5feb68160283ca425b3302397fd9",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4bd82555_704caa77",
+        "filename": "redfish-core/lib/manager_logservices_journal.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 256,
+      "author": {
+        "id": 1001602
+      },
+      "writtenOn": "2026-12-28T03:47:07Z",
+      "side": 1,
+      "message": "Values that don\u0027t fit in size_t (e.g. 5,000,000,000 on our 32-bit BMC) are rejected by the query parser with QueryParameterOutOfRange before reaching this handler. Anything \u003e\u003d Members@odata.count now returns an empty page before nextSkip() is called, so 2,147,483,648 (and 5,000,000,000 where size_t is 64-bit) returns \"Members\": []. Since the count comes from sequence numbers and can be larger than the real number of entries, nextSkip() is now called in chunks of at most INT_MAX, because sd_journal_next_skip() returns -ERANGE above INT_MAX. The nextLink check also uses the remaining entries instead of skip + top to avoid overflow.",
+      "parentUuid": "b01c391f_121c848c",
       "revId": "617f86681e0b5feb68160283ca425b3302397fd9",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
