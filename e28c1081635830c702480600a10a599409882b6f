@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4ef78d5a_07b7fc32",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-28T13:46:20Z",
+      "side": 1,
+      "message": "A Unit test if you can and some discussion how we can discuss an invalid prefix",
+      "revId": "e28c1081635830c702480600a10a599409882b6f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ef9ac799_87ae4c47",
+        "filename": "redfish-core/lib/ethernet.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 152,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-28T13:46:20Z",
+      "side": 1,
+      "message": "Ideally we add some unit tests for this \n\nhttps://github.com/openbmc/bmcweb/blob/master/test/redfish-core/lib/ethernet_test.cpp#L20\n\n```\nTEST(Ethernet, getNetmask)\n{\n    EXPECT_EQ(getNetmask(0), \"0.0.0.0\");\n    EXPECT_EQ(getNetmask(1), \"128.0.0.0\");\n    EXPECT_EQ(getNetmask(24), \"255.255.255.0\");\n    EXPECT_EQ(getNetmask(31), \"255.255.255.254\");\n    EXPECT_EQ(getNetmask(32), \"255.255.255.255\");\n}\n```",
+      "revId": "e28c1081635830c702480600a10a599409882b6f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e4e9c90f_6e0ef94d",
+        "filename": "redfish-core/lib/ethernet.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 155,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2026-12-28T13:46:20Z",
+      "side": 1,
+      "message": "I don\u0027t love that this just silently accepts an invalid prefix but what we have today is worse.. \nBoth a prefix of 0 (valid) and 60 (invalid) return 0.0.0.0.\n\nIdeally a prefix of 60 is rejected by the backend.. and a property error can be returned in bmcweb.. Maybe this is a stepping stone to that",
+      "revId": "e28c1081635830c702480600a10a599409882b6f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
