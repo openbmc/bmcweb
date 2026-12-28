@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f99236eb_a79a0fd1",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003010
+      },
+      "writtenOn": "2026-12-28T02:21:12Z",
+      "side": 1,
+      "message": "PS7 addresses the storage points shivrajnt raised on 97787:\n- afterChassisDriveCollectionSubtreeGet now answers 404 on io_error, with a test.\n- Added a test for the empty-filename continue path in getStorageControllerHandler.\n- Corrected the comment and commit message: the mapper answers io_error when the inventory path does not exist.\n\nEBADR in getStorageControllerHandler still answers 500. GetSubTree answers an empty list when nothing matches, and io_error when the search root does not exist, so EBADR would be a real failure.",
+      "revId": "3df84daf7c1ad976c2d093fd03eaa0308acfd85e",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
