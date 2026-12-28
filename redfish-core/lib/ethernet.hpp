@@ -151,7 +151,11 @@ struct DHCPParameters
 // into full dot notation
 inline std::string getNetmask(unsigned int bits)
 {
-    uint32_t value = 0xffffffff << (32 - bits);
+    uint32_t value = 0;
+    if (bits > 0 && bits <= 32)
+    {
+        value = 0xffffffff << (32 - bits);
+    }
     std::string netmask = std::to_string((value >> 24) & 0xff) + "." +
                           std::to_string((value >> 16) & 0xff) + "." +
                           std::to_string((value >> 8) & 0xff) + "." +
