@@ -52,6 +52,24 @@
       "parentUuid": "c40ee5f9_e0fee53e",
       "revId": "c7e518fdfbb7c3cbb49397da200d92cf92314b3d",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "93070a86_478e8b97",
+        "filename": "redfish-core/lib/sensors.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 2247,
+      "author": {
+        "id": 1003010
+      },
+      "writtenOn": "2026-12-28T02:10:11Z",
+      "side": 1,
+      "message": "I think these points are for 97786 (storage), since both functions are in that change.\n\nFor this change, getValidChassisPath() and the getAllSensorObjects() lookup were added in PS3.\nPS4 is only a rebase, so it still has them: see handleSensorGet and doSensorGet in sensors.hpp.\n\nOn the three storage points, I will update 97786:\n- io_error in afterChassisDriveCollectionSubtreeGet: agreed, it will answer 404.\n- Empty-filename continue path: agreed, I will add a test.\n- EBADR in getStorageControllerHandler: I would keep it as 500. GetSubTree answers an empty list when nothing matches, and io_error when the search root does not exist, so EBADR would be a real failure.",
+      "parentUuid": "9d8e5c9b_53493fdc",
+      "revId": "c7e518fdfbb7c3cbb49397da200d92cf92314b3d",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
