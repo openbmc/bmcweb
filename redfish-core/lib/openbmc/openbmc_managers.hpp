@@ -518,13 +518,6 @@ inline void asyncPopulatePid(
                         supportedProfiles));
 }
 
-enum class CreatePIDRet
-{
-    fail,
-    del,
-    patch
-};
-
 inline const char* getFanConfigInterface(std::string_view type)
 {
     if (type == "FanZones")
@@ -650,54 +643,14 @@ inline bool getZonesFromJsonReq(
     return true;
 }
 
-inline CreatePIDRet createPidInterface(
+inline bool createPidInterface(
     const std::shared_ptr<bmcweb::AsyncResp>& response, const std::string& type,
-    std::string_view name, nlohmann::json& jsonValue, const std::string& path,
+    std::string_view name, nlohmann::json& jsonValue,
     const dbus::utility::ManagedObjectType& managedObj,
     const dbus::utility::ManagedObjectType::value_type* managedItem,
     dbus::utility::DBusPropertiesMap& output, std::string& chassis,
     const std::string& profile)
 {
-    // common deleter
-    if (jsonValue == nullptr)
-    {
-        std::string iface;
-        if (type == "PidControllers" || type == "FanControllers")
-        {
-            iface = pidConfigurationIface;
-        }
-        else if (type == "FanZones")
-        {
-            iface = pidZoneConfigurationIface;
-        }
-        else if (type == "StepwiseControllers")
-        {
-            iface = stepwiseConfigurationIface;
-        }
-        else
-        {
-            BMCWEB_LOG_ERROR("Illegal Type {}", type);
-            messages::propertyUnknown(response->res, type);
-            return CreatePIDRet::fail;
-        }
-
-        BMCWEB_LOG_DEBUG("del {} {}", path, iface);
-        // delete interface
-        dbus::utility::async_method_call(
-            response,
-            [response, path](const boost::system::error_code& ec) {
-                if (ec)
-                {
-                    BMCWEB_LOG_ERROR("Error patching {}: {}", path, ec);
-                    messages::internalError(response->res);
-                    return;
-                }
-                messages::success(response->res);
-            },
-            "xyz.openbmc_project.EntityManager", path, iface, "Delete");
-        return CreatePIDRet::del;
-    }
-
     const bool createNewObject = managedItem == nullptr;
     if (!profile.empty() &&
         (type == "PidControllers" || type == "FanControllers" ||
@@ -736,7 +689,7 @@ inline CreatePIDRet createPidInterface(
                                 BMCWEB_LOG_ERROR(
                                     "Illegal profiles in managed object");
                                 messages::internalError(response->res);
-                                return CreatePIDRet::fail;
+                                return false;
                             }
                             if (std::ranges::find(*curProfiles, profile) ==
                                 curProfiles->end())
@@ -755,7 +708,7 @@ inline CreatePIDRet createPidInterface(
             {
                 BMCWEB_LOG_ERROR("Failed to find interface in managed object");
                 messages::internalError(response->res);
-                return CreatePIDRet::fail;
+                return false;
             }
         }
     }
@@ -799,7 +752,7 @@ inline CreatePIDRet createPidInterface(
                 "Zones", zones                                       //
                 ))
         {
-            return CreatePIDRet::fail;
+            return false;
         }
 
         if (zones)
@@ -808,14 +761,14 @@ inline CreatePIDRet createPidInterface(
             if (!getZonesFromJsonReq(response, *zones, zonesStr))
             {
                 BMCWEB_LOG_ERROR("Illegal Zones");
-                return CreatePIDRet::fail;
+                return false;
             }
             if (createNewObject &&
                 !findZoneChassis(managedObj, zonesStr.front(), chassis))
             {
                 messages::propertyValueNotInList(response->res,
                                                  zonesStr.front(), "Zones");
-                return CreatePIDRet::fail;
+                return false;
             }
             output.emplace_back("Zones", std::move(zonesStr));
         }
@@ -862,7 +815,7 @@ inline CreatePIDRet createPidInterface(
                 BMCWEB_LOG_ERROR("Invalid setpointoffset {}", *setpointOffset);
                 messages::propertyValueNotInList(response->res, name,
                                                  "SetPointOffset");
-                return CreatePIDRet::fail;
+                return false;
             }
         }
         if (hysteresisEval)
@@ -881,7 +834,7 @@ inline CreatePIDRet createPidInterface(
             {
                 messages::propertyValueNotInList(response->res, *hysteresisEval,
                                                  "CheckHysteresisWithSetpoint");
-                return CreatePIDRet::fail;
+                return false;
             }
 
             output.emplace_back("CheckHysteresisWithSetpoint", value);
@@ -912,19 +865,21 @@ inline CreatePIDRet createPidInterface(
                 "FailSafePercent", failSafePercent, //
                 "MinThermalOutput", minThermalOutput))
         {
-            return CreatePIDRet::fail;
+            return false;
         }
 
         if (chassisId)
         {
             boost::system::result<boost::urls::url_view> parsed =
                 boost::urls::parse_relative_ref(*chassisId);
-            if (!parsed)
+            if (!parsed || (createNewObject &&
+                            (parsed->has_authority() || parsed->has_query() ||
+                             parsed->has_fragment())))
             {
                 BMCWEB_LOG_WARNING("Got invalid path {}", *chassisId);
                 messages::propertyValueFormatError(response->res, *chassisId,
                                                    "Chassis/@odata.id");
-                return CreatePIDRet::fail;
+                return false;
             }
 
             if (!crow::utility::readUrlSegments(*parsed, "redfish", "v1",
@@ -933,7 +888,7 @@ inline CreatePIDRet createPidInterface(
                 BMCWEB_LOG_WARNING("Got invalid path {}", *parsed);
                 messages::propertyValueFormatError(response->res, *chassisId,
                                                    "Chassis/@odata.id");
-                return CreatePIDRet::fail;
+                return false;
             }
         }
 
@@ -966,7 +921,7 @@ inline CreatePIDRet createPidInterface(
                 "Zones", zones                            //
                 ))
         {
-            return CreatePIDRet::fail;
+            return false;
         }
 
         if (zones)
@@ -975,14 +930,14 @@ inline CreatePIDRet createPidInterface(
             if (!getZonesFromJsonReq(response, *zones, zonesStrs))
             {
                 BMCWEB_LOG_ERROR("Illegal Zones");
-                return CreatePIDRet::fail;
+                return false;
             }
             if (createNewObject &&
                 !findZoneChassis(managedObj, zonesStrs.front(), chassis))
             {
                 messages::propertyValueNotInList(response->res,
                                                  zonesStrs.front(), "Zones");
-                return CreatePIDRet::fail;
+                return false;
             }
             output.emplace_back("Zones", std::move(zonesStrs));
         }
@@ -1001,7 +956,7 @@ inline CreatePIDRet createPidInterface(
                         "Target", target                 //
                         ))
                 {
-                    return CreatePIDRet::fail;
+                    return false;
                 }
                 readings.emplace_back(target);
                 outputs.emplace_back(out);
@@ -1034,7 +989,7 @@ inline CreatePIDRet createPidInterface(
             {
                 messages::propertyValueNotInList(response->res, *direction,
                                                  "Direction");
-                return CreatePIDRet::fail;
+                return false;
             }
             output.emplace_back("Class", *direction);
         }
@@ -1043,9 +998,9 @@ inline CreatePIDRet createPidInterface(
     {
         BMCWEB_LOG_ERROR("Illegal Type {}", type);
         messages::propertyUnknown(response->res, type);
-        return CreatePIDRet::fail;
+        return false;
     }
-    return CreatePIDRet::patch;
+    return true;
 }
 
 struct GetPIDValues : std::enable_shared_from_this<GetPIDValues>
@@ -1441,16 +1396,88 @@ struct SetPIDValues : std::enable_shared_from_this<SetPIDValues>
         messages::success(response->res);
     }
 
+    enum class FanAction
+    {
+        create,
+        update,
+        remove
+    };
+
     struct FanPatch
     {
-        const std::string& type;
-        const std::string& name;
-        nlohmann::json& value;
-        const dbus::utility::ManagedObjectType::value_type* existing;
+        std::string type;
+        FanAction action;
+        std::string path;
+        dbus::utility::DBusPropertiesMap properties;
     };
+
+    // Check the inventory interface because a child zone can have the
+    // same name as the requested chassis.
+    bool resolveFanTarget(std::string_view type, std::string_view selector,
+                          std::string& path) const
+    {
+        const dbus::utility::ManagedObjectType::value_type* match = nullptr;
+        for (const auto& candidate : managedObj)
+        {
+            const auto& [object, interfaces] = candidate;
+            if (type == "FanZones")
+            {
+                if (object.filename() != selector ||
+                    !std::ranges::any_of(interfaces, [](const auto& entry) {
+                        return std::ranges::contains(chassisInterfaces,
+                                                     entry.first);
+                    }))
+                {
+                    continue;
+                }
+            }
+            else if (object.str != selector)
+            {
+                continue;
+            }
+            if (match != nullptr)
+            {
+                messages::internalError(asyncResp->res);
+                return false;
+            }
+            match = &candidate;
+        }
+        if (match == nullptr)
+        {
+            if (type == "FanZones")
+            {
+                messages::resourceMissingAtURI(
+                    asyncResp->res,
+                    boost::urls::format("/redfish/v1/Chassis/{}", selector));
+            }
+            else
+            {
+                messages::internalError(asyncResp->res);
+            }
+            return false;
+        }
+        if (!std::ranges::any_of(match->second, [](const auto& entry) {
+                return entry.first == "xyz.openbmc_project.AddObject";
+            }))
+        {
+            if (type == "FanZones")
+            {
+                messages::propertyValueNotInList(asyncResp->res, selector,
+                                                 "Chassis/@odata.id");
+            }
+            else
+            {
+                messages::internalError(asyncResp->res);
+            }
+            return false;
+        }
+        path = match->first.str;
+        return true;
+    }
 
     bool prepareFanPatches(std::vector<FanPatch>& patches)
     {
+        size_t count = objectCount;
         for (auto& [type, entries] : configuration)
         {
             if (!entries)
@@ -1468,14 +1495,52 @@ struct SetPIDValues : std::enable_shared_from_this<SetPIDValues>
                                                      type);
                     return false;
                 }
-                // Check new records up front to avoid partial writes on missing
-                // fields.
-                if (existing == nullptr &&
-                    !checkFanCreate(asyncResp->res, type, name, value))
+                if (existing != nullptr && value.is_null())
+                {
+                    patches.push_back(
+                        {type, FanAction::remove, existing->first.str, {}});
+                    continue;
+                }
+                const bool create = existing == nullptr;
+                if (create)
+                {
+                    if (!checkFanCreate(asyncResp->res, type, name, value))
+                    {
+                        return false;
+                    }
+                    constexpr size_t controllerLimit = 500;
+                    if (count >= controllerLimit)
+                    {
+                        messages::resourceExhaustion(asyncResp->res, type);
+                        return false;
+                    }
+                    ++count;
+                }
+
+                std::string escaped = name;
+                std::ranges::replace(escaped, '_', ' ');
+                dbus::utility::DBusPropertiesMap properties;
+                properties.emplace_back("Name", escaped);
+                std::string chassis;
+                if (!createPidInterface(asyncResp, type, name, value,
+                                        managedObj, existing, properties,
+                                        chassis,
+                                        profile ? *profile : currentProfile))
                 {
                     return false;
                 }
-                patches.push_back({type, name, value, existing});
+                std::string path;
+                if (existing != nullptr)
+                {
+                    path = existing->first.str;
+                }
+                else if (!resolveFanTarget(type, chassis, path))
+                {
+                    return false;
+                }
+                patches.push_back(
+                    {type, create ? FanAction::create : FanAction::update,
+                     std::move(path), std::move(properties)});
             }
         }
         return true;
@@ -1502,7 +1567,6 @@ struct SetPIDValues : std::enable_shared_from_this<SetPIDValues>
                                                  *profile);
                 return;
             }
-            currentProfile = *profile;
             sdbusplus::asio::setProperty(
                 *crow::connections::systemBus, profileConnection, profilePath,
                 thermalModeIface, "Current", *profile,
@@ -1515,44 +1579,25 @@ struct SetPIDValues : std::enable_shared_from_this<SetPIDValues>
                 });
         }
 
-        for (const auto& [type, name, value, existing] : patches)
+        for (const auto& [type, action, path, output] : patches)
         {
-            const bool createNewObject = existing == nullptr;
-            dbus::utility::DBusPropertiesMap output;
-            output.reserve(16);
-            std::string path;
-            if (existing != nullptr)
+            if (action == FanAction::remove)
             {
-                path = existing->first.str;
+                dbus::utility::async_method_call(
+                    response,
+                    [response, path](const boost::system::error_code& ec) {
+                        if (ec)
+                        {
+                            BMCWEB_LOG_ERROR("Error deleting {}: {}", path, ec);
+                            messages::internalError(response->res);
+                            return;
+                        }
+                        messages::success(response->res);
+                    },
+                    "xyz.openbmc_project.EntityManager", path,
+                    getFanConfigInterface(type), "Delete");
             }
-
-            BMCWEB_LOG_DEBUG("Create new = {}", createNewObject);
-
-            // arbitrary limit to avoid attacks
-            constexpr const size_t controllerLimit = 500;
-            if (createNewObject && objectCount >= controllerLimit)
-            {
-                messages::resourceExhaustion(response->res, type);
-                continue;
-            }
-            std::string escaped = name;
-            std::ranges::replace(escaped, '_', ' ');
-            output.emplace_back("Name", escaped);
-
-            std::string chassis;
-            CreatePIDRet ret = createPidInterface(
-                response, type, name, value, path, managedObj, existing, output,
-                chassis, currentProfile);
-            if (ret == CreatePIDRet::fail)
-            {
-                return;
-            }
-            if (ret == CreatePIDRet::del)
-            {
-                continue;
-            }
-
-            if (!createNewObject)
+            else if (action == FanAction::update)
             {
                 for (const auto& property : output)
                 {
@@ -1570,34 +1615,6 @@ struct SetPIDValues : std::enable_shared_from_this<SetPIDValues>
             }
             else
             {
-                if (chassis.empty())
-                {
-                    BMCWEB_LOG_ERROR("Failed to get chassis from config");
-                    messages::internalError(response->res);
-                    return;
-                }
-
-                bool foundChassis = false;
-                for (const auto& obj : managedObj)
-                {
-                    if ((type == "FanZones" &&
-                         obj.first.filename() == chassis) ||
-                        obj.first.str == chassis)
-                    {
-                        chassis = obj.first.str;
-                        foundChassis = true;
-                        break;
-                    }
-                }
-                if (!foundChassis)
-                {
-                    BMCWEB_LOG_ERROR("Failed to find chassis on dbus");
-                    messages::resourceMissingAtURI(
-                        response->res,
-                        boost::urls::format("/redfish/v1/Chassis/{}", chassis));
-                    return;
-                }
-
                 dbus::utility::async_method_call(
                     asyncResp,
                     [response](const boost::system::error_code& ec) {
@@ -1609,7 +1626,7 @@ struct SetPIDValues : std::enable_shared_from_this<SetPIDValues>
                         }
                         messages::success(response->res);
                     },
-                    "xyz.openbmc_project.EntityManager", chassis,
+                    "xyz.openbmc_project.EntityManager", path,
                     "xyz.openbmc_project.AddObject", "AddObject", output);
             }
         }

@@ -17,6 +17,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <variant>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -184,6 +185,266 @@ TEST(FanCreate, RejectsIncompleteZoneBeforeDispatch)
     EXPECT_EQ(response->res.result(), boost::beast::http::status::bad_request);
     expectFanError(response->res.jsonValue, ".PropertyMissing",
                    {"Oem/OpenBmc/Fan/FanZones/Z/Chassis"});
+}
+
+TEST(SetPIDValues, ResolvesZoneChassisBeforeProfileOrFanWrites)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    {
+        std::optional<std::string> profile = "Performance";
+        SetPIDValues request(response, {}, profile);
+        dbus::utility::DBusInterfacesMap zone = {
+            {pidZoneConfigurationIface, {}}};
+        request.managedObj.emplace_back(
+            sdbusplus::object_path("/xyz/board/B/Seed"), zone);
+        request.managedObj.emplace_back(
+            sdbusplus::object_path("/xyz/board/B/Control"), zone);
+        request.configuration.emplace_back(
+            "FanZones",
+            nlohmann::json::object_t{
+                {"Control", {{"FailSafePercent", 43}}},
+                {"New",
+                 {{"Chassis", {{"@odata.id", "/redfish/v1/Chassis/Seed"}}},
+                  {"MinThermalOutput", 15},
+                  {"FailSafePercent", 70}}}});
+    }
+    EXPECT_EQ(response->res.result(), boost::beast::http::status::bad_request);
+    expectFanError(response->res.jsonValue, ".ResourceMissingAtURI",
+                   {"/redfish/v1/Chassis/Seed"});
+}
+
+TEST(SetPIDValues, CreatesZoneOnlyOnUniqueChassisWithAddObject)
+{
+    for (const char* item : {"xyz.openbmc_project.Inventory.Item.Board",
+                             "xyz.openbmc_project.Inventory.Item.Chassis"})
+    {
+        auto response = std::make_shared<bmcweb::AsyncResp>();
+        std::optional<std::string> profile;
+        SetPIDValues request(response, {}, profile);
+        dbus::utility::DBusInterfacesMap interfaces = {
+            {item, {}}, {"xyz.openbmc_project.AddObject", {}}};
+        request.managedObj.emplace_back(
+            sdbusplus::object_path("/xyz/board/B/Target"),
+            dbus::utility::DBusInterfacesMap{{pidZoneConfigurationIface, {}}});
+        request.managedObj.emplace_back(
+            sdbusplus::object_path("/xyz/board/Target"), interfaces);
+        request.configuration.emplace_back(
+            "FanZones",
+            nlohmann::json::object_t{
+                {"New",
+                 {{"Chassis", {{"@odata.id", "/redfish/v1/Chassis/Target"}}},
+                  {"MinThermalOutput", 15},
+                  {"FailSafePercent", 70}}}});
+        std::vector<SetPIDValues::FanPatch> patches;
+        bool ok = request.prepareFanPatches(patches);
+        request.configuration.clear();
+        ASSERT_TRUE(ok);
+        ASSERT_EQ(patches.size(), 1U);
+        EXPECT_EQ(patches[0].action, SetPIDValues::FanAction::create);
+        EXPECT_EQ(patches[0].path, "/xyz/board/Target");
+
+        request.managedObj.emplace_back(
+            sdbusplus::object_path("/xyz/chassis/Target"), interfaces);
+        std::string target;
+        EXPECT_FALSE(request.resolveFanTarget("FanZones", "Target", target));
+        EXPECT_TRUE(target.empty());
+        EXPECT_EQ(response->res.result(),
+                  boost::beast::http::status::internal_server_error);
+    }
+}
+
+TEST(SetPIDValues, RejectsChassisWithoutAddObject)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    std::optional<std::string> profile;
+    SetPIDValues request(response, {}, profile);
+    request.managedObj.emplace_back(
+        sdbusplus::object_path("/xyz/board/B"),
+        dbus::utility::DBusInterfacesMap{
+            {"xyz.openbmc_project.Inventory.Item.Board", {}}});
+    std::string target;
+    EXPECT_FALSE(request.resolveFanTarget("FanZones", "B", target));
+    EXPECT_EQ(response->res.result(), boost::beast::http::status::bad_request);
+    expectFanError(response->res.jsonValue, ".PropertyValueNotInList",
+                   {R"("B")", "Chassis/@odata.id"});
+}
+
+TEST(SetPIDValues, RejectsInvalidChassisLinksDuringPreparation)
+{
+    for (const auto* link :
+         {"//host/redfish/v1/Chassis/B", "/redfish/v1/Chassis/B?x",
+          "/redfish/v1/Chassis/B#child", "/redfish/v1/Systems/B"})
+    {
+        auto response = std::make_shared<bmcweb::AsyncResp>();
+        std::optional<std::string> profile;
+        SetPIDValues request(response, {}, profile);
+        request.managedObj.emplace_back(
+            sdbusplus::object_path("/xyz/board/B/A"),
+            dbus::utility::DBusInterfacesMap{{pidZoneConfigurationIface, {}}});
+        request.configuration.emplace_back(
+            "FanZones",
+            nlohmann::json::object_t{{"A", nullptr},
+                                     {"New",
+                                      {{"Chassis", {{"@odata.id", link}}},
+                                       {"MinThermalOutput", 15},
+                                       {"FailSafePercent", 70}}}});
+        std::vector<SetPIDValues::FanPatch> patches;
+        EXPECT_FALSE(request.prepareFanPatches(patches)) << link;
+        request.configuration.clear();
+        ASSERT_EQ(response->res.result(),
+                  boost::beast::http::status::bad_request);
+        expectFanError(response->res.jsonValue, ".PropertyValueFormatError",
+                       {std::string("\"") + link + "\"", "Chassis/@odata.id"});
+    }
+}
+
+TEST(SetPIDValues, ControllersUseTheExactBoardPath)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    std::optional<std::string> profile;
+    SetPIDValues request(response, {}, profile);
+    dbus::utility::DBusInterfacesMap methods = {
+        {"xyz.openbmc_project.AddObject", {}}};
+    request.managedObj.emplace_back(sdbusplus::object_path("/xyz/board/B"),
+                                    methods);
+    std::string target;
+    EXPECT_TRUE(
+        request.resolveFanTarget("FanControllers", "/xyz/board/B", target));
+    EXPECT_EQ(target, "/xyz/board/B");
+    EXPECT_FALSE(
+        request.resolveFanTarget("FanControllers", "/xyz/chassis/B", target));
+}
+
+TEST(SetPIDValues, ControllerCreationResolvesOwningBoard)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    std::optional<std::string> profile;
+    SetPIDValues request(response, {}, profile);
+    dbus::utility::DBusInterfacesMap methods = {
+        {"xyz.openbmc_project.AddObject", {}}};
+    request.managedObj.emplace_back(sdbusplus::object_path("/xyz/chassis/B"),
+                                    methods);
+    request.managedObj.emplace_back(sdbusplus::object_path("/xyz/board/B"),
+                                    methods);
+    request.managedObj.emplace_back(
+        sdbusplus::object_path("/xyz/board/B/Fan_Zone"),
+        dbus::utility::DBusInterfacesMap{{pidZoneConfigurationIface, {}}});
+    nlohmann::json data = {
+        {"Inputs", nlohmann::json::array()},
+        {"Zones",
+         nlohmann::json::array(
+             {{{"@odata.id",
+                "/redfish/v1/Managers/bmc#/Oem/OpenBmc/Fan/FanZones/Fan_Zone"}}})},
+        {"PCoefficient", 1},
+        {"ICoefficient", 0},
+        {"FFGainCoefficient", 1},
+        {"FFOffCoefficient", 0},
+        {"ILimitMin", 0},
+        {"ILimitMax", 100},
+        {"OutLimitMin", 0},
+        {"OutLimitMax", 100},
+        {"SlewNeg", 0},
+        {"SlewPos", 0}};
+    request.configuration.emplace_back("FanControllers",
+                                       nlohmann::json::object_t{{"New", data}});
+    std::vector<SetPIDValues::FanPatch> patches;
+    const bool ok = request.prepareFanPatches(patches);
+    request.configuration.clear();
+    ASSERT_TRUE(ok);
+    ASSERT_EQ(patches.size(), 1U);
+    EXPECT_EQ(patches[0].path, "/xyz/board/B");
+    EXPECT_EQ(patches[0].action, SetPIDValues::FanAction::create);
+}
+
+TEST(SetPIDValues, AddsRequestedProfileOnExistingController)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    std::optional<std::string> profile = "Performance";
+    SetPIDValues request(response, {}, profile);
+    request.currentProfile = "Acoustic";
+    request.supportedProfiles = {"Acoustic", "Performance"};
+    dbus::utility::DBusPropertiesMap props;
+    props.emplace_back("Class", std::string("fan"));
+    props.emplace_back("Profiles", std::vector<std::string>{"Acoustic"});
+    request.managedObj.emplace_back(
+        sdbusplus::object_path("/xyz/board/B/Control"),
+        dbus::utility::DBusInterfacesMap{{pidConfigurationIface, props}});
+    request.configuration.emplace_back(
+        "FanControllers",
+        nlohmann::json::object_t{{"Control", {{"PCoefficient", 42.0}}}});
+    std::vector<SetPIDValues::FanPatch> patches;
+    const bool ok = request.prepareFanPatches(patches);
+    request.configuration.clear();
+    request.profile.reset();
+    ASSERT_TRUE(ok);
+    ASSERT_EQ(patches.size(), 1U);
+    for (const auto& [key, value] : patches.front().properties)
+    {
+        if (key == "Profiles")
+        {
+            const auto* names = std::get_if<std::vector<std::string>>(&value);
+            ASSERT_NE(names, nullptr);
+            EXPECT_EQ(*names,
+                      (std::vector<std::string>{"Acoustic", "Performance"}));
+            return;
+        }
+    }
+    FAIL() << "missing Profiles";
+}
+
+TEST(SetPIDValues, CountsPendingZoneCreations)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    std::optional<std::string> profile;
+    SetPIDValues request(response, {}, profile);
+    request.objectCount = 499;
+    request.managedObj.emplace_back(
+        sdbusplus::object_path("/xyz/board/B"),
+        dbus::utility::DBusInterfacesMap{
+            {"xyz.openbmc_project.Inventory.Item.Board", {}},
+            {"xyz.openbmc_project.AddObject", {}}});
+    nlohmann::json zone = {
+        {"Chassis", {{"@odata.id", "/redfish/v1/Chassis/B"}}},
+        {"MinThermalOutput", 15},
+        {"FailSafePercent", 70}};
+    request.configuration.emplace_back(
+        "FanZones", nlohmann::json::object_t{{"New1", zone}});
+    std::vector<SetPIDValues::FanPatch> patches;
+    const bool atLimit = request.prepareFanPatches(patches);
+    request.configuration.clear();
+    ASSERT_TRUE(atLimit);
+    ASSERT_EQ(patches.size(), 1U);
+    patches.clear();
+    request.configuration.emplace_back(
+        "FanZones", nlohmann::json::object_t{{"New1", zone}, {"New2", zone}});
+    EXPECT_FALSE(request.prepareFanPatches(patches));
+    request.configuration.clear();
+    EXPECT_EQ(response->res.result(),
+              boost::beast::http::status::service_unavailable);
+}
+
+TEST(SetPIDValues, PlansDeleteAndEditWithoutSendingEither)
+{
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    std::optional<std::string> profile;
+    SetPIDValues request(response, {}, profile);
+    dbus::utility::DBusInterfacesMap zone = {{pidZoneConfigurationIface, {}}};
+    request.managedObj.emplace_back(sdbusplus::object_path("/xyz/board/B/A"),
+                                    zone);
+    request.managedObj.emplace_back(sdbusplus::object_path("/xyz/board/B/B"),
+                                    zone);
+    request.configuration.emplace_back(
+        "FanZones", nlohmann::json::object_t{{"A", nullptr},
+                                             {"B", {{"FailSafePercent", 42}}}});
+    std::vector<SetPIDValues::FanPatch> patches;
+    bool ok = request.prepareFanPatches(patches);
+    request.configuration.clear();
+    ASSERT_TRUE(ok);
+    ASSERT_EQ(patches.size(), 2U);
+    EXPECT_EQ(patches[0].action, SetPIDValues::FanAction::remove);
+    EXPECT_EQ(patches[0].path, "/xyz/board/B/A");
+    EXPECT_EQ(patches[1].action, SetPIDValues::FanAction::update);
+    EXPECT_EQ(patches[1].path, "/xyz/board/B/B");
 }
 
 // PID and fan controllers share an interface, so the class selects the target.
