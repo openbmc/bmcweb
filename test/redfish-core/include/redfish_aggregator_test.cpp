@@ -10,11 +10,13 @@
 #include <boost/beast/http/field.hpp>
 #include <boost/beast/http/status.hpp>
 #include <boost/beast/http/verb.hpp>
+#include <boost/url/url.hpp>
 #include <nlohmann/json.hpp>
 
 #include <array>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <system_error>
 #include <utility>
 
@@ -885,6 +887,52 @@ TEST(createNewRequest, PreservesPatchBody)
 
     EXPECT_EQ(forwarded.method(), boost::beast::http::verb::patch);
     EXPECT_EQ(forwarded.body(), R"({"AssetTag":"rack-7"})");
+}
+
+TEST(MakeSatelliteRequestUrl, PreservesEncodedQueryInForwardedTarget)
+{
+    const boost::urls::url satellite("https://satellite.example:443");
+    const boost::urls::url target(
+        "/redfish/v1/Systems/sat_system/LogServices/EventLog/Entries"
+        "?label=Rack%20A%20%26%20B&%24skip=1&%24top=2");
+    const boost::urls::url forwarded = makeSatelliteRequestUrl(
+        satellite, target,
+        "/redfish/v1/Systems/system/LogServices/EventLog/Entries");
+
+    // HttpClient sends the encoded target as the HTTP request target.
+    const auto encoded = forwarded.encoded_target();
+    EXPECT_EQ(std::string_view(encoded.data(), encoded.size()),
+              "/redfish/v1/Systems/system/LogServices/EventLog/Entries"
+              "?label=Rack%20A%20%26%20B&%24skip=1&%24top=2");
+    EXPECT_EQ(forwarded.host(), "satellite.example");
+    auto params = forwarded.params();
+    ASSERT_EQ(params.size(), 3U);
+    auto param = params.begin();
+    EXPECT_EQ((*param).key, "label");
+    EXPECT_EQ((*param).value, "Rack A & B");
+    ++param;
+    EXPECT_EQ((*param).key, "$skip");
+    EXPECT_EQ((*param).value, "1");
+    ++param;
+    EXPECT_EQ((*param).key, "$top");
+    EXPECT_EQ((*param).value, "2");
+}
+
+TEST(MakeSatelliteRequestUrl, PreservesAbsentAndExplicitlyEmptyQuery)
+{
+    const boost::urls::url satellite("https://satellite.example:443");
+    constexpr std::string_view path = "/redfish/v1/Systems";
+    const boost::urls::url unfiltered(path);
+    const boost::urls::url emptyQuery("/redfish/v1/Systems?");
+
+    EXPECT_FALSE(
+        makeSatelliteRequestUrl(satellite, unfiltered, path).has_query());
+    const boost::urls::url forwarded =
+        makeSatelliteRequestUrl(satellite, emptyQuery, path);
+    EXPECT_TRUE(forwarded.has_query());
+    const auto encoded = forwarded.encoded_target();
+    EXPECT_EQ(std::string_view(encoded.data(), encoded.size()),
+              "/redfish/v1/Systems?");
 }
 
 TEST(createNewRequest, FiltersAuthTokenKeepsHostAndContentType)
