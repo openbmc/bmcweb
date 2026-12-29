@@ -372,6 +372,7 @@ TEST(Utility, GetDateTimeDefaultParameterBehavior)
     // All functions should treat no argument same as empty string
     EXPECT_EQ(getDateTimeUint(testTime), getDateTimeUint(testTime, ""));
     EXPECT_EQ(getDateTimeUintMs(testTimeMs), getDateTimeUintMs(testTimeMs, ""));
+    EXPECT_EQ(getDateTimeUintMs(testTimeMs, {}), getDateTimeUintMs(testTimeMs));
     EXPECT_EQ(getDateTimeUintUs(testTimeUs), getDateTimeUintUs(testTimeUs, ""));
     EXPECT_EQ(getDateTimeStdtime(testTimeTP),
               getDateTimeStdtime(testTimeTP, ""));
@@ -422,6 +423,25 @@ TEST(Utility, GetDateTimeAllFunctionsUseSameTimezone)
     EXPECT_EQ(s2, "2021-11-30T22:41:35.000+00:00");
     EXPECT_EQ(s3, "2021-11-30T22:41:35.000000+00:00");
     EXPECT_EQ(s4, "2021-11-30T22:41:35+00:00");
+}
+
+TEST(GetDateTimeUintMs, PreResolvedTimeZone)
+{
+    constexpr uint64_t testTimeMs = 1638312095123;
+    const std::chrono::time_zone* utcTz = getTimeZone("UTC");
+    ASSERT_NE(utcTz, nullptr);
+    EXPECT_EQ(getDateTimeUintMsInZone(testTimeMs, utcTz),
+              "2021-11-30T22:41:35.123+00:00");
+    EXPECT_EQ(getDateTimeUintMsInZone(testTimeMs, utcTz),
+              getDateTimeUintMs(testTimeMs, "UTC"));
+
+    const std::chrono::time_zone* localTz = getTimeZone();
+    ASSERT_NE(localTz, nullptr);
+    EXPECT_EQ(getDateTimeUintMsInZone(testTimeMs, localTz),
+              getDateTimeUintMs(testTimeMs, ""));
+
+    EXPECT_EQ(getTimeZone("Invalid/Timezone"), nullptr);
+    EXPECT_EQ(getDateTimeUintMsInZone(testTimeMs, nullptr), "");
 }
 
 } // namespace

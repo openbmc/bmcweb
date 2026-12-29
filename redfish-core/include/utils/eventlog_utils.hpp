@@ -30,6 +30,7 @@
 #include <sdbusplus/message/native_types.hpp>
 
 #include <algorithm>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -496,7 +497,7 @@ inline void handleSystemsAndManagersLogServicesEventLogActionsClearPost(
  * DBus EventLog utilities
  * */
 
-inline std::optional<bool> getProviderNotifyAction(const std::string& notify)
+inline std::optional<bool> getProviderNotifyAction(std::string_view notify)
 {
     std::optional<bool> notifyAction;
     if (notify == "xyz.openbmc_project.Logging.Entry.Notify.Notify")
@@ -511,7 +512,7 @@ inline std::optional<bool> getProviderNotifyAction(const std::string& notify)
     return notifyAction;
 }
 
-inline std::string translateSeverityDbusToRedfish(const std::string& s)
+inline std::string translateSeverityDbusToRedfish(std::string_view s)
 {
     if ((s == "xyz.openbmc_project.Logging.Entry.Level.Alert") ||
         (s == "xyz.openbmc_project.Logging.Entry.Level.Critical") ||
@@ -533,18 +534,18 @@ inline std::string translateSeverityDbusToRedfish(const std::string& s)
     return "";
 }
 
-inline void fillEventLogLogEntryFromDbusLogEntry(
-    const DbusEventLogEntry& entry, nlohmann::json& objectToFillOut,
+inline void fillEventLogLogEntryFromDbusLogEntryView(
+    const DbusEventLogEntryView& entry, nlohmann::json& objectToFillOut,
     const std::string& collectionStr, const std::string_view memberId,
-    const std::string& logEntryDescriptor)
+    const std::string& entryName, const std::chrono::time_zone* tz)
 {
+    std::string idStr = std::to_string(entry.Id);
     objectToFillOut["@odata.type"] = "#LogEntry.v1_9_0.LogEntry";
     objectToFillOut["@odata.id"] =
         boost::urls::format("/redfish/v1/{}/{}/LogServices/EventLog/Entries/{}",
-                            collectionStr, memberId, std::to_string(entry.Id));
-    objectToFillOut["Name"] =
-        std::format("{} Event Log Entry", logEntryDescriptor);
-    objectToFillOut["Id"] = std::to_string(entry.Id);
+                            collectionStr, memberId, idStr);
+    objectToFillOut["Name"] = entryName;
+    objectToFillOut["Id"] = idStr;
     objectToFillOut["Message"] = entry.Message;
     objectToFillOut["Resolved"] = entry.Resolved;
     std::optional<bool> notifyAction =
@@ -560,16 +561,49 @@ inline void fillEventLogLogEntryFromDbusLogEntry(
     objectToFillOut["EntryType"] = "Event";
     objectToFillOut["Severity"] =
         translateSeverityDbusToRedfish(entry.Severity);
-    objectToFillOut["Created"] =
-        redfish::time_utils::getDateTimeUintMs(entry.Timestamp);
-    objectToFillOut["Modified"] =
-        redfish::time_utils::getDateTimeUintMs(entry.UpdateTimestamp);
+    std::string created =
+        redfish::time_utils::getDateTimeUintMsInZone(entry.Timestamp, tz);
+    if (entry.UpdateTimestamp == entry.Timestamp)
+    {
+        objectToFillOut["Modified"] = created;
+        objectToFillOut["Created"] = std::move(created);
+    }
+    else
+    {
+        objectToFillOut["Created"] = std::move(created);
+        objectToFillOut["Modified"] =
+            redfish::time_utils::getDateTimeUintMsInZone(entry.UpdateTimestamp,
+                                                         tz);
+    }
     if (entry.Path != nullptr)
     {
         objectToFillOut["AdditionalDataURI"] = boost::urls::format(
             "/redfish/v1/{}/{}/LogServices/EventLog/Entries/{}/attachment",
-            collectionStr, memberId, std::to_string(entry.Id));
+            collectionStr, memberId, idStr);
     }
+}
+
+inline void fillEventLogLogEntryFromDbusLogEntry(
+    const DbusEventLogEntry& entry, nlohmann::json& objectToFillOut,
+    const std::string& collectionStr, const std::string_view memberId,
+    const std::string& logEntryDescriptor)
+{
+    const DbusEventLogEntryView view{
+        .Id = entry.Id,
+        .Message = entry.Message,
+        .Path = entry.Path,
+        .Resolution = entry.Resolution,
+        .Resolved = entry.Resolved,
+        .ServiceProviderNotify = entry.ServiceProviderNotify,
+        .Severity = entry.Severity,
+        .Timestamp = entry.Timestamp,
+        .UpdateTimestamp = entry.UpdateTimestamp,
+    };
+    const std::string entryName =
+        std::format("{} Event Log Entry", logEntryDescriptor);
+    fillEventLogLogEntryFromDbusLogEntryView(
+        view, objectToFillOut, collectionStr, memberId, entryName,
+        redfish::time_utils::getTimeZone());
 }
 
 inline void afterLogEntriesGetManagedObjects(
@@ -594,41 +628,63 @@ inline void afterLogEntriesGetManagedObjects(
         messages::internalError(asyncResp->res);
         return;
     }
-    nlohmann::json::array_t entriesArray;
+    std::vector<DbusEventLogEntryView> entryViews;
+    entryViews.reserve(resp.size());
     for (const auto& objectPath : resp)
     {
-        dbus::utility::DBusPropertiesMap propsFlattened;
-        auto isEntry =
-            std::ranges::find_if(objectPath.second, [](const auto& object) {
-                return object.first == "xyz.openbmc_project.Logging.Entry";
-            });
-        if (isEntry == objectPath.second.end())
+        const dbus::utility::DBusPropertiesMap* entryProps = nullptr;
+        const dbus::utility::DBusPropertiesMap* filePathProps = nullptr;
+        for (const auto& [ifaceName, props] : objectPath.second)
+        {
+            if (ifaceName == "xyz.openbmc_project.Logging.Entry")
+            {
+                entryProps = &props;
+            }
+            else if (ifaceName == "xyz.openbmc_project.Common.FilePath")
+            {
+                filePathProps = &props;
+            }
+            if (entryProps != nullptr && filePathProps != nullptr)
+            {
+                break;
+            }
+        }
+        if (entryProps == nullptr)
         {
             continue;
         }
 
-        for (const auto& interfaceMap : objectPath.second)
-        {
-            for (const auto& propertyMap : interfaceMap.second)
-            {
-                propsFlattened.emplace_back(propertyMap.first,
-                                            propertyMap.second);
-            }
-        }
-        std::optional<DbusEventLogEntry> optEntry =
-            fillDbusEventLogEntryFromPropertyMap(propsFlattened);
-
+        std::optional<DbusEventLogEntryView> optEntry =
+            fillDbusEventLogEntryViewFromPropertyMaps(*entryProps,
+                                                      filePathProps);
         if (!optEntry.has_value())
         {
             messages::internalError(asyncResp->res);
             return;
         }
-        fillEventLogLogEntryFromDbusLogEntry(
-            *optEntry, entriesArray.emplace_back(), collectionStr, memberId,
-            logEntryDescriptor);
+        entryViews.push_back(*optEntry);
     }
 
-    redfish::json_util::sortJsonArrayByKey(entriesArray, "Id");
+    std::ranges::sort(entryViews, [](const DbusEventLogEntryView& a,
+                                     const DbusEventLogEntryView& b) {
+        return a.Id < b.Id;
+    });
+
+    nlohmann::json::array_t entriesArray;
+    if (!entryViews.empty())
+    {
+        entriesArray.reserve(entryViews.size());
+        const std::string entryName =
+            std::format("{} Event Log Entry", logEntryDescriptor);
+        const std::chrono::time_zone* tz = redfish::time_utils::getTimeZone();
+        for (const DbusEventLogEntryView& entry : entryViews)
+        {
+            fillEventLogLogEntryFromDbusLogEntryView(
+                entry, entriesArray.emplace_back(), collectionStr, memberId,
+                entryName, tz);
+        }
+    }
+
     asyncResp->res.jsonValue["Members@odata.count"] = entriesArray.size();
     asyncResp->res.jsonValue["Members"] = std::move(entriesArray);
 }
