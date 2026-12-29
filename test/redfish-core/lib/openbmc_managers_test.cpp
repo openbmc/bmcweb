@@ -14,6 +14,7 @@
 #include <array>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -425,6 +426,53 @@ TEST(AfterAsyncPopulatePid, StepwiseReadingOutputSizeMismatchReturnsError)
 
     EXPECT_EQ(asyncResp->res.result(),
               boost::beast::http::status::internal_server_error);
+}
+
+void expectFanZonePercentError(
+    nlohmann::json::object_t& zones, const nlohmann::json& percent,
+    std::string_view expectedValue, std::string_view messageId)
+{
+    zones["Zone_1"]["FailSafePercent"] = percent;
+    auto error = std::make_shared<bmcweb::AsyncResp>();
+    ASSERT_FALSE(checkFanZonePercentages(error->res, zones));
+    ASSERT_EQ(error->res.result(), boost::beast::http::status::bad_request);
+    const nlohmann::json& msg =
+        error->res.jsonValue["error"]["@Message.ExtendedInfo"][0];
+    EXPECT_TRUE(msg["MessageId"].get<std::string>().ends_with(messageId));
+    EXPECT_EQ(msg["MessageArgs"][0], expectedValue);
+    EXPECT_EQ(msg["MessageArgs"][1],
+              "Oem/OpenBmc/Fan/FanZones/Zone_1/FailSafePercent");
+}
+
+// Creation and edits use the same range because both set the stored percentage.
+TEST(CheckFanZonePercentages, ChecksSuppliedValues)
+{
+    nlohmann::json::object_t zones = {{"Deleted", nullptr},
+                                      {"Other", {{"MinThermalOutput", 3000}}}};
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    EXPECT_TRUE(checkFanZonePercentages(response->res, zones));
+    for (bool create : {false, true})
+    {
+        nlohmann::json& zone = zones["Zone_1"];
+        if (create)
+        {
+            zone["Chassis"]["@odata.id"] = "/redfish/v1/Chassis/B";
+            zone["MinThermalOutput"] = 0;
+        }
+        for (double percent : {0.0, 31.5, 100.0})
+        {
+            zone["FailSafePercent"] = percent;
+            EXPECT_TRUE(checkFanZonePercentages(response->res, zones));
+        }
+        constexpr std::string_view typeError = ".PropertyValueTypeError";
+        constexpr std::string_view outOfRange = ".PropertyValueOutOfRange";
+        expectFanZonePercentError(zones, "invalid", R"("invalid")", typeError);
+        expectFanZonePercentError(zones, false, "false", typeError);
+        expectFanZonePercentError(zones, nullptr, "null", typeError);
+        expectFanZonePercentError(zones, -0.1, "-0.1", outOfRange);
+        expectFanZonePercentError(zones, 100.1, "100.1", outOfRange);
+        expectFanZonePercentError(zones, 101.0, "101.0", outOfRange);
+    }
 }
 
 TEST(AfterAsyncPopulatePid, PidZonesReferenceUsesFanZonesUrl)
