@@ -14,6 +14,7 @@
 #include <array>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -425,6 +426,66 @@ TEST(AfterAsyncPopulatePid, StepwiseReadingOutputSizeMismatchReturnsError)
 
     EXPECT_EQ(asyncResp->res.result(),
               boost::beast::http::status::internal_server_error);
+}
+
+void expectFanZonePercentError(
+    nlohmann::json::object_t& zones, const nlohmann::json& percent,
+    std::string_view expectedValue, std::string_view messageId)
+{
+    zones["Zone_1"]["FailSafePercent"] = percent;
+    auto error = std::make_shared<bmcweb::AsyncResp>();
+    ASSERT_FALSE(checkFanZonePercentages(error->res, zones));
+    ASSERT_EQ(error->res.result(), boost::beast::http::status::bad_request);
+    const nlohmann::json& body = error->res.jsonValue;
+    const nlohmann::json::json_pointer info("/error/@Message.ExtendedInfo");
+    ASSERT_TRUE(body.contains(info));
+    const nlohmann::json& errors = body.at(info);
+    ASSERT_TRUE(errors.is_array());
+    ASSERT_EQ(errors.size(), 1U);
+    const nlohmann::json& message = errors.front();
+    ASSERT_TRUE(message.contains("MessageId"));
+    const auto* id = message.at("MessageId").get_ptr<const std::string*>();
+    ASSERT_NE(id, nullptr);
+    EXPECT_TRUE(id->ends_with(messageId)) << *id;
+    ASSERT_TRUE(message.contains("MessageArgs"));
+    EXPECT_EQ(message.at("MessageArgs"),
+              nlohmann::json::array(
+                  {expectedValue,
+                   "Oem/OpenBmc/Fan/FanZones/Zone_1/FailSafePercent"}));
+}
+
+// Creation and edits use the same range because both set the stored percentage.
+TEST(CheckFanZonePercentages, ChecksSuppliedValues)
+{
+    nlohmann::json::object_t zones = {{"Deleted", nullptr},
+                                      {"Other", {{"MinThermalOutput", 3000}}}};
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    EXPECT_TRUE(checkFanZonePercentages(response->res, zones));
+    for (bool create : {false, true})
+    {
+        nlohmann::json& zone = zones["Zone_1"];
+        if (create)
+        {
+            zone["Chassis"]["@odata.id"] = "/redfish/v1/Chassis/B";
+            zone["MinThermalOutput"] = 0;
+        }
+        for (const nlohmann::json& percent :
+             std::array<nlohmann::json, 3>{0, 31.5, 100U})
+        {
+            zone["FailSafePercent"] = percent;
+            EXPECT_TRUE(checkFanZonePercentages(response->res, zones));
+            EXPECT_EQ(response->res.result(), boost::beast::http::status::ok);
+        }
+        constexpr std::string_view typeError = ".PropertyValueTypeError";
+        constexpr std::string_view outOfRange = ".PropertyValueOutOfRange";
+        expectFanZonePercentError(zones, "invalid", R"("invalid")", typeError);
+        expectFanZonePercentError(zones, false, "false", typeError);
+        expectFanZonePercentError(zones, nullptr, "null", typeError);
+        expectFanZonePercentError(zones, -0.1, "-0.1", outOfRange);
+        expectFanZonePercentError(zones, 100.1, "100.1", outOfRange);
+        expectFanZonePercentError(zones, -1, "-1", outOfRange);
+        expectFanZonePercentError(zones, 101U, "101", outOfRange);
+    }
 }
 
 TEST(AfterAsyncPopulatePid, PidZonesReferenceUsesFanZonesUrl)
