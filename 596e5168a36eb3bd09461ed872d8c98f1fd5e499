@@ -34,6 +34,193 @@
       "parentUuid": "03d0889f_aecca599",
       "revId": "596e5168a36eb3bd09461ed872d8c98f1fd5e499",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bc3dd7a6_85c8b14b",
+        "filename": "include/dbus_utility.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 126,
+      "author": {
+        "id": 1001516
+      },
+      "writtenOn": "2026-12-29T14:17:09Z",
+      "side": 1,
+      "message": "This method drops asyncResp which is unused, but signature now differs between these two, can we make this consistent?",
+      "revId": "596e5168a36eb3bd09461ed872d8c98f1fd5e499",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "18df2c14_dbbbd158",
+        "filename": "redfish-core/lib/component_integrity.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 1001516
+      },
+      "writtenOn": "2026-12-29T14:17:09Z",
+      "side": 1,
+      "message": "i think better reason would be SPDM T1, T2 timeouts and T2 is negotiated.",
+      "revId": "596e5168a36eb3bd09461ed872d8c98f1fd5e499",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6a1cbc77_cdcf41f9",
+        "filename": "redfish-core/lib/component_integrity.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1001516
+      },
+      "writtenOn": "2026-12-29T14:17:09Z",
+      "side": 1,
+      "message": "The task timer and the D-Bus timeout are both 300 s, there could be a race condition",
+      "revId": "596e5168a36eb3bd09461ed872d8c98f1fd5e499",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "778e3be0_f189b560",
+        "filename": "redfish-core/lib/component_integrity.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 448,
+      "author": {
+        "id": 1001516
+      },
+      "writtenOn": "2026-12-29T14:17:09Z",
+      "side": 1,
+      "message": "const std::shared_ptr\u003cbmcweb::AsyncResp\u003e\u0026 asyncResp --\u003e crow::Response\u0026 res\nIf this was intended change, better would be updating the parent patch itself",
+      "revId": "596e5168a36eb3bd09461ed872d8c98f1fd5e499",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f4b97c85_f730a67c",
+        "filename": "redfish-core/lib/component_integrity.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 468,
+      "author": {
+        "id": 1001516
+      },
+      "writtenOn": "2026-12-29T14:17:09Z",
+      "side": 1,
+      "message": "Same as above, in current file",
+      "revId": "596e5168a36eb3bd09461ed872d8c98f1fd5e499",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f972983c_83bcdd29",
+        "filename": "redfish-core/lib/component_integrity.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 530,
+      "author": {
+        "id": 1001516
+      },
+      "writtenOn": "2026-12-29T14:17:09Z",
+      "side": 1,
+      "message": "nit: missing doc string",
+      "revId": "596e5168a36eb3bd09461ed872d8c98f1fd5e499",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "615ecbf6_226035a7",
+        "filename": "redfish-core/lib/component_integrity.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 539,
+      "author": {
+        "id": 1001516
+      },
+      "writtenOn": "2026-12-29T14:17:09Z",
+      "side": 1,
+      "message": "In this case, don\u0027t we need timer.cancel() ?",
+      "revId": "596e5168a36eb3bd09461ed872d8c98f1fd5e499",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4d6c0cb7_06c7a527",
+        "filename": "redfish-core/lib/component_integrity.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 579,
+      "author": {
+        "id": 1001516
+      },
+      "writtenOn": "2026-12-29T14:17:09Z",
+      "side": 1,
+      "message": "How about OperationTimeout?\nhttps://redfish.dmtf.org/registries/Base.1.24.0.json",
+      "revId": "596e5168a36eb3bd09461ed872d8c98f1fd5e499",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a204ae7e_48eda21a",
+        "filename": "redfish-core/lib/component_integrity.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 592,
+      "author": {
+        "id": 1001516
+      },
+      "writtenOn": "2026-12-29T14:17:09Z",
+      "side": 1,
+      "message": "How about invalid URI? task is created before URI validation?",
+      "revId": "596e5168a36eb3bd09461ed872d8c98f1fd5e499",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "983034f8_e9b99437",
+        "filename": "redfish-core/lib/task.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 105,
+      "author": {
+        "id": 1001516
+      },
+      "writtenOn": "2026-12-29T14:17:09Z",
+      "side": 1,
+      "message": "Task monitor returning response and caching the response is generic solution, can this be split into separate commit and can use existing task like fw update to implement and test.",
+      "revId": "596e5168a36eb3bd09461ed872d8c98f1fd5e499",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7f0d5214_2ff12088",
+        "filename": "test/redfish-core/lib/component_integrity_test.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 635,
+      "author": {
+        "id": 1001516
+      },
+      "writtenOn": "2026-12-29T14:17:09Z",
+      "side": 1,
+      "message": "Will this have any impact on CI run time?",
+      "revId": "596e5168a36eb3bd09461ed872d8c98f1fd5e499",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
