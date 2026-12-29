@@ -29,6 +29,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <format>
 #include <functional>
 #include <map>
 #include <memory>
@@ -1584,6 +1585,37 @@ inline void handleGetManagerOpenBmc(
     }
 }
 
+inline bool checkFanZonePercentages(crow::Response& res,
+                                    const nlohmann::json::object_t& zones)
+{
+    for (const auto& [name, zone] : zones)
+    {
+        auto percent = zone.find("FailSafePercent");
+        if (percent == zone.end())
+        {
+            continue;
+        }
+        if (!percent->is_number())
+        {
+            messages::propertyValueTypeError(
+                res, *percent,
+                std::format("Oem/OpenBmc/Fan/FanZones/{}/FailSafePercent",
+                            name));
+            return false;
+        }
+        double value = percent->get<double>();
+        if (value < 0.0 || value > 100.0)
+        {
+            messages::propertyValueOutOfRange(
+                res, *percent,
+                std::format("Oem/OpenBmc/Fan/FanZones/{}/FailSafePercent",
+                            name));
+            return false;
+        }
+    }
+    return true;
+}
+
 inline void handlePatchManagerOpenBmc(
     const SubRequest& req, const std::shared_ptr<bmcweb::AsyncResp>& asyncResp,
     const std::string& /*managerId*/)
@@ -1610,6 +1642,12 @@ inline void handlePatchManagerOpenBmc(
     {
         if constexpr (BMCWEB_REDFISH_OEM_MANAGER_FAN_DATA)
         {
+            // Check the whole batch because a later error cannot undo an
+            // earlier write.
+            if (fanZones && !checkFanZonePercentages(asyncResp->res, *fanZones))
+            {
+                return;
+            }
             std::vector<
                 std::pair<std::string, std::optional<nlohmann::json::object_t>>>
                 configuration;
