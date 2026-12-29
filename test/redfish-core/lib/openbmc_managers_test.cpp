@@ -427,6 +427,43 @@ TEST(AfterAsyncPopulatePid, StepwiseReadingOutputSizeMismatchReturnsError)
               boost::beast::http::status::internal_server_error);
 }
 
+// Creation and edits use the same range because both set the stored percentage.
+TEST(CheckFanZonePercentages, ChecksOnlySuppliedNumbers)
+{
+    nlohmann::json::object_t zones = {{"Deleted", nullptr},
+                                      {"Other", {{"MinThermalOutput", 3000}}}};
+    auto response = std::make_shared<bmcweb::AsyncResp>();
+    EXPECT_TRUE(checkFanZonePercentages(response->res, zones));
+    for (bool create : {false, true})
+    {
+        nlohmann::json& zone = zones["Zone_1"];
+        if (create)
+        {
+            zone["Chassis"]["@odata.id"] = "/redfish/v1/Chassis/B";
+            zone["MinThermalOutput"] = 0;
+        }
+        for (double percent : {0.0, 31.5, 100.0})
+        {
+            zone["FailSafePercent"] = percent;
+            EXPECT_TRUE(checkFanZonePercentages(response->res, zones));
+        }
+        for (double percent : {-0.1, 100.1, 101.0})
+        {
+            zone["FailSafePercent"] = percent;
+            auto error = std::make_shared<bmcweb::AsyncResp>();
+            ASSERT_FALSE(checkFanZonePercentages(error->res, zones));
+            EXPECT_EQ(error->res.result(),
+                      boost::beast::http::status::bad_request);
+            const nlohmann::json& msg =
+                error->res.jsonValue["error"]["@Message.ExtendedInfo"][0];
+            EXPECT_TRUE(msg["MessageId"].get<std::string>().ends_with(
+                ".PropertyValueOutOfRange"));
+            EXPECT_EQ(msg["MessageArgs"][1],
+                      "Oem/OpenBmc/Fan/FanZones/Zone_1/FailSafePercent");
+        }
+    }
+}
+
 TEST(AfterAsyncPopulatePid, PidZonesReferenceUsesFanZonesUrl)
 {
     auto asyncResp = std::make_shared<bmcweb::AsyncResp>();
