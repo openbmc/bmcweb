@@ -16,6 +16,24 @@
       "message": "You do call this chassis\u003c-\u003edrive out but another warning that could break folks ?\n\nI see on https://gerrit.openbmc.org/c/openbmc/bmcweb/+/93414 \n\nBut adding that to the commit msg would help \n\nOliver Brewka\nPatchset 9\nAug 25\nGenerally I agree with this statement.\n\nBut there may be platforms configured through yaml files used by phosphor-inventory-manager, that are using the undocumented association (chassis\u003c-\u003edrive)..\n\nShould be checked, if there are platforms upstream that break through this change",
       "revId": "eefd04b9b2f413aae4de390b8b8801fdeabc3f19",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "44d3e882_f5bd880b",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 25
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 1002954
+      },
+      "writtenOn": "2026-12-30T20:17:43Z",
+      "side": 1,
+      "message": "i\u0027ve added a warning to the commit msg.",
+      "parentUuid": "7fafb6c4_d252507b",
+      "revId": "eefd04b9b2f413aae4de390b8b8801fdeabc3f19",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
