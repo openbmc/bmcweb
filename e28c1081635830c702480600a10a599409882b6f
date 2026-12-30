@@ -37,6 +37,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "8c5a0604_7d50c44b",
+        "filename": "redfish-core/lib/ethernet.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 152,
+      "author": {
+        "id": 1000350
+      },
+      "writtenOn": "2026-12-30T16:19:09Z",
+      "side": 1,
+      "message": "+1",
+      "parentUuid": "ef9ac799_87ae4c47",
+      "revId": "e28c1081635830c702480600a10a599409882b6f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "e4e9c90f_6e0ef94d",
         "filename": "redfish-core/lib/ethernet.hpp",
         "patchSetId": 1
@@ -48,6 +66,24 @@
       "writtenOn": "2026-12-28T13:46:20Z",
       "side": 1,
       "message": "I don\u0027t love that this just silently accepts an invalid prefix but what we have today is worse.. \nBoth a prefix of 0 (valid) and 60 (invalid) return 0.0.0.0.\n\nIdeally a prefix of 60 is rejected by the backend.. and a property error can be returned in bmcweb.. Maybe this is a stepping stone to that",
+      "revId": "e28c1081635830c702480600a10a599409882b6f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8146a1dd_85e9a5c1",
+        "filename": "redfish-core/lib/ethernet.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 155,
+      "author": {
+        "id": 1000350
+      },
+      "writtenOn": "2026-12-30T16:19:09Z",
+      "side": 1,
+      "message": "networkd rejects prefixLength 0 when an IP address is created over D-Bus so I don\u0027t think this issue hit in normal BMC network configuration, but good to have this fix",
+      "parentUuid": "e4e9c90f_6e0ef94d",
       "revId": "e28c1081635830c702480600a10a599409882b6f",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
