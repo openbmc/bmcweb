@@ -34,6 +34,40 @@
       "parentUuid": "a1abf636_f8ddcbd2",
       "revId": "9f496b7305c986015fd1964cca6637d00b6dccbd",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9e182064_aeb7be51",
+        "filename": "redfish-core/lib/ethernet.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 1260,
+      "author": {
+        "id": 1000350
+      },
+      "writtenOn": "2026-12-30T15:22:52Z",
+      "side": 1,
+      "message": "use std::ranges to simplify?",
+      "revId": "9f496b7305c986015fd1964cca6637d00b6dccbd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c8e630b9_d2ea576a",
+        "filename": "redfish-core/lib/ethernet.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 1267,
+      "author": {
+        "id": 1000350
+      },
+      "writtenOn": "2026-12-30T15:22:52Z",
+      "side": 1,
+      "message": "use constexpr?\nconstexpr size_t maxLabelLength \u003d 63",
+      "revId": "9f496b7305c986015fd1964cca6637d00b6dccbd",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
