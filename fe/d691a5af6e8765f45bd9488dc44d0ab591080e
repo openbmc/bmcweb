@@ -1,0 +1,9 @@
+Code-Review+2: Gunnar Mills <gunnar@gmills.xyz>
+Verified+1: OpenBMC CI <openbmcbump-ci@yahoo.com>
+Submitted-by: Ishita Agarwal <iagarwal@nvidia.com>
+Submitted-at: Thu, 31 Dec 2026 11:09:53 +0000
+Reviewed-on: https://gerrit.openbmc.org/c/openbmc/bmcweb/+/96275
+Comments-Total: 32
+Comments-Unresolved: 2
+Project: openbmc/bmcweb
+Branch: refs/heads/master
