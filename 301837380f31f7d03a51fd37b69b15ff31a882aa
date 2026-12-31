@@ -45,6 +45,75 @@
       },
       "revId": "301837380f31f7d03a51fd37b69b15ff31a882aa",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cbd72941_219d77f7",
+        "filename": "http/http_connection.hpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 648,
+      "author": {
+        "id": 1002630
+      },
+      "writtenOn": "2026-12-31T16:20:48Z",
+      "side": 1,
+      "message": "This covers HTTP/1.1 only. Is HTTP/2 meant to be handled too?",
+      "range": {
+        "startLine": 647,
+        "startChar": 7,
+        "endLine": 648,
+        "endChar": 42
+      },
+      "revId": "301837380f31f7d03a51fd37b69b15ff31a882aa",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a53fed82_178eee2e",
+        "filename": "http/http_connection.hpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 649,
+      "author": {
+        "id": 1002630
+      },
+      "writtenOn": "2026-12-31T16:20:48Z",
+      "side": 1,
+      "message": "Request::setUrlInfo() already runs parse_relative_ref() on the target (http_request.hpp). Could both use one small helper ?",
+      "range": {
+        "startLine": 649,
+        "startChar": 0,
+        "endLine": 649,
+        "endChar": 61
+      },
+      "revId": "301837380f31f7d03a51fd37b69b15ff31a882aa",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6c3ea00c_7ecedb3b",
+        "filename": "test/http/http_connection_test.cpp",
+        "patchSetId": 3
+      },
+      "lineNbr": 140,
+      "author": {
+        "id": 1002630
+      },
+      "writtenOn": "2026-12-31T16:20:48Z",
+      "side": 1,
+      "message": "RequestPropogates above compares the full response string. Could this test do the same with an expected string instead of starts_with/find?",
+      "range": {
+        "startLine": 140,
+        "startChar": 0,
+        "endLine": 140,
+        "endChar": 68
+      },
+      "revId": "301837380f31f7d03a51fd37b69b15ff31a882aa",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
