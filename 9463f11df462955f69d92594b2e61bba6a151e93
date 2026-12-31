@@ -54,6 +54,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "ded646aa_a734d3c7",
+        "filename": "redfish-core/lib/certificate_service.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 110,
+      "author": {
+        "id": 1002630
+      },
+      "writtenOn": "2026-12-31T16:57:50Z",
+      "side": 1,
+      "message": "nit: Now that this path is a client error (400), ERROR seems loud for it. handleReplaceCertificateAction() has the same log. Maybe lower both to DEBUG/WARNING?",
+      "range": {
+        "startLine": 110,
+        "startChar": 0,
+        "endLine": 110,
+        "endChar": 60
+      },
+      "revId": "9463f11df462955f69d92594b2e61bba6a151e93",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "130d7981_81b36095",
         "filename": "redfish-core/lib/certificate_service.hpp",
         "patchSetId": 2
@@ -100,6 +123,52 @@
       "writtenOn": "2026-12-25T15:13:24Z",
       "side": 1,
       "message": "I think is wrong based on https://redfish.dmtf.org/schemas/v1/CertificateService.v1_0_0.json\n\nSo at a min, let\u0027s not hard code something wrong \n\n                \"CertificateType\": {\n                    \"$ref\": \"http://redfish.dmtf.org/schemas/v1/Certificate.json#/definitions/CertificateType\",\n                    \"description\": \"The format of the certificate.\",\n                    \"longDescription\": \"The value of this parameter shall contain the format type for the certificate.\",\n                    \"requiredParameter\": true\n                },",
+      "revId": "9463f11df462955f69d92594b2e61bba6a151e93",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a0c51d36_86884be0",
+        "filename": "test/redfish-core/lib/certificate_service_test.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 95,
+      "author": {
+        "id": 1002630
+      },
+      "writtenOn": "2026-12-31T16:57:50Z",
+      "side": 1,
+      "message": "Not for this change, but while these tests are here: the parser splits on every comma, so a value that contains one (e.g. O\u003dExample, Inc.,CN\u003dlocalhost) gives Organization: \"Example\", and the next key becomes \" Inc.,CN\", so CommonName is lost. Maybe worth a follow-up?",
+      "range": {
+        "startLine": 95,
+        "startChar": 0,
+        "endLine": 95,
+        "endChar": 51
+      },
+      "revId": "9463f11df462955f69d92594b2e61bba6a151e93",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cbe054b1_6f27074b",
+        "filename": "test/redfish-core/lib/certificate_service_test.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 138,
+      "author": {
+        "id": 1002630
+      },
+      "writtenOn": "2026-12-31T16:57:50Z",
+      "side": 1,
+      "message": "Empty input isn\u0027t malformed input. Maybe split this into its own test (e.g. EmptyInputLeavesJsonEmpty)?",
+      "range": {
+        "startLine": 138,
+        "startChar": 0,
+        "endLine": 138,
+        "endChar": 39
+      },
       "revId": "9463f11df462955f69d92594b2e61bba6a151e93",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
