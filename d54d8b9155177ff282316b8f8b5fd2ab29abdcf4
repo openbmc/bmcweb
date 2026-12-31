@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fc07246f_51d3b3b0",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 8
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1002134
+      },
+      "writtenOn": "2026-12-31T13:26:02Z",
+      "side": 1,
+      "message": "It sounds like we\u0027re moving away from `AddObject`.\nWould it still make sense to fix bugs in existing callers while avoiding new uses of the API? Or should we leave fan controller creation as is?",
+      "revId": "d54d8b9155177ff282316b8f8b5fd2ab29abdcf4",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
