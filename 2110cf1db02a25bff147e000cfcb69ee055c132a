@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9136eb7f_61b48183",
+        "filename": "redfish-core/lib/ethernet.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 1143,
+      "author": {
+        "id": 1002630
+      },
+      "writtenOn": "2026-12-31T17:40:53Z",
+      "side": 1,
+      "message": "network_protocol.hpp has the same pattern: its own getEthernetIfaceData() calls callback(false, ...) only when GetManagedObjects fails, and the handler turns that into resourceNotFound(\"ManagerNetworkProtocol\", ...). So /redfish/v1/Managers/bmc/NetworkProtocol also answers 404 when the network service is down. Worth a follow-up with the same fix?",
+      "range": {
+        "startLine": 1143,
+        "startChar": 0,
+        "endLine": 1143,
+        "endChar": 77
+      },
+      "revId": "2110cf1db02a25bff147e000cfcb69ee055c132a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9ff92ff1_cf240bec",
+        "filename": "redfish-core/lib/ethernet.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 1158,
+      "author": {
+        "id": 1002630
+      },
+      "writtenOn": "2026-12-31T17:40:53Z",
+      "side": 1,
+      "message": "Now that this logic lives in afterGetEthernetIfaceData() and is unit-testable, could afterGetEthernetIfaceDataOk (or a new test) also check that a DHCP/Static IPv4 address gets ethData.defaultGateway? The current OK test only checks the MAC.",
+      "range": {
+        "startLine": 1158,
+        "startChar": 0,
+        "endLine": 1158,
+        "endChar": 20
+      },
+      "revId": "2110cf1db02a25bff147e000cfcb69ee055c132a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bceb2299_ba8e87b6",
+        "filename": "redfish-core/lib/ethernet.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 2340,
+      "author": {
+        "id": 1002630
+      },
+      "writtenOn": "2026-12-31T17:40:53Z",
+      "side": 1,
+      "message": "The GET and PATCH callbacks now repeat the same NotFound → 404 / other → 500 block. Would a small helper (or a switch, so -Wswitch flags a future status) keep the two in sync?",
+      "range": {
+        "startLine": 2340,
+        "startChar": 0,
+        "endLine": 2340,
+        "endChar": 66
+      },
+      "revId": "2110cf1db02a25bff147e000cfcb69ee055c132a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
