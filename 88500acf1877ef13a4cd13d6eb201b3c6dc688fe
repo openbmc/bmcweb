@@ -37,6 +37,75 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "262ae605_114e7c29",
+        "filename": "redfish-core/include/utils/telemetry_utils.hpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 104,
+      "author": {
+        "id": 1002630
+      },
+      "writtenOn": "2026-12-31T16:32:52Z",
+      "side": 1,
+      "message": "```suggestion\n        std::string ignoredSensorId;\n```",
+      "range": {
+        "startLine": 104,
+        "startChar": 20,
+        "endLine": 104,
+        "endChar": 34
+      },
+      "revId": "88500acf1877ef13a4cd13d6eb201b3c6dc688fe",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "42ee4f21_979da4f4",
+        "filename": "redfish-core/include/utils/telemetry_utils.hpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1002630
+      },
+      "writtenOn": "2026-12-31T16:32:52Z",
+      "side": 1,
+      "message": "```suggestion\n                                           std::ref(ignoredSensorId)) \u0026\u0026\n```",
+      "range": {
+        "startLine": 108,
+        "startChar": 52,
+        "endLine": 108,
+        "endChar": 66
+      },
+      "revId": "88500acf1877ef13a4cd13d6eb201b3c6dc688fe",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "957ef23f_6cbd6d3b",
+        "filename": "redfish-core/include/utils/telemetry_utils.hpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 109,
+      "author": {
+        "id": 1002630
+      },
+      "writtenOn": "2026-12-31T16:32:52Z",
+      "side": 1,
+      "message": "```suggestion\n            !chassis.empty() \u0026\u0026 !ignoredSensorId.empty())\n```",
+      "range": {
+        "startLine": 109,
+        "startChar": 33,
+        "endLine": 109,
+        "endChar": 47
+      },
+      "revId": "88500acf1877ef13a4cd13d6eb201b3c6dc688fe",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "cbba17fe_84eb015e",
         "filename": "test/redfish-core/include/utils/telemetry_utils_test.cpp",
         "patchSetId": 4
@@ -48,6 +117,29 @@
       "writtenOn": "2026-12-27T22:21:31Z",
       "side": 1,
       "message": "I don\u0027t see a good test here.. \n```\nTEST(GetChassisSensorNode, AcceptsSensorsUri)\n{\n    const std::vector\u003cstd::string\u003e uris{\n        \"/redfish/v1/Chassis/chassis1/Sensors/sensor1#/Reading\"};\n    ChassisSensorNodes matched;\n\n    EXPECT_EQ(getChassisSensorNode(uris, matched), std::nullopt);\n\n    ChassisSensorNodes expected;\n    expected.emplace(\"chassis1\", \"Sensors\");\n    EXPECT_EQ(matched, expected);\n}\n```",
+      "revId": "88500acf1877ef13a4cd13d6eb201b3c6dc688fe",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2206154a_05bf35aa",
+        "filename": "test/redfish-core/include/utils/telemetry_utils_test.cpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 152,
+      "author": {
+        "id": 1002630
+      },
+      "writtenOn": "2026-12-31T16:32:52Z",
+      "side": 1,
+      "message": "ASSERT_TRUE(result.has_value()) followed by result-\u003euri would give a clearer failure than the \"\u003cunset\u003e\", 999 placeholder from value_or.",
+      "range": {
+        "startLine": 152,
+        "startChar": 0,
+        "endLine": 152,
+        "endChar": 64
+      },
       "revId": "88500acf1877ef13a4cd13d6eb201b3c6dc688fe",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
@@ -70,6 +162,29 @@
         "startChar": 0,
         "endLine": 219,
         "endChar": 37
+      },
+      "revId": "88500acf1877ef13a4cd13d6eb201b3c6dc688fe",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c7a29d18_d0981985",
+        "filename": "test/redfish-core/include/utils/telemetry_utils_test.cpp",
+        "patchSetId": 4
+      },
+      "lineNbr": 243,
+      "author": {
+        "id": 1002630
+      },
+      "writtenOn": "2026-12-31T16:32:52Z",
+      "side": 1,
+      "message": "Could we add a case where the empty-segment URI is not first in the list, so the index reported for the new rejection path is checked as well?",
+      "range": {
+        "startLine": 243,
+        "startChar": 0,
+        "endLine": 243,
+        "endChar": 59
       },
       "revId": "88500acf1877ef13a4cd13d6eb201b3c6dc688fe",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
