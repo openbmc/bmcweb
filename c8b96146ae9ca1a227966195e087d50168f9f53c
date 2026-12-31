@@ -34,6 +34,41 @@
       "parentUuid": "a8db0203_3a490154",
       "revId": "c8b96146ae9ca1a227966195e087d50168f9f53c",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ba36c834_8a463370",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-12-31T10:09:24Z",
+      "side": 1,
+      "message": "Abandoned\n\nduplicate changes",
+      "revId": "c8b96146ae9ca1a227966195e087d50168f9f53c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c0d54f91_657de235",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003054
+      },
+      "writtenOn": "2026-12-31T10:09:24Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "dfe18542_ce32631f",
+      "revId": "c8b96146ae9ca1a227966195e087d50168f9f53c",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
