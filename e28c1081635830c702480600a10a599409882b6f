@@ -86,6 +86,24 @@
       "parentUuid": "e4e9c90f_6e0ef94d",
       "revId": "e28c1081635830c702480600a10a599409882b6f",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5feedfe4_90827b19",
+        "filename": "redfish-core/lib/ethernet.hpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 155,
+      "author": {
+        "id": 1000020
+      },
+      "writtenOn": "2027-01-01T22:46:45Z",
+      "side": 1,
+      "message": "Then why do we need this change? Or how did we hit this? Maybe I don\u0027t understand Ravi\u0027s comment ?",
+      "parentUuid": "8146a1dd_85e9a5c1",
+      "revId": "e28c1081635830c702480600a10a599409882b6f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
