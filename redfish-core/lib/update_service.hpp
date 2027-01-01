@@ -10,6 +10,7 @@
 #include "dbus_singleton.hpp"
 #include "dbus_utility.hpp"
 #include "error_messages.hpp"
+#include "event_service_manager.hpp"
 #include "generated/enums/resource.hpp"
 #include "generated/enums/update_service.hpp"
 #include "http_request.hpp"
@@ -232,9 +233,18 @@ inline bool handleCreateTask(const boost::system::error_code& ec2,
         {
             return !task::completed;
         }
-        taskData->percentComplete = *progress;
-        taskData->messages.emplace_back(
-            messages::taskProgressChanged(index, *progress));
+        if (taskData->percentComplete != *progress)
+        {
+            taskData->percentComplete = *progress;
+            nlohmann::json::object_t event =
+                messages::taskProgressChanged(index, *progress);
+            taskData->messages.emplace_back(event);
+
+            boost::urls::url origin =
+                boost::urls::format("/redfish/v1/TaskService/Tasks/{}", index);
+            EventServiceManager::getInstance().sendEvent(
+                std::move(event), origin.buffer(), "Task");
+        }
 
         // if we're getting status updates it's
         // still alive, update timer
